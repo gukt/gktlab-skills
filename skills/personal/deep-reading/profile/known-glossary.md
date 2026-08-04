@@ -1,7 +1,7 @@
 # Known Glossary
 
-> Agent 在生成「术语速查表」前必须先读本文件；已列出的术语默认不再出现在 Glossary 中。
-> 若某术语已在 known-concepts.md 中作为核心概念掌握，亦不必在 Glossary 重复解释。
+> 过滤与写入规则见 [FILTER.md](FILTER.md)。已列出的术语默认不再出现在 Glossary 中。
+> 若术语已在 known-concepts.md 掌握，亦不必重复解释。
 
 | term_id | 术语 | 别名 | concept_id | domain | mastered_at | 一句话 |
 |---------|------|------|------------|--------|-------------|--------|
