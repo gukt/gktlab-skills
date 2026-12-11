@@ -1,0 +1,7 @@
+interface:
+  display_name: "[gktlab] Shared iPhone"
+  short_description: "Queue access to a shared iPhone and hand it off safely"
+  default_prompt: "使用 $gktlab-shared-iphone 协调这些会话轮流使用同一台 iPhone。"
+
+policy:
+  allow_implicit_invocation: true

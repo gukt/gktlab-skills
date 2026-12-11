@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Gameplay & Debugging"
+  short_description: "Check gameplay coverage, boosters, and debug controls"
+  default_prompt: "使用 $gktlab-replica-mechanics，玩法对齐、覆盖矩阵、道具与调试控制台。"
+policy:
+  allow_implicit_invocation: false

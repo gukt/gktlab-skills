@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Asset Atlas"
+  short_description: "Define, catalog, and verify asset entries"
+  default_prompt: "使用 $gktlab-replica-atlas，图鉴条目 schema、入库规则与验收。"
+policy:
+  allow_implicit_invocation: false

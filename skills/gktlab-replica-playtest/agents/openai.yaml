@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Playtesting"
+  short_description: "Test on devices and capture screenshots and recordings"
+  default_prompt: "使用 $gktlab-replica-playtest，真机试玩，保留关键截图与录像并沉淀洞察。"
+policy:
+  allow_implicit_invocation: false

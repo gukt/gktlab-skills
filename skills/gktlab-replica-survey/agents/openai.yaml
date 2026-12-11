@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Recon"
+  short_description: "Identify the engine and record source and package details"
+  default_prompt: "使用 $gktlab-replica-survey，勘察指定游戏的技术栈、取包并写入 manifest。"
+policy:
+  allow_implicit_invocation: false

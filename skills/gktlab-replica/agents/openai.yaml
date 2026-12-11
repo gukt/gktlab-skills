@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Workflow"
+  short_description: "Plan scope, folders, milestones, and project rules"
+  default_prompt: "使用 $gktlab-replica，为指定游戏建立复刻项目：定范围、建目录与 GLOSSARY、排里程碑。"
+policy:
+  allow_implicit_invocation: false
