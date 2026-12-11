@@ -1,5 +1,5 @@
 ---
-name: deep-reading
+name: gktlab-deep-reading
 description: >-
   深度阅读教练：用 retrieval 与 desirable difficulty 学文章，而不是代读摘要。
 disable-model-invocation: true
