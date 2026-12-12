@@ -16,8 +16,8 @@ description: 平台适配：让同一产品在目标平台（微信、抖音、W
 4. **接口封装**：登录、存档、分享、广告等平台接口封到统一适配层，业务代码不直调。广告放在哪由 IAA 产品文档决定，这里只提供能力。
 5. **构建**：用 `gktlab-replica-build`。点名本技能即授权构建。
 6. **包体与性能**：按平台限制拆首包、分包、CDN；在目标机型测启动耗时与内存峰值，OOM 按 [perf.md](../gktlab-replica/references/perf.md) 处理。
-7. **真机联调**：先用 `gktlab-shared-iphone` 取得占用；联调失败先查网络与版本，不换通道绕开。验收用 `gktlab-replica-compare`，标准布局与平台布局分别比较。
-8. **提审准备**：核对合规项，原版内容过[发布闸门](../gktlab-replica/references/release-gate.md)，整理提审材料清单。提交审核由用户操作，提交前停下确认。
+7. **真机联调**：iPhone 先用 `gktlab-shared-iphone` 取得占用，其他设备按各自方式独占；联调失败先查网络与版本，不换通道绕开。验收用 `gktlab-replica-compare`，标准布局与平台布局分别比较。
+8. **提审准备**：核对合规项（微信可用 `minigame-dev-helper` 技能的上线流程，若已安装），原版内容过[发布闸门](../gktlab-replica/references/release-gate.md)，整理提审材料清单。提交审核由用户操作，提交前停下确认。
 
 ## 边界
 

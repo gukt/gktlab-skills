@@ -16,7 +16,8 @@ description: 素材与文案替换流水线：盘点变体引用的原版素材�
 4. 经皮肤配置替换，不覆盖原件；Baseline 保留原皮肤。
 5. 退场：新素材 `active`，旧素材 `replaced` 并写 `replaced_by`；引用扫描无引用后 `retired`；原件仍在 `data/extracted/`。
 6. 回归：用 `gktlab-replica-compare` 做结构比对（文案用文本比对），再查包体与内存变化。
-7. 过[发布闸门](../gktlab-replica/references/release-gate.md)，列出仍含原版内容的变体。
+7. 皮肤换完后，该皮肤组合下受影响路径标“待回归”；目标平台的包体、真机与合规由 `gktlab-replica-platform-adapt` 重跑。
+8. 过[发布闸门](../gktlab-replica/references/release-gate.md)，列出仍含原版内容的变体。
 
 ## 素材类型
 
