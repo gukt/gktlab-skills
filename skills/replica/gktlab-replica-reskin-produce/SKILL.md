@@ -5,7 +5,7 @@ description: 素材与文案生产：盘点发布变体仍引用的原版素材�
 
 # 素材生产
 
-**输入**：已确认的发布范围、变体的产品配置、原版素材清单。
+**输入**：已确认的发布范围、已确认的产品文档、原版素材清单。
 **产出**：`artifacts/art/`（`gen/` → `candidates/` → `approved/`）、素材台账 `assets.json`。下一步是 `gktlab-replica-reskin-swap`。
 
 ## 做法

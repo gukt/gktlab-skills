@@ -1,6 +1,6 @@
 interface:
   display_name: "[gktlab] Replica Survey"
-  short_description: "查清原版用什么引擎，取到安装包，选定复刻引擎"
+  short_description: "查清原版引擎，取包并提取素材，选定复刻引擎"
   default_prompt: "使用 $gktlab-replica-survey，勘察指定游戏的技术栈、取包并写入 manifest，并定复刻引擎。"
 policy:
   allow_implicit_invocation: false

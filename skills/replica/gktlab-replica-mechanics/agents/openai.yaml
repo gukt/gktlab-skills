@@ -1,6 +1,6 @@
 interface:
   display_name: "[gktlab] Replica Mechanics"
   short_description: "让玩法规则与原版代码一致，并列出已覆盖的机制"
-  default_prompt: "使用 $gktlab-replica-mechanics，规则与状态转换对齐、覆盖矩阵。"
+  default_prompt: "使用 $gktlab-replica-mechanics，规则与状态转换对齐、机制清单。"
 policy:
   allow_implicit_invocation: false

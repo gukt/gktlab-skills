@@ -5,7 +5,7 @@ description: 素材与文案替换落地：把已批准素材经皮肤配置替�
 
 # 素材替换
 
-**输入**：`gktlab-replica-reskin-produce` 的已批准素材与台账。
+**输入**：`gktlab-replica-reskin-produce` 的已批准素材与台账；Baseline 已冻结。
 **产出**：皮肤配置、更新后的台账、回归记录、仍含原版内容的清单。
 
 ## 做法
@@ -14,7 +14,7 @@ description: 素材与文案替换落地：把已批准素材经皮肤配置替�
 2. 旧素材标 `superseded` 并写 `replaced_by`；引用扫描无引用后写 `retired_reason`，移入 `art/retired/`；原始文件仍在 `data/extracted/`。
 3. 回归：用 `gktlab-replica-compare` 做结构比对（文案用文本比对），再查包体与内存变化。
 4. 皮肤换完后，该皮肤组合下受影响路径在路径表标“待回归”；目标平台的包体、真机与合规由 `gktlab-replica-platform-polish` 重跑。
-5. 同步 atlas，过[发布闸门](../gktlab-replica/references/release-gate.md)，列出仍含原版内容的变体。
+5. 同步 gallery，过[发布闸门](../gktlab-replica/references/release-gate.md)，列出仍含原版内容的变体。
 
 ## 边界
 

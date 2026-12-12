@@ -8,7 +8,7 @@
 ├── docs/
 │   ├── adr/               范围、引擎、取包、例外、冻结
 │   ├── replica/paths.md   路径表
-│   ├── product/<变体>.md  IAA 产品文档
+│   ├── product/<产品>.md  IAA 产品文档
 │   ├── platform/<平台>.md 平台约束、合规、提审材料
 │   └── research/<game>/   调研文本与证据索引
 ├── data/                  原版来源，只读，Git 忽略
@@ -16,7 +16,7 @@
 │   └── extracted/<类别>/  图片、图集、字体、音频、动画、预制体、配置、关卡
 ├── artifacts/             过程产物，Git 忽略
 │   ├── capture/<设备组>/{screenshots,videos,clips,receipts}/
-│   ├── demo-media/  comparison/  checks/  atlas/
+│   ├── demo-media/  comparison/  checks/  gallery/
 │   ├── levels/            有关卡时
 │   ├── art/{gen,candidates,approved,retired}/
 │   └── builds/<产品>-<平台>-<皮肤>/
@@ -33,7 +33,7 @@
 ## 寿命
 
 - **P 永久**：`data/raw`、`data/extracted`、`capture` 原片、`docs/adr`。不删，只标 `void` 并写原因。
-- **R 可重建**：`levels`、`atlas`、`comparison`、`checks`。回执写重建命令，删前核对引用。
+- **R 可重建**：`levels`、`gallery`、`comparison`、`checks`。回执写重建命令，删前核对引用。
 - **T 临时**：`.scratch`、`art/gen`、`art/candidates`、旧构建。到期直接清。
 - **D 派生交付**：`art/approved`、当前构建。被取代后降为 T。
 

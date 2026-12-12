@@ -5,8 +5,8 @@ description: IAA 产品设计：为某个游戏写变体产品文档，逐项说
 
 # IAA 产品设计
 
-**输入**：路径表里登记的原版系统、原版实际的广告与付费点位、用户目标。
-**产出**：`docs/product/<变体>.md`，章节见 [product-doc.md](references/product-doc.md)。
+**输入**：Baseline 已冻结（核验见 paths.md）、路径表里登记的原版系统、原版实际的广告与付费点位、用户目标。
+**产出**：`docs/product/<产品>.md`，章节见 [product-doc.md](references/product-doc.md)。
 
 ## 做法
 

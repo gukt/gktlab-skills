@@ -17,18 +17,19 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 
 | 技能 | 前置 | 推进 |
 | --- | --- | --- |
-| survey | 目标游戏与来源 | 引擎、取包、全量素材提取与清单、manifest |
+| survey | 目标游戏与来源 | 引擎、取包、manifest、可读内容估量 |
+| extract | survey、素材授权已记入 ADR | 素材与关卡原始数据导出、清单 |
 | playtest | survey | 路径“已采集” |
 | reverse | survey | 代码证据 |
-| ui-layout | playtest 的批次、reverse 的证据、survey 的素材清单；有关卡时加 levels 的数据与 mechanics 的覆盖矩阵 | 路径“已实现” |
-| ui-polish | ui-layout 清单达标 | 路径“基准验收” |
-| mechanics | reverse、playtest | 规则核、覆盖矩阵 |
-| levels（有关卡时） | survey、reverse、playtest | 关卡数据、求解、验证 |
-| atlas | survey 提取出第一批素材或关卡数据 | 随批增量更新 |
-| console | 路径表的前置条件 | 可用的调试入口 |
-| compare、build | 随时 | 差异与构建回执 |
+| ui-layout | playtest 的批次、reverse 的证据、extract 的素材清单、console；有关卡时加：关卡清点完成（levels）、机制清单已列出代表关（mechanics） | 路径“已实现” |
+| ui-polish | ui-layout 清单达标、reverse 的动效证据 | 路径“基准验收” |
+| mechanics | reverse、playtest | 规则核、机制清单 |
+| levels（有关卡时） | extract 的关卡原始数据、reverse；与 playtest 并行 | 关卡数据解析校验、求解、验证 |
+| gallery | extract 导出第一批素材或关卡原始数据 | 随批增量更新 |
+| console | 路径表已有路径 | 可用的调试入口 |
+| compare、build | — | 差异与构建回执 |
 | platform-adapt | 已“基准验收”的路径 | 变体列“平台已构建” |
-| platform-polish | platform-adapt | 变体列“真机已验证”，提审材料 |
+| platform-polish | platform-adapt 已标“平台已构建”的路径 | 变体列“真机已验证”，提审材料 |
 | iaa-design | Baseline 冻结 | 已确认的产品文档 |
 | iaa-implement | 已确认的产品文档、冻结 | 变体列“已回归”或“已移除” |
 | reskin-produce | iaa-design 已确认 | 已批准素材与台账 |
@@ -59,10 +60,11 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 - 产物分寿命、必有 manifest、被取代要退场：[artifacts.md](references/artifacts.md)。
 - 原版素材、关卡数据或文案进入发布变体时过 [release-gate.md](references/release-gate.md)。
 - 性能与内存预算从功能接入起就算：[perf.md](references/perf.md)。
+- 产出证据、素材或关卡数据的技能，结束时通知图鉴增量入库。
 
 ## 进度简报
 
-每个技能开始前和结束后，各给一段不超过 5 行的简报：
+经入口调度时，每个技能开始前和结束后各给一段不超过 8 行的简报，写在给用户的回复里，不另存文件；单独点名某个技能时，只在结束时给一段：
 
 - **已完成**：本步产出，加路径表各状态的计数。
 - **还差什么**：对照上表，本步前置里还没满足的，以及未覆盖的缺口。

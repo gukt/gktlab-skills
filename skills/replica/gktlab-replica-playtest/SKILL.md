@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-playtest
-description: 原版试玩与证据采集：在真机或模拟器上试玩，保存关键截图与录像，沉淀玩法洞察，并按路径表登记覆盖。点名使用。
+description: 原版试玩与证据采集：在真机或模拟器上按默认深度推进并遍历首页与周边入口，筛选关键截图、裁剪录像，沉淀玩法洞察，并按路径表登记覆盖。点名使用。
 ---
 
 # 试玩与证据
@@ -19,7 +19,7 @@ description: 原版试玩与证据采集：在真机或模拟器上试玩，保�
 5. 采完做一轮筛选与精简：截图去冗余，视频裁头尾（先跑 `scripts/suggest_trim.py` 取候选再核对），精简片带起止点与映射。
 6. 路径与边界覆盖：[coverage-and-flows.md](references/coverage-and-flows.md)，分别登记已走路径、单页证据、缺口。
 7. 洞察边玩边记；游戏有关卡时的推关与求解见 `gktlab-replica-levels`。
-8. 图鉴已在运行，每批试玩证据入库后让它增量更新（还没启动就先派后台子 agent，见 atlas），自己继续试玩；按批交接给 ui-layout，内容见 [paths.md](../gktlab-replica/references/paths.md)。
+8. 每批试玩证据入库后通知图鉴增量更新（还没启动按 gallery 的启动方式派后台子 agent），自己继续试玩；按批交接给 ui-layout，内容见 [paths.md](../gktlab-replica/references/paths.md)。
 9. 收尾按 [save-and-network.md](references/save-and-network.md)。
 
 ## 边界
