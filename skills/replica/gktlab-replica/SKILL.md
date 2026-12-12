@@ -41,7 +41,7 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 
 1. 读已有工程与调研，沿用已有选择，只问缺项。
 2. 在 `docs/adr/` 记范围：**参考范围**（采什么，含关卡或内容是全量提取还是试玩样本；**试玩深度**默认推进到第 20 关或等价的进度节点，用户可改）、**基准范围**（实现并验收到什么程度）、**发布范围**（交付什么，可长期待定）；再加目标平台、素材授权，以及玩法验证口径（见 mechanics）。
-3. 按 [artifacts.md](references/artifacts.md) 建目录，按 [glossary-seed.md](references/glossary-seed.md) 起 `GLOSSARY.md`。
+3. 按 [artifacts.md](references/artifacts.md) 建目录，按 [glossary-template.md](references/glossary-template.md) 起 `GLOSSARY.md`（维护规则见 [glossary-seed.md](references/glossary-seed.md)）。
 4. 先建空路径表，按 [paths.md](references/paths.md) 盘点；survey、reverse 与 playtest 完成后回填，再把首批路径计划交给用户。
 
 ## 常用配方
