@@ -1,6 +1,6 @@
 interface:
   display_name: "[gktlab] Replica Platform Polish"
-  short_description: "包体、内存与性能优化、真机联调、提审准备"
+  short_description: "让平台版过关：减包体、降内存、真机测试、准备提审"
   default_prompt: "使用 $gktlab-replica-platform-polish，做包体、性能与内存优化、真机联调和提审准备。"
 policy:
   allow_implicit_invocation: false

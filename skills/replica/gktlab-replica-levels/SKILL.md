@@ -15,7 +15,8 @@ description: 关卡类游戏的专项：全量关卡数据提取与校验、机�
 - 关卡数据：清点、提取、校验、AB 与难度 → [level-data.md](references/level-data.md)
 - 机制覆盖与原版访问路径 → [coverage-access.md](references/coverage-access.md)
 - 道具规则验证 → [boosters.md](references/boosters.md)
-- 推关、求解器、用量记录 → [level-play.md](references/level-play.md)
+- 推关、用量记录 → [level-play.md](references/level-play.md)
+- 规则核、求解器、验证器、编辑器的演进 → [solver-pipeline.md](references/solver-pipeline.md)
 - 设计洞察与编辑器交付 → [editor-handoff.md](references/editor-handoff.md)
 - 关卡控制台补充（选关、跳关、一键准备）→ [console.md](references/console.md)
 - 关卡图鉴（用户要求时）→ [level-atlas.md](references/level-atlas.md)
@@ -23,7 +24,7 @@ description: 关卡类游戏的专项：全量关卡数据提取与校验、机�
 ## 规则
 
 - 全量关卡数据必须取得，不因试玩只覆盖一部分而缩小；缺口登记。
-- 求解器只作规划，输出不是规则证据或通关证据；规则核唯一，求解器与验证器、Demo 共用。
+- 求解器只作规划；规则核唯一，验证器独立于求解器。
 - 提取的数据只用于研究，不自动授权发布。
 
 ## 完成判据
