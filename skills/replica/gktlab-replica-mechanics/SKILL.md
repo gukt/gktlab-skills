@@ -6,7 +6,7 @@ description: 玩法逻辑对齐：规则与状态转换对原版代码对齐、�
 # 玩法对齐
 
 **输入**：reverse 的代码证据、playtest 的实机证据。
-**产出**：规则核、机制清单、验证记录。需要控制台时用 `gktlab-replica-console`。
+**产出**：规则核、机制清单、验证记录。 需要控制台时用 `gktlab-replica-console`。
 
 ## 做法
 

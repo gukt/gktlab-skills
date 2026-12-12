@@ -1,0 +1,47 @@
+# 技能依赖与配方的唯一事实来源。
+# requires 是硬前置：产出必须已存在，不要求本次重跑。
+# 改完运行 scripts/check_flow.py --write 刷新 flow.md，再运行 check_flow.py 校验。
+# 格式限制（脚本自带解析器）：两层缩进，值只能是 [a, b] 形式的行内列表。
+
+skills:
+  survey: []
+  extract: [survey]
+  playtest: [survey]
+  reverse: [survey]
+  mechanics: [reverse, playtest]
+  levels: [extract, reverse]
+  gallery: [extract]
+  console: []
+  ui-layout: [playtest, reverse, extract, console]
+  ui-polish: [ui-layout, reverse]
+  compare: []
+  build: []
+  platform-adapt: [ui-polish]
+  platform-polish: [platform-adapt]
+  iaa-design: [ui-polish]
+  iaa-implement: [iaa-design]
+  reskin-produce: [iaa-design]
+  reskin-swap: [reskin-produce]
+
+recipes:
+  全流程:
+    members: [survey, extract, playtest, reverse, mechanics, levels, gallery, console, ui-layout, ui-polish, compare, build, platform-adapt, platform-polish, iaa-design, iaa-implement, reskin-produce, reskin-swap]
+    assumes: []
+  只做界面布局:
+    members: [ui-layout, console]
+    assumes: [playtest, reverse, extract]
+  只做界面精修:
+    members: [ui-polish, compare]
+    assumes: [ui-layout, reverse]
+  只做玩法验证:
+    members: [reverse, mechanics, console]
+    assumes: [playtest]
+  只做平台适配:
+    members: [platform-adapt, platform-polish, build, compare]
+    assumes: [ui-polish]
+  只做 IAA:
+    members: [iaa-design, iaa-implement, compare]
+    assumes: [ui-polish]
+  只做换皮:
+    members: [reskin-produce, reskin-swap, compare]
+    assumes: [iaa-design]

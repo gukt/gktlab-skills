@@ -21,12 +21,12 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 | extract | survey、素材授权已记入 ADR | 素材与关卡原始数据导出、清单 |
 | playtest | survey | 路径“已采集” |
 | reverse | survey | 代码证据 |
-| ui-layout | playtest 的批次、reverse 的证据、extract 的素材清单、console；有关卡时加：关卡清点完成（levels）、机制清单已列出代表关（mechanics） | 路径“已实现” |
+| ui-layout | playtest 的批次、reverse 的证据、extract 的素材清单、console（由它先建立并逐批补齐）；有关卡时加：关卡清点完成（levels）、机制清单已列出代表关（mechanics） | 路径“已实现” |
 | ui-polish | ui-layout 清单达标、reverse 的动效证据 | 路径“基准验收” |
 | mechanics | reverse、playtest | 规则核、机制清单 |
 | levels（有关卡时） | extract 的关卡原始数据、reverse；与 playtest 并行 | 关卡数据解析校验、求解、验证 |
 | gallery | extract 导出第一批素材或关卡原始数据 | 随批增量更新 |
-| console | 路径表已有路径 | 可用的调试入口 |
+| console | 路径表已有路径；ui-layout 启动前建立，随批迭代 | 调试入口、路径“可直达” |
 | compare、build | — | 差异与构建回执 |
 | platform-adapt | 已“基准验收”的路径 | 变体列“平台已构建” |
 | platform-polish | platform-adapt 已标“平台已构建”的路径 | 变体列“真机已验证”，提审材料 |
@@ -34,6 +34,8 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 | iaa-implement | 已确认的产品文档、冻结 | 变体列“已回归”或“已移除” |
 | reskin-produce | iaa-design 已确认 | 已批准素材与台账 |
 | reskin-swap | reskin-produce、冻结 | 皮肤回归、发布闸门清单 |
+
+依赖与配方的事实来源是 [flow.yml](references/flow.yml)，依赖图见 [flow.md](references/flow.md)（按需读取）。改后运行 `python3 scripts/check_flow.py --write` 再校验；加 `--paths docs/replica/paths.md` 读路径表缺口（状态计数、未“可直达”的路径），供进度简报引用。
 
 ## 开工（每个项目一次）
 
