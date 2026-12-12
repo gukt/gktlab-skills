@@ -15,7 +15,17 @@ description: 素材图鉴 Web：整页截图、视频、素材、关卡的条目
 | --- | --- |
 | 素材、整页、视频条目与验收 | [asset-atlas.md](references/asset-atlas.md) |
 | 条目字段与状态 | [schema.md](references/schema.md) |
+| 界面规则（设计系统、排版、交互） | [ui-system.md](references/ui-system.md) |
 | 关卡图鉴（有关卡且用户要求时） | [level-atlas.md](../gktlab-replica-levels/references/level-atlas.md) |
+
+## 启动方式
+
+第一批可用证据采到后，由主 agent 派一个后台子 agent 搭图鉴，主 agent 继续采集；之后每批证据入库时同步更新。这是你对本技能组的常驻授权，不需要每次再问。子 agent 的任务书要带上：证据目录、条目 schema、下面的技术栈与界面规则。
+
+## 技术栈与界面
+
+- React + Vite + Tailwind + shadcn/ui，黑白风格，pnpm 构建；本地服务只监听本机。
+- 界面与交互按 [ui-system.md](references/ui-system.md)；视频海报帧用 ffmpeg 按需提取并缓存。
 
 ## 要求
 
