@@ -54,7 +54,7 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 - 只做 IAA：iaa-design，确认后 iaa-implement、compare。
 - 只做换皮：reskin-produce、reskin-swap、compare。
 
-点名单个技能只做它；点名入口时按配方依序调用并先告知顺序；未点名但需求明显对应某配方时，先说明顺序，用户确认即视为点名。技能间引用（compare、build 等）不算拉起。
+点名单个技能只做它；点名入口时按配方依序调用并先告知顺序；未点名但需求明显对应某配方时，先说明顺序，用户确认即视为点名。技能间引用（compare、build 等）不算拉起；例外是补采：ui-layout 等下游发现路径缺实机证据时，可直接向 playtest 提补采请求。
 
 ## 贯穿规则
 

@@ -7,7 +7,7 @@ description: 原版试玩与证据采集：在真机或模拟器上按默认深�
 
 目标：用尽量少而关键的证据，覆盖典型界面、动效、引导和串联路径。试玩只覆盖代表样本，其余由代码推导（`derived-from-code`），不靠硬玩。
 
-**输入**：survey 的结论、路径表、参考范围。
+**输入**：survey 的结论、路径表、参考范围、reverse 的解锁清单；下游（如 ui-layout）随时提出的补采请求。
 **产出**：`artifacts/capture/<设备组>/{screenshots,videos,clips,receipts}/`、洞察笔记、路径表证据列。
 
 ## 做法
@@ -20,7 +20,8 @@ description: 原版试玩与证据采集：在真机或模拟器上按默认深�
 6. 路径与边界覆盖：[coverage-and-flows.md](references/coverage-and-flows.md)，分别登记已走路径、单页证据、缺口。
 7. 洞察边玩边记；游戏有关卡时的推关与求解见 `gktlab-replica-levels`。
 8. 每批试玩证据入库后通知图鉴增量更新（还没启动按 gallery 的启动方式派后台子 agent），自己继续试玩；按批交接给 ui-layout，内容见 [paths.md](../gktlab-replica/references/paths.md)。
-9. 收尾按 [save-and-network.md](references/save-and-network.md)。
+9. **补采**：下游发现路径缺实机证据时，按请求里列出的路径（含解锁条件）单独开一批，走同样的采集、筛选、入库、交接，补进路径表证据列；不重做已采部分。
+10. 收尾按 [save-and-network.md](references/save-and-network.md)。
 
 ## 边界
 
