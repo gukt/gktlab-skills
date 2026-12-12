@@ -24,7 +24,7 @@ notes: ""
 
 - **page**：`screen`、`state`、`theme`、`app_version`、`device_group`、`viewport`、`level`、`action`、`source_clip`、`components`
 - **video**：`device_group`、`event`、`source_video`、`source_time_s`、`clip_range`、`cut_map`、`related_pages`、`role`（baseline / diff）
-- **asset**：`type`、`size_or_duration`、`bundle_and_object_id`、`references`、`reference_confidence`、`origin`、`asset_status`（见 reskin 台账）、`used_in`
+- **asset**：`type`、`size_or_duration`、`bundle_and_object_id`、`references`、`reference_confidence`、`origin`、`asset_status`（见 reskin-produce 的台账）、`used_in`
 - **level**：`level_no`、`config_sha`、`render_source`（editor / web / device）、`render_version`、`image_sha`、`image_size`、`mechanics`
 
 缺证据的条目写“待采集 / 待验证”，不用合成图补缺。

@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica UI & Animation"
-  short_description: "Compare key screens, layouts, and animations"
-  default_prompt: "使用 $gktlab-replica-ui，布局与动效还原、关键界面清单与视觉比较。"
-policy:
-  allow_implicit_invocation: false

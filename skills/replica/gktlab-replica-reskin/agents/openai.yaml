@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica Reskin"
-  short_description: "Replace original assets and copy in release variants"
-  default_prompt: "使用 $gktlab-replica-reskin，素材与文案替换、台账、退场与结构回归。"
-policy:
-  allow_implicit_invocation: false

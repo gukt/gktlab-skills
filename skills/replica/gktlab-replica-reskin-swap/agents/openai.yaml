@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Reskin Swap"
+  short_description: "Swap approved assets into the project, retire originals, regress"
+  default_prompt: "使用 $gktlab-replica-reskin-swap，替换素材、引用扫描、退场与结构回归。"
+policy:
+  allow_implicit_invocation: false

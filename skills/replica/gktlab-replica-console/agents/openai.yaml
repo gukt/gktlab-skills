@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Debug Console"
+  short_description: "Dev-only state injection, time control, and release stripping"
+  default_prompt: "使用 $gktlab-replica-console，实现调试控制台、fixture 与发布剥离检查。"
+policy:
+  allow_implicit_invocation: false

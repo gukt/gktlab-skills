@@ -1,0 +1,51 @@
+---
+name: gktlab-replica-reskin-produce
+description: 素材与文案生产：盘点发布变体仍引用的原版素材与文案，按类型生产候选、筛选、批准，并维护素材台账。IAA 方案确定后再做；工程替换见 reskin-swap。点名使用。
+---
+
+# 素材生产
+
+**输入**：已确认的发布范围、变体的产品配置、原版素材清单。
+**产出**：`artifacts/art/`（`gen/` → `candidates/` → `approved/`）、素材台账 `assets.json`。下一步是 `gktlab-replica-reskin-swap`。
+
+## 做法
+
+1. 只处理发布范围内的页面；被 IAA 移除的页面不做。
+2. 脚本盘点变体引用的素材与文案，按下表分类，登记进台账并列出仍是原版的部分。
+3. 生产：`gen/` 临时 → `candidates/` 筛选 → `approved/` 待入工程；提示词、种子、模型写在旁注文件。
+4. 批准的素材带来源、`license_note`，并满足对应类型的约束。
+
+## 素材类型
+
+- **image**：保持尺寸、锚点、九宫格、图集拆分；替换后查遮罩与描边。
+- **text**：文案条目进台账；集中在配置表，不留硬编码；长度变化回查布局；同步术语表。
+- **audio**：保持时长、循环点、响度；事件触发点不变。
+- **font**：字库覆盖替换后的全部字符；回查字重与行高。
+- **anim**：保持骨骼或帧数、事件点、时长；驱动状态的回调不能变。
+
+## 台账 `assets.json`
+
+```yaml
+id: stable-id
+kind: image | text | audio | font | anim
+path: ...
+origin: original | generated | derived | handmade
+status: active | candidate | replaced | retired | unused
+replaced_by: null
+used_in: []            # 脚本扫描得出
+retired_reason: ""
+license_note: ""
+generation: {prompt: ..., model: ..., seed: ...}   # origin=generated 时
+```
+
+寿命见 [artifacts.md](../gktlab-replica/references/artifacts.md)。台账的 `status` 与 `replaced_by` 由 `reskin-swap` 在替换与退场时更新。
+
+## 边界
+
+- 原版内容能否随包发布由用户决定。
+- 生成素材保留提示词与参数，版权与发布边界写入 `license_note`。
+
+## 完成判据
+
+- 发布范围内每个仍是原版的素材或文案，都有对应的已批准替代，或明确标“暂不替换”。
+- 每个批准素材有来源、状态、`license_note`。

@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Platform Ship"
+  short_description: "Package size, platform perf/OOM, device testing, review prep"
+  default_prompt: "使用 $gktlab-replica-platform-ship，做包体、性能与 OOM、真机联调和提审准备。"
+policy:
+  allow_implicit_invocation: false
