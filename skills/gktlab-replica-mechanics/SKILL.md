@@ -11,6 +11,8 @@ description: 复刻中的玩法逻辑对齐：规则与状态转换对原版代�
 
 术语：接续先读项目 `GLOSSARY.md`；发现或修订领域概念时，按 [统一维护规则](../gktlab-replica/references/glossary-seed.md) 更新词表、原版标识映射及本批受影响的说明/显示名。
 
+按[分阶段范围](../gktlab-replica/references/scope-gate.md#分阶段定范围)将本地状态转换和真实服务接入分别验证。共用玩法保持单一实现，平台控件位置留给布局层。
+
 ## 内容
 
 | 事项 | 参考 |

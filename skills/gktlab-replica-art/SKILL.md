@@ -55,7 +55,7 @@ generation:                         # origin=generated 时
 ## 边界
 
 - 生成素材须保留提示词与参数，便于复盘；版权与发布边界记入 `license_note`。
-- 参考库与替换素材台账分开：用户要求采集但已裁剪的页面仍可供美术参考，不因此创建实现任务或标为在用素材；范围判定沿用 `gktlab-replica` 的 [scope-gate.md](../gktlab-replica/references/scope-gate.md#两份范围)，场景归属沿用 atlas 的 [schema.md](../gktlab-replica-atlas/references/schema.md)。
+- 参考库与替换素材台账分开：仅采集的页面保留参考证据。基准已实现但某产品裁剪的素材保留基准依赖，按产品配置排除，不能直接从共用工程删除；范围判定沿用 `gktlab-replica` 的 [scope-gate.md](../gktlab-replica/references/scope-gate.md#分阶段定范围)，场景归属沿用 atlas 的 [schema.md](../gktlab-replica-atlas/references/schema.md)。
 - 原版素材是否可用于最终发布由用户决定，不自行放行。
 - 替换后须做受影响界面的视觉回归（`gktlab-replica-ui`）。
 

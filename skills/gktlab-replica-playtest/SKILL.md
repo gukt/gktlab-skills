@@ -13,7 +13,7 @@ description: 复刻中的原版试玩与证据采集：在真机（iPhone 镜像
 
 ## 步骤
 
-1. **定采集边界与起点**：按 [范围闸门](../gktlab-replica/references/scope-gate.md#两份范围) 分列参考采集和最终实现范围；iPhone 镜像、Mac 运行的 App、宽屏、模拟器按实际来源归档。开始操作前读 [references/session-state.md](references/session-state.md)，辨认云/本机进度及本次授权。
+1. **定采集边界与起点**：按 [范围闸门](../gktlab-replica/references/scope-gate.md#分阶段定范围) 记录采集边界，产品待定不缩减已授权采集。区分基准、产品版本和平台布局；iPhone 镜像、Mac 运行的 App、宽屏、模拟器按实际来源归档。开始操作前读 [references/session-state.md](references/session-state.md)，辨认云/本机进度及本次授权。
 2. **验证录制**：先录一小段，确认能保存和解码，再开始试玩。
 3. **试玩并采集**（见 [references/capture-and-media.md](references/capture-and-media.md)）：
    - 典型界面截图：保留，不求多。

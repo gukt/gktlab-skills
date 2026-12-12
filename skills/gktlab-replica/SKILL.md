@@ -30,13 +30,14 @@ description: 游戏 1:1 复刻家族的入口与编排：定范围、建项目�
 
 1. 读已有工程与调研，已有选择就沿用，只问会改变实现的缺项。
 2. 登记：原版名称/版本/平台、基准设备与方向、范围（含是否有终点）、素材使用边界。
-3. **范围闸门**：读 [references/scope-gate.md](references/scope-gate.md)，与用户确认裁剪清单，写成 ADR。
+3. **范围闸门**：读 [references/scope-gate.md](references/scope-gate.md)，在 ADR 分列采集、基准实现、产品决策与平台差异。IAA 未定时先做约定范围内的完整界面与交互。
 4. **目录**：按 [references/layout.md](references/layout.md) 建项目目录；`GLOSSARY.md` 用 [references/glossary-seed.md](references/glossary-seed.md) 起种子。
 5. 引擎选择在 survey 之后定，规则见 [references/engine-choice.md](references/engine-choice.md)。
+6. 实现前先给用户[首批计划与条件入口](references/milestones.md#首批计划与条件入口)，列出必走路径、后续批次、证据缺口和平台可并行的时点。
 
 ## 里程碑
 
-读 [references/milestones.md](references/milestones.md)。M0 勘察 → M1 试玩 → M2 布局 → M3 玩法 → M4 精修。获授权并行时，按其中的滚动交接规则逐批推进，不将局部完成当作全阶段完成。微信构建不在默认路径，只有用户明确下达才开始。
+读 [references/milestones.md](references/milestones.md)。M0 勘察 → M1 试玩 → M2 布局 → M3 玩法 → M4 精修，交付第一阶段界面与交互基准。第二阶段 M5 产品化与商业系统按用户需要启动。平台界面适配独立于商业化，由 UI 的[平台布局规则](../gktlab-replica-ui/references/platform-layout.md)管理。获授权并行时，按其中的滚动交接规则逐批推进，不将局部完成当作全阶段完成。微信构建不在默认路径，只有用户明确下达才开始。
 
 ## 贯穿规则
 
@@ -50,7 +51,7 @@ description: 游戏 1:1 复刻家族的入口与编排：定范围、建项目�
 - 模拟的广告、内购、奖励只证明模拟分支。
 - 授权本机研究不等于授权对外发布；原版关卡和素材不自动成为上线内容。
 - 性能预算从功能接入时就算，不留到最后；测试加速须标明倍率，正式构建关闭。
-- 构建复用：源码和资源没变就复用产物，不重复构建和上传。
+- 构建复用：源码、资源、构建配置与目标平台均匹配时复用产物，不重复构建和上传。
 - 每完成 2–3 批功能闭环、同类失败连续两次、明显返工或调整架构时，做一次增量架构审查，最多 3 条可执行建议。
 - 用户最新的修正和验收项记入项目任务记录，保留"修正了哪条旧要求"的关系。
 - 不跳过用户要求的关卡，不用求解结果代替实际通关。解谜类可在 M1 起步试玩辅助求解器用于规划，规则见 milestones.md。
