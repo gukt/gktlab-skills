@@ -12,7 +12,7 @@ description: 原版试玩与证据采集：在真机或模拟器上试玩，保�
 
 ## 做法
 
-1. 定采集边界，设备组按真实来源命名。共享真机先用 `gktlab-shared-iphone` 取得占用；开始操作前读 [save-and-network.md](references/save-and-network.md)。
+1. 定采集边界，设备组按真实来源命名。共享真机先用同仓库的 `gktlab-shared-iphone` 技能取得占用；开始操作前读 [save-and-network.md](references/save-and-network.md)。
 2. 先录一小段，确认能保存和解码。
 3. 按路径表采集：典型界面截图；引导、过渡、粒子用后台录制，剪辑后保留原片、起止点和跳剪映射。每条证据带来源、状态、操作、时间点。规则见 [capture-and-media.md](references/capture-and-media.md)。
 4. 路径与边界覆盖：[coverage-and-flows.md](references/coverage-and-flows.md)，分别登记已走路径、单页证据、缺口。
