@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica Reverse Engineering"
-  short_description: "从原版代码里查清玩法规则和动效参数"
-  default_prompt: "使用 $gktlab-replica-reverse，按引擎追到方法体并沉淀可复用符号索引。"
-policy:
-  allow_implicit_invocation: false

@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica Debug Console"
-  short_description: "开发用调试面板（跳状态、改资源与时间），发布前必须去除"
-  default_prompt: "使用 $gktlab-replica-console，实现调试控制台、预设状态与发布剥离检查。"
-policy:
-  allow_implicit_invocation: false

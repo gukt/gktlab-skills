@@ -149,7 +149,7 @@ def report_paths(p):
         if c[idx["可一键到达"]] != "是" and not c[idx["可一键到达"]].startswith("不可达"):
             blocked.append(c[idx["ID"]])
     print("状态计数:", counts)
-    print("尚不能一键到达（先补 console）:", ", ".join(blocked) or "无")
+    print("尚不能一键到达（先补调试控制台）:", ", ".join(blocked) or "无")
 
 
 if __name__ == "__main__":

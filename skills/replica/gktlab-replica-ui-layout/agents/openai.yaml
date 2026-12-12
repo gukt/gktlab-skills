@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica UI Layout"
-  short_description: "按清单逐项测量，还原页面布局与基本交互"
-  default_prompt: "使用 $gktlab-replica-ui-layout，建关键界面清单并还原页面布局与本地交互。"
-policy:
-  allow_implicit_invocation: false

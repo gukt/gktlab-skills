@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica Gallery"
-  short_description: "维护素材与证据的图鉴页：怎么收录、怎么验收"
-  default_prompt: "使用 $gktlab-replica-gallery，图鉴条目 schema、入库规则与验收。"
-policy:
-  allow_implicit_invocation: false

@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Implement"
+  short_description: "用引擎实现完整 Baseline：界面、玩法、全量关卡、动效与控制台"
+  default_prompt: "使用 $gktlab-replica-implement，做完整复刻工程。"
+policy:
+  allow_implicit_invocation: false

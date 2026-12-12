@@ -7,52 +7,35 @@
 
 skills:
   survey: []
-  extract: [survey]
   playtest: [survey]
-  reverse: [survey]
-  mechanics: [reverse, playtest]
-  levels: [extract, reverse]
-  gallery: [extract]
-  console: []
-  ui-layout: [playtest, reverse, extract, console]
-  ui-polish: [ui-layout, reverse]
+  implement: [survey]
   compare: []
   build: []
-  platform-adapt: [ui-polish]
+  platform-adapt: [implement]
   platform-polish: [platform-adapt]
-  iaa-design: [ui-polish]
+  iaa-design: [implement]
   iaa-implement: [iaa-design]
   reskin-produce: [iaa-design]
   reskin-swap: [reskin-produce]
 
 soft:
-  playtest: [reverse]
-  levels: [playtest]
-  mechanics: [console]
+  playtest: [implement]
+  implement: [playtest]
   iaa-implement: [platform-adapt]
-
-conditional:
-  ui-layout: [levels, mechanics]
 
 recipes:
   全流程:
-    members: [survey, extract, playtest, reverse, mechanics, levels, gallery, console, ui-layout, ui-polish, compare, build, platform-adapt, platform-polish, iaa-design, iaa-implement, reskin-produce, reskin-swap]
+    members: [survey, playtest, implement, compare, build, platform-adapt, platform-polish, iaa-design, iaa-implement, reskin-produce, reskin-swap]
     assumes: []
-  只做界面布局:
-    members: [console, ui-layout]
-    assumes: [playtest, reverse, extract]
-  只做界面精修:
-    members: [ui-polish, compare]
-    assumes: [ui-layout, reverse]
-  只做玩法验证:
-    members: [reverse, mechanics, console]
-    assumes: [playtest]
+  只做复刻工程:
+    members: [implement]
+    assumes: [survey]
   只做平台适配:
     members: [platform-adapt, platform-polish, build, compare]
-    assumes: [ui-polish]
+    assumes: [implement]
   只做 IAA:
     members: [iaa-design, iaa-implement, compare]
-    assumes: [ui-polish]
+    assumes: [implement]
   只做换皮:
     members: [reskin-produce, reskin-swap, compare]
     assumes: [iaa-design]

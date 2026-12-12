@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica Extract"
-  short_description: "在已授权范围内导出原版素材与关卡原始数据，登记清单与缺口"
-  default_prompt: "使用 $gktlab-replica-extract，按类别导出原版素材到 data/extracted 并登记清单与缺口。"
-policy:
-  allow_implicit_invocation: false
