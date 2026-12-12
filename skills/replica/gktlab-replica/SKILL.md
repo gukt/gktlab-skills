@@ -16,7 +16,7 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 | 阶段 | 技能 | 退出条件 |
 | --- | --- | --- |
 | 1 参考与 Baseline | survey → playtest → reverse → ui-layout → ui-polish；mechanics 并行；atlas 持续 | 范围内路径全部基准验收，冻结并打标记 |
-| 2 变体（冻结后；单条路径稳定即可提前） | platform-adapt → platform-ready ∥ iaa-design → iaa-implement；之后 reskin-produce → reskin-swap | 每个目标组合总回归通过 |
+| 2 变体（冻结后；单条路径稳定即可提前） | platform-adapt → platform-polish ∥ iaa-design → iaa-implement；之后 reskin-produce → reskin-swap | 每个目标组合总回归通过 |
 | 横切 | console、compare、build；有关卡时加 levels | 随时用 |
 
 IAA 须先有已确认的产品文档，才能 implement。
@@ -34,7 +34,7 @@ IAA 须先有已确认的产品文档，才能 implement。
 - 只做界面布局：ui-layout、console。
 - 只做界面精修：ui-polish、compare。
 - 只做玩法验证：reverse、mechanics、console（需要 playtest 的实机证据）。
-- 只做平台适配：platform-adapt、platform-ready、build、compare。
+- 只做平台适配：platform-adapt、platform-polish、build、compare。
 - 只做 IAA：iaa-design，确认后 iaa-implement、compare。
 - 只做换皮：reskin-produce、reskin-swap、compare。
 
