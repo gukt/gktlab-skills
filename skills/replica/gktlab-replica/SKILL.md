@@ -17,14 +17,14 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 
 | 技能 | 前置 | 推进 |
 | --- | --- | --- |
-| survey | 目标游戏与来源 | 引擎、取包、manifest |
+| survey | 目标游戏与来源 | 引擎、取包、全量素材提取与清单、manifest |
 | playtest | survey | 路径“已采集” |
 | reverse | survey | 代码证据 |
-| ui-layout | playtest 的批次、reverse 的证据 | 路径“已实现” |
+| ui-layout | playtest 的批次、reverse 的证据、survey 的素材清单；有关卡时加 levels 的数据与 mechanics 的覆盖矩阵 | 路径“已实现” |
 | ui-polish | ui-layout 清单达标 | 路径“基准验收” |
 | mechanics | reverse、playtest | 规则核、覆盖矩阵 |
-| levels（有关卡时） | survey、playtest | 关卡数据、求解、验证 |
-| atlas | 第一批证据 | 随批增量更新 |
+| levels（有关卡时） | survey、reverse、playtest | 关卡数据、求解、验证 |
+| atlas | survey 提取出第一批素材或关卡数据 | 随批增量更新 |
 | console | 路径表的前置条件 | 可用的调试入口 |
 | compare、build | 随时 | 差异与构建回执 |
 | platform-adapt | 已“基准验收”的路径 | 变体列“平台已构建” |

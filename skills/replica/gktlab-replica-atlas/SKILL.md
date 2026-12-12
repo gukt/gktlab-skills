@@ -7,7 +7,7 @@ description: 素材图鉴 Web：整页截图、视频、素材、关卡的条目
 
 规定图鉴条目 schema、入库规则与验收；图鉴代码留在各项目，不做共享生成器。
 
-**输入**：`artifacts/capture/`、`data/extracted/`、`artifacts/art/assets.json`、`artifacts/levels/`。
+**输入**：`data/extracted/`（最早可用）、`artifacts/capture/`、`artifacts/art/assets.json`、`artifacts/levels/`。
 
 ## 内容
 
@@ -20,7 +20,7 @@ description: 素材图鉴 Web：整页截图、视频、素材、关卡的条目
 
 ## 启动方式
 
-第一批可用证据采到后，由主 agent 派一个后台子 agent 搭图鉴，主 agent 继续采集；之后每批证据入库时同步更新。这是你对本技能组的常驻授权，不需要每次再问。子 agent 的任务书要带上：证据目录、条目 schema、下面的技术栈与界面规则。
+survey 提取出第一批素材或关卡数据后，由主 agent 立即派一个后台子 agent 搭图鉴，主 agent 继续勘察；之后试玩证据、关卡数据、新素材每批入库时都增量更新。这是你对本技能组的常驻授权，不需要每次再问。子 agent 的任务书要带上：证据目录、条目 schema、下面的技术栈与界面规则。
 
 ## 技术栈与界面
 

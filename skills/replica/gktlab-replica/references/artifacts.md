@@ -12,7 +12,8 @@
 │   ├── platform/<平台>.md 平台约束、合规、提审材料
 │   └── research/<game>/   调研文本与证据索引
 ├── data/                  原版来源，只读，Git 忽略
-│   └── raw/  extracted/  original-symbols/  manifest.json
+│   ├── raw/  original-symbols/  manifest.json
+│   └── extracted/<类别>/  图片、图集、字体、音频、动画、预制体、配置、关卡
 ├── artifacts/             过程产物，Git 忽略
 │   ├── capture/<设备组>/{screenshots,videos,clips,receipts}/
 │   ├── demo-media/  comparison/  checks/  atlas/
