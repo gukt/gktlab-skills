@@ -12,7 +12,7 @@
 ## 归属
 
 - 生命周期、按需加载、泄漏、预算：共用工程，Baseline 起。
-- 首包、分包、CDN、机型内存、平台限制：platform-ship。
+- 首包、分包、CDN、机型内存、平台限制：platform-ready。
 - 裁剪后的包体、启动峰值、反复进出回归：iaa-implement。
 - 素材替换后的体积与内存变化：reskin-swap。
 

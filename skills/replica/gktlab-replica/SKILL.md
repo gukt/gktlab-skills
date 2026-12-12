@@ -8,19 +8,18 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 ## 模型
 
 - **参考 → Baseline → 变体**。Baseline 是内部基准，不发布、不裁剪；发布物都是变体。
-- **变体 = 产品 × 平台 × 皮肤**，三轴独立，共用一个引擎工程，每个组合一个固定构建目录。
+- **变体 = 产品 × 平台 × 皮肤**，三轴独立，共用一个引擎工程。
 - **并行的单位是路径**，不是阶段。每条路径独立走状态梯，见 [paths.md](references/paths.md)。
-- Baseline 阶段不做产品决策；产品化阶段不改 Baseline。
 
 ## 流程
 
 | 阶段 | 技能 | 退出条件 |
 | --- | --- | --- |
 | 1 参考与 Baseline | survey → playtest → reverse → ui-layout → ui-polish；mechanics 并行；atlas 持续 | 范围内路径全部基准验收，冻结并打标记 |
-| 2 变体（冻结后；单条路径稳定即可提前） | platform-adapt → platform-ship ∥ iaa-design → iaa-implement；之后 reskin-produce → reskin-swap | 每个目标组合总回归通过 |
-| 横切 | console、compare、build | 随时用 |
+| 2 变体（冻结后；单条路径稳定即可提前） | platform-adapt → platform-ready ∥ iaa-design → iaa-implement；之后 reskin-produce → reskin-swap | 每个目标组合总回归通过 |
+| 横切 | console、compare、build；有关卡时加 levels | 随时用 |
 
-各技能名都带前缀 `gktlab-replica-`。IAA 须先有已确认的产品文档，才能 implement。
+IAA 须先有已确认的产品文档，才能 implement。
 
 ## 开工（每个项目一次）
 
@@ -34,12 +33,12 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 - 全流程：阶段 1 全部，冻结后按需接阶段 2；只做 Baseline 就止于阶段 1。
 - 只做界面布局：ui-layout、console。
 - 只做界面精修：ui-polish、compare。
-- 只做玩法验证：reverse、mechanics、console。
-- 只做平台适配：platform-adapt、platform-ship、build、compare。
+- 只做玩法验证：reverse、mechanics、console（需要 playtest 的实机证据）。
+- 只做平台适配：platform-adapt、platform-ready、build、compare。
 - 只做 IAA：iaa-design，确认后 iaa-implement、compare。
 - 只做换皮：reskin-produce、reskin-swap、compare。
 
-点名入口 = 授权入口按配方依序调用其中的技能，开始前先告知顺序；点名单个技能就只做它，技能间引用 compare、build 等不算拉起。需求明显对应某配方但没点名时，先说明顺序，用户确认即视为点名。
+点名单个技能只做它；点名入口时按配方依序调用并先告知顺序；未点名但需求明显对应某配方时，先说明顺序，用户确认即视为点名。技能间引用（compare、build 等）不算拉起。
 
 ## 贯穿规则
 
@@ -47,7 +46,6 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 - 产物分寿命、必有 manifest、被取代要退场：[artifacts.md](references/artifacts.md)。
 - 原版素材、关卡数据或文案进入发布变体时过 [release-gate.md](references/release-gate.md)。
 - 性能与内存预算从功能接入起就算：[perf.md](references/perf.md)。
-- 用户新的修正记入项目任务记录，注明改的是哪条旧要求。
 
 ## 完成报告
 

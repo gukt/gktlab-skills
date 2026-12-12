@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Levels"
+  short_description: "关卡数据、道具验证、推关与求解"
+  default_prompt: "使用 $gktlab-replica-levels，做关卡数据提取与校验、覆盖矩阵、道具验证与推关。"
+policy:
+  allow_implicit_invocation: false

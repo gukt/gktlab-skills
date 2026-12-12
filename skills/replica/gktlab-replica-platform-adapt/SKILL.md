@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-platform-adapt
-description: 平台适配：让同一产品在目标平台（微信、抖音、Web 等）正确运行，含平台约束登记、导出链路、布局与安全区、平台接口封装、构建。不含包体性能、真机联调与提审（见 platform-ship），也不含广告点位与经济。点名使用。
+description: 平台适配：让同一产品在目标平台（微信、抖音、Web 等）正确运行，含平台约束登记、导出链路、布局与安全区、平台接口封装、构建。不含包体性能、真机联调与提审（见 platform-ready），也不含广告点位与经济。点名使用。
 ---
 
 # 平台适配
@@ -10,17 +10,17 @@ description: 平台适配：让同一产品在目标平台（微信、抖音、W
 
 ## 做法
 
-1. **登记平台约束**到 `docs/platform/<平台>.md`：视口、安全区、系统占位、包体与分包上限、接口、审核要求。以官方文档为准，记版本与日期。
+1. **登记平台约束**到 `docs/platform/<平台>.md`：视口、安全区、系统占位、包体与分包上限、接口、审核要求。记官方文档的版本与日期。
 2. **导出链路**：确认引擎到平台的路径（如 Unity → WebGL → 平台 SDK 转换），写进同一文档。
 3. **布局适配**：只在布局层处理，Baseline 保留原坐标。见 [layout.md](references/layout.md)。
 4. **接口封装**：登录、存档、分享、广告等平台接口封到统一适配层，业务代码不直调。广告放在哪由 IAA 产品文档决定，这里只提供能力。
-5. **构建**：用 `gktlab-replica-build`。点名本技能即授权构建（对外动作除外，见[发布闸门](../gktlab-replica/references/release-gate.md)）。
-6. 布局验收用 `gktlab-replica-compare`，标准布局与平台布局分别比较；包体、性能、真机、提审交给 `gktlab-replica-platform-ship`。
+5. **构建**：用 `gktlab-replica-build`。点名本技能即授权构建。
+6. 在模拟器或开发者工具里用 `gktlab-replica-compare` 验收布局；包体、性能、真机、提审交给 `gktlab-replica-platform-ready`。完成后对应路径的变体列标“平台已构建”。
 
 ## 边界
 
 - 不改玩法规则，不决定广告点位、奖励、经济。
-- 平台改动不覆盖原图，也不放宽 Baseline 的比较容差。
+- 平台改动不覆盖原图。
 
 ## 完成判据
 

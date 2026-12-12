@@ -1,6 +1,6 @@
 interface:
-  display_name: "[gktlab] Replica Gameplay & Debugging"
-  short_description: "Check gameplay coverage, boosters, and debug controls"
-  default_prompt: "使用 $gktlab-replica-mechanics，玩法对齐、覆盖矩阵与关卡类专项。"
+  display_name: "[gktlab] Replica Mechanics"
+  short_description: "玩法规则对齐原版，建覆盖矩阵"
+  default_prompt: "使用 $gktlab-replica-mechanics，规则与状态转换对齐、覆盖矩阵。"
 policy:
   allow_implicit_invocation: false

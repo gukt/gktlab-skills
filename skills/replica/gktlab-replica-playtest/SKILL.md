@@ -14,19 +14,16 @@ description: 原版试玩与证据采集：在真机或模拟器上试玩，保�
 
 1. 定采集边界，设备组按真实来源命名。共享真机先用同仓库的 `gktlab-shared-iphone` 技能取得占用；开始操作前读 [save-and-network.md](references/save-and-network.md)。
 2. 先录一小段，确认能保存和解码。
-3. 按路径表采集：典型界面截图；引导、过渡、粒子用后台录制，剪辑后保留原片、起止点和跳剪映射。每条证据带来源、状态、操作、时间点。规则见 [capture-and-media.md](references/capture-and-media.md)。
+3. 按路径表采集：典型界面截图；引导、过渡、粒子用后台录制，剪辑后保留原片、起止点和跳剪映射。每条证据带来源、状态、操作、时间点。规则见 [media.md](../gktlab-replica/references/media.md)。
 4. 路径与边界覆盖：[coverage-and-flows.md](references/coverage-and-flows.md)，分别登记已走路径、单页证据、缺口。
-5. 登记原版商业系统的入口与数值，只描述不取舍。
-6. 洞察边玩边记；游戏有关卡时的推关与求解见 [level-play.md](../gktlab-replica-mechanics/references/level-based/level-play.md)。
-7. 入库并按批交接给 ui-layout，同步 atlas；交接内容见 [paths.md](../gktlab-replica/references/paths.md)。
-8. 收尾：确认录制已落盘，再按本次授权恢复设备状态，未恢复项写进交接记录。
+5. 洞察边玩边记；游戏有关卡时的推关与求解见 `gktlab-replica-levels`。
+6. 入库并按批交接给 ui-layout，同步 atlas；交接内容见 [paths.md](../gktlab-replica/references/paths.md)。
+7. 收尾按 [save-and-network.md](references/save-and-network.md)。
 
 ## 边界
 
 - 默认保持设备配置、存档与远端状态；重置、重装、改网络只按 save-and-network.md 中本次授权执行。
-- 试玩不是读代码：规则和动效参数用 reverse 追到方法体，录像只做辅助。
 - 跳关、测试存档、调试开关的证据单独标注。
-- 不跳过用户要求的关卡；求解结果不替代实际操作。
 
 ## 完成判据
 

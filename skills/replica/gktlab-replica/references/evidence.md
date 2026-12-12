@@ -19,6 +19,6 @@
 
 ## 记录字段
 
-`source`（original / demo / derived）、`app_version`、`device_group`（按真实来源，Mac 宽屏不是 iPhone）、`capture_method`、`state`、`action`、`file`、`source_time_s`、`claim`、`grade`、`limitations`。
+`source`（original / demo / derived）· `app_version` · `device_group`（按真实来源，Mac 宽屏不是 iPhone）· `capture_method` · `state` · `action` · `file` · `source_time_s` · `claim` · `grade` · `limitations`
 
 镜像窗口采样与录屏帧率不等于手机原生分辨率或引擎时钟，不能据此声称取得了原始动效参数。

@@ -1,6 +1,6 @@
 interface:
   display_name: "[gktlab] Replica UI Layout"
-  short_description: "Key-screen list, measured static layout and local interactions"
+  short_description: "建关键界面清单，还原页面布局与交互"
   default_prompt: "使用 $gktlab-replica-ui-layout，建关键界面清单并还原页面布局与本地交互。"
 policy:
   allow_implicit_invocation: false

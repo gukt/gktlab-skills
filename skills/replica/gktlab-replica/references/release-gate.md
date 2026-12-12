@@ -16,4 +16,3 @@
 2. 问用户：放行、替换、移除。
 3. 把决定写入 `docs/adr/`：内容、变体、决定人、日期；放行不改变证据等级。
 
-检查点：reskin-swap 完成后、iaa-implement 移除功能后、platform-ship 提交审核前。

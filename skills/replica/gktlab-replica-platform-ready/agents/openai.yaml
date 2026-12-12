@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Platform Ready"
+  short_description: "包体、内存与性能优化、真机联调、提审准备"
+  default_prompt: "使用 $gktlab-replica-platform-ready，做包体、性能与 OOM、真机联调和提审准备。"
+policy:
+  allow_implicit_invocation: false

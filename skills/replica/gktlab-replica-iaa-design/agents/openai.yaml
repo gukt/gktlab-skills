@@ -1,6 +1,6 @@
 interface:
   display_name: "[gktlab] Replica IAA Design"
-  short_description: "Write the IAA product doc against the original's systems"
+  short_description: "写 IAA 产品文档，逐项确认取舍"
   default_prompt: "使用 $gktlab-replica-iaa-design，写 IAA 产品文档并逐项确认取舍。"
 policy:
   allow_implicit_invocation: false

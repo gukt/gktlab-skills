@@ -1,6 +1,6 @@
 interface:
   display_name: "[gktlab] Replica Platform Adapt"
-  short_description: "Platform constraints, layout, API wrapping, and build"
+  short_description: "平台约束、布局适配、接口封装、构建"
   default_prompt: "使用 $gktlab-replica-platform-adapt，做平台约束登记、布局适配、接口封装与构建。"
 policy:
   allow_implicit_invocation: false

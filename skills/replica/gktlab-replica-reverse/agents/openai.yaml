@@ -1,6 +1,6 @@
 interface:
   display_name: "[gktlab] Replica Reverse Engineering"
-  short_description: "Trace game methods and build a reusable symbol index"
+  short_description: "把玩法与参数追到方法体并沉淀符号索引"
   default_prompt: "使用 $gktlab-replica-reverse，按引擎追到方法体并沉淀可复用符号索引。"
 policy:
   allow_implicit_invocation: false

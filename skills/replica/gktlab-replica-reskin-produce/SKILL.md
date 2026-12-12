@@ -19,8 +19,7 @@ description: 素材与文案生产：盘点发布变体仍引用的原版素材�
 
 - **image**：保持尺寸、锚点、九宫格、图集拆分；替换后查遮罩与描边。
 - **text**：文案条目进台账；集中在配置表，不留硬编码；长度变化回查布局；同步术语表。
-- **audio**：保持时长、循环点、响度；事件触发点不变。
-- **font**：字库覆盖替换后的全部字符；回查字重与行高。
+- **audio**、**font**：事件触发点与字库覆盖不变。
 - **anim**：保持骨骼或帧数、事件点、时长；驱动状态的回调不能变。
 
 ## 台账 `assets.json`
@@ -29,20 +28,19 @@ description: 素材与文案生产：盘点发布变体仍引用的原版素材�
 id: stable-id
 kind: image | text | audio | font | anim
 path: ...
-origin: original | generated | derived | handmade
-status: active | candidate | replaced | retired | unused
+origin: original | generated | derived | handmade | provided   # provided = 用户提供
+status: candidate | active | superseded | deleted   # 同 artifacts.md；被替换用 replaced_by 表达
 replaced_by: null
-used_in: []            # 脚本扫描得出
+used_in: []            # 脚本扫描得出，未被引用即“未使用”
 retired_reason: ""
 license_note: ""
 generation: {prompt: ..., model: ..., seed: ...}   # origin=generated 时
 ```
 
-寿命见 [artifacts.md](../gktlab-replica/references/artifacts.md)。台账的 `status` 与 `replaced_by` 由 `reskin-swap` 在替换与退场时更新。
+寿命见 [artifacts.md](../gktlab-replica/references/artifacts.md)。`produce` 建条目并写 `candidate` / `active`；`reskin-swap` 在替换与退场时写 `superseded`、`replaced_by`、`retired_reason` 并移入 `art/retired/`。
 
 ## 边界
 
-- 原版内容能否随包发布由用户决定。
 - 生成素材保留提示词与参数，版权与发布边界写入 `license_note`。
 
 ## 完成判据

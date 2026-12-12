@@ -1,6 +1,6 @@
 interface:
   display_name: "[gktlab] Replica UI Polish"
-  short_description: "Animation parameters and pixel-level polish against the original"
+  short_description: "还原动效参数，逐页像素级精修"
   default_prompt: "使用 $gktlab-replica-ui-polish，还原动效参数并做逐页像素级精修。"
 policy:
   allow_implicit_invocation: false
