@@ -12,7 +12,7 @@ description: 原版试玩与证据采集：在真机或模拟器上按默认深�
 
 ## 做法
 
-1. 定采集边界，设备组按真实来源命名。共享真机先用同仓库的 `gktlab-shared-iphone` 技能取得占用；开始操作前读 [save-and-network.md](references/save-and-network.md)。
+1. 定采集边界，设备组按真实来源命名。共享真机先取得占用（有 `gktlab-shared-iphone` 之类的占用技能就用，没有就自行协调）；开始操作前读 [save-and-network.md](references/save-and-network.md)。
 2. 先录一小段，确认能保存和解码。
 3. 试玩分深度与广度：**深度**按 ADR 的试玩深度推进（默认第 20 关；没有关卡就取等价的进度节点或时长），达到即首轮结束，缺口出现再回补；**广度**从首页出发遍历所有可见入口，见 [coverage-and-flows.md](references/coverage-and-flows.md)。
 4. 按路径表采集：每个状态一张关键截图；引导、过渡、粒子用后台录制。每条证据带来源、状态、操作、时间点。规则见 [media.md](../gktlab-replica/references/media.md)。
@@ -20,7 +20,7 @@ description: 原版试玩与证据采集：在真机或模拟器上按默认深�
 6. 路径与边界覆盖：[coverage-and-flows.md](references/coverage-and-flows.md)，分别登记已走路径、单页证据、缺口。
 7. 洞察边玩边记；游戏有关卡时的推关与求解见 `gktlab-replica-levels`。
 8. 每批试玩证据入库后通知图鉴增量更新（还没启动按 gallery 的启动方式派后台子 agent），自己继续试玩；按批交接给 ui-layout，内容见 [paths.md](../gktlab-replica/references/paths.md)。
-9. **补采**：下游发现路径缺实机证据时，按请求里列出的路径（含解锁条件）单独开一批，走同样的采集、筛选、入库、交接，补进路径表证据列；不重做已采部分。
+9. **补采**：下游发现路径缺实机证据时，按请求里列出的路径（含解锁条件）单独开一批，走同样的采集、筛选、入库，补进路径表证据列，按增量交接（见 paths.md）；不重做已采部分。
 10. 收尾按 [save-and-network.md](references/save-and-network.md)。
 
 ## 边界

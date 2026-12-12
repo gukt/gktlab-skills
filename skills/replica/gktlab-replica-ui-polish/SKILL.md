@@ -7,6 +7,8 @@ description: 界面精修：在布局达标后做动效、过渡、粒子的参�
 
 **输入**：`gktlab-replica-ui-layout` 的 GAP 清单与实现、reverse 的代码证据。
 **产出**：精修后的 Baseline 界面与动效、差异清单、对比报告。
+缺实机证据的路径向 playtest 提补采请求，不可一键到达的向 console 请求补预设状态。
+
 ## 做法
 
 1. 动效、过渡、粒子：先查原版用了哪些引擎与工具，取代码与资源里的参数，最后才用视频抽帧核对。规则见 [source-animation.md](references/source-animation.md)。
@@ -22,3 +24,4 @@ description: 界面精修：在布局达标后做动效、过渡、粒子的参�
 
 - 同设备同状态无损 PNG 比较通过，未过项获用户接受。
 - 动效参数有代码或资源依据；仅靠视频估计的标为估计。
+- 范围内路径全部“基准验收”时报告，并提示冻结（见 [paths.md](../gktlab-replica/references/paths.md)）。

@@ -5,7 +5,7 @@ description: 界面布局还原：以真机截图为基准，用代码交叉验�
 
 # 界面布局
 
-**输入**：playtest 交接的批次证据、reverse 的代码证据、extract 的素材清单、路径表；有关卡时还要关卡清点完成（levels）与机制清单已列出代表关（mechanics）。**先用 `gktlab-replica-console` 建立控制台**，之后每批路径开做前补齐该批的 fixture（路径表“可直达”标“是”），逐步迭代；polish 及之后直接使用。前置缺失时停下报缺口，或只做已具备的部分并标明范围。
+**输入**：playtest 交接的批次证据、reverse 的代码证据、extract 的素材清单、路径表；有关卡时还要关卡清点完成（levels 的计数对账通过）与机制清单已列出代表关（mechanics）。**先用 `gktlab-replica-console` 建立控制台**，之后每批路径开做前补齐该批的预设状态（“可一键到达”规则见 [paths.md](../gktlab-replica/references/paths.md)），逐步迭代；polish 及之后直接使用。前置缺失时停下报缺口，或只做已具备的部分并标明范围。
 **产出**：关键界面清单、Baseline 页面与本地交互实现、GAP 清单。下一步是 `gktlab-replica-ui-polish`。
 
 ## 做法

@@ -6,14 +6,14 @@ description: 关卡类游戏的专项：全量关卡数据解析与校验、候�
 # 关卡专项
 
 **输入**：extract 导出的关卡原始数据、reverse 的代码证据、playtest 的实机证据。
-**产出**：`data/extracted/levels/`、`artifacts/levels/`（original / solved / difficulty / replay / drafts）、机制清单、道具验证记录。
+**产出**：`data/extracted/levels/`、`artifacts/levels/`（original / solved / difficulty / replay / drafts）、机制清单的“候选代表关”列、道具验证记录。
 
 游戏没有关卡就不用本技能。通用玩法对齐见 `gktlab-replica-mechanics`。
 
 ## 内容
 
 - 关卡数据：规范化、统计、校验、AB 与难度 → [level-data.md](references/level-data.md)
-- 关卡库扫描、候选代表关、原版访问路径（矩阵本身归 mechanics）→ [coverage-access.md](references/coverage-access.md)
+- 关卡库扫描、候选代表关、原版访问路径（机制清单本身归 mechanics）→ [coverage-access.md](references/coverage-access.md)
 - 道具规则验证 → [boosters.md](references/boosters.md)
 - 推关、用量记录 → [level-play.md](references/level-play.md)
 - 规则核、求解器、验证器、编辑器的演进 → [solver-pipeline.md](references/solver-pipeline.md)
@@ -29,6 +29,6 @@ description: 关卡类游戏的专项：全量关卡数据解析与校验、候�
 
 ## 完成判据
 
-- 计数对账：源记录数、解析成功与失败数、缺号与重复已报告，每条规范化记录能映射回原始编号。
-- 机制清单每项有状态，`derived-from-code` 项进风险清单。
+- “关卡清点完成”即计数对账通过：源记录数、解析成功与失败数、缺号与重复已报告，每条规范化记录能映射回原始编号。
+- 候选代表关已补进机制清单，`derived-from-code` 项进风险清单。
 - AB 与难度曲线有产出，或缺口已登记。

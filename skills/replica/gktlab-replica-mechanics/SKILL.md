@@ -1,12 +1,13 @@
 ---
 name: gktlab-replica-mechanics
-description: 玩法逻辑对齐：规则与状态转换对原版代码对齐、机制机制清单；关卡类内容见 gktlab-replica-levels。点名使用。
+description: 玩法逻辑对齐：规则与状态转换对原版代码对齐、机制清单；关卡类内容见 gktlab-replica-levels。点名使用。
 ---
 
 # 玩法对齐
 
 **输入**：reverse 的代码证据、playtest 的实机证据。
-**产出**：规则核、机制清单、验证记录。 需要控制台时用 `gktlab-replica-console`。
+**产出**：规则核、机制清单、验证记录。
+缺实机证据向 playtest 提补采请求；需要预设状态时用 `gktlab-replica-console`。
 
 ## 做法
 
@@ -20,7 +21,7 @@ description: 玩法逻辑对齐：规则与状态转换对原版代码对齐、�
 
 - 试玩中模型预测与实机的偏差逐条登记，是规则修订的输入，查清后关闭。
 - 判定时点、输入锁定、完成回调属于逻辑，一开始就按代码对齐，不推迟。
-- 验证范围按[证据规则](../gktlab-replica/references/evidence.md)标注：数据已导入、fixture、模拟广告都只证明各自分支。
+- 验证范围按[证据规则](../gktlab-replica/references/evidence.md)标注：数据已导入、预设状态、模拟广告都只证明各自分支。
 
 ## 完成判据
 

@@ -15,7 +15,7 @@ description: 平台适配：让同一产品在目标平台（微信、抖音、W
 3. **布局适配**：只在布局层处理，Baseline 保留原坐标。见 [layout.md](references/layout.md)。
 4. **接口封装**：登录、存档、分享、广告等平台接口封到统一适配层，业务代码不直调。广告放在哪由 IAA 产品文档决定，这里只提供能力。
 5. **构建**：用 `gktlab-replica-build`。点名本技能即授权构建。
-6. 在模拟器或开发者工具里用 `gktlab-replica-compare` 验收布局；包体、性能、真机、提审交给 `gktlab-replica-platform-polish`。完成后对应路径的变体列标“平台已构建”。
+6. 在模拟器或开发者工具里用 `gktlab-replica-compare` 验收布局；包体、性能、真机、提审交给 `gktlab-replica-platform-polish`。完成后对应路径的变体平台列标“平台已构建”。
 
 ## 边界
 
