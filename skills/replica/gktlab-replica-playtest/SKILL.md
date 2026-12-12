@@ -12,7 +12,7 @@ description: 原版试玩与证据采集：在真机或模拟器上试玩，保�
 
 ## 做法
 
-1. 定采集边界，设备组按真实来源命名。开始操作前读 [device-session.md](../gktlab-replica/references/device-session.md)；共享真机先用 `gktlab-shared-iphone` 取得占用。
+1. 定采集边界，设备组按真实来源命名。共享真机先用 `gktlab-shared-iphone` 取得占用；开始操作前读 [save-and-network.md](references/save-and-network.md)。
 2. 先录一小段，确认能保存和解码。
 3. 按路径表采集：典型界面截图；引导、过渡、粒子用后台录制，剪辑后保留原片、起止点和跳剪映射。每条证据带来源、状态、操作、时间点。规则见 [capture-and-media.md](references/capture-and-media.md)。
 4. 路径与边界覆盖：[coverage-and-flows.md](references/coverage-and-flows.md)，分别登记已走路径、单页证据、缺口。
@@ -23,7 +23,7 @@ description: 原版试玩与证据采集：在真机或模拟器上试玩，保�
 
 ## 边界
 
-- 默认保持设备配置、存档与远端状态；重置、重装、改网络只按 device-session 中本次授权执行；不新增真实货币购买。
+- 默认保持设备配置、存档与远端状态；重置、重装、改网络只按 save-and-network.md 中本次授权执行。
 - 试玩不是读代码：规则和动效参数用 reverse 追到方法体，录像只做辅助。
 - 跳关、测试存档、调试开关的证据单独标注。
 - 不跳过用户要求的关卡；求解结果不替代实际操作。

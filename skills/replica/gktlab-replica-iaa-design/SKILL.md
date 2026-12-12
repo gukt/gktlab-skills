@@ -5,8 +5,6 @@ description: IAA 产品设计：为某个游戏写变体产品文档，逐项说
 
 # IAA 产品设计
 
-目标：把“这款游戏做成 IAA 后长什么样”写成可确认的文档，取舍由用户拍板。
-
 **输入**：路径表里登记的原版商业系统、题材卡的典型变现点位、用户目标。
 **产出**：`docs/product/<变体>.md`，章节见 [product-doc.md](references/product-doc.md)。
 

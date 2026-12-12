@@ -38,7 +38,7 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 - 只做 IAA：iaa-design，确认后 iaa-implement、compare。
 - 只做换皮：reskin、compare。
 
-点名某个技能即只执行它，不自动拉起其他技能。
+点名单个技能就只做它；技能间引用 compare、build 等不算拉起。多技能链由用户点名入口或配方触发，入口按配方编排并先告知顺序。
 
 ## 贯穿规则
 
@@ -46,10 +46,7 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 - 产物分寿命、必有 manifest、被取代要退场：[artifacts.md](references/artifacts.md)。
 - 原版素材、关卡数据或文案进入发布变体时过 [release-gate.md](references/release-gate.md)。
 - 性能与内存预算从功能接入起就算：[perf.md](references/perf.md)。
-- 真机占用、授权与恢复：[device-session.md](references/device-session.md)。
-- 源码已改、平台已构建、真机已验证分开报告。
 - 用户新的修正记入项目任务记录，注明改的是哪条旧要求。
-- 创建子 agent 或新聊天需用户授权。
 
 ## 完成报告
 

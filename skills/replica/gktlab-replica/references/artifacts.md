@@ -26,7 +26,7 @@
 - `levels/` 仅关卡类题材使用。
 - 构建目录按组合固定，新构建覆盖旧构建，只额外保留一个回滚候选。
 - 目录搬家时直接改引用，路径对照写进 `docs/migration/`，不留别名层。
-- 文档命名：主题文档不带日期，一次性记录 `YYYY-MM-DD-说明.md`，决策 `docs/adr/0001-slug.md`。更细的文档组织用 `gktlab-organizing-research-docs`。
+- 文档命名：主题文档不带日期，一次性记录 `YYYY-MM-DD-说明.md`，决策 `docs/adr/0001-slug.md`。文档组织细则见同仓库的 `gktlab-organizing-research-docs` 技能（若存在）。
 
 ## 寿命
 

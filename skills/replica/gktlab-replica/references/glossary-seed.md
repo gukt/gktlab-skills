@@ -1,10 +1,10 @@
 # 项目 GLOSSARY.md
 
-开工时在项目根建 `GLOSSARY.md`，已有则沿用。只放术语、简短定义、旧称；不写实现、规则或决策（决策进 `docs/adr/`）。格式遵循 domain-modeling 的 `GLOSSARY-FORMAT.md`。
+开工时在项目根建 `GLOSSARY.md`，已有则沿用。只放术语、简短定义、旧称；不写实现、规则或决策（决策进 `docs/adr/`）。每条格式：**术语**，换行写一句定义，必要时加 `_Avoid_: 旧称`。
 
 ## 种子条目
 
-- **参考 / Baseline / 变体 / 路径**：见本仓库 `GLOSSARY.md`，原样引入。
+- **参考 / Baseline / 变体 / 路径 / 状态梯**：沿用 gktlab-skills 仓库根 `GLOSSARY.md` 的定义，复制进项目词表。
 - **证据等级**：`observed`、`code-verified`、`derived-from-code`、`inferred`、`unverified`。
 - **设备组**：按真实来源命名的采集分组。
 - **fixture**：注入前置状态的夹具，不等于原版自然达到。
