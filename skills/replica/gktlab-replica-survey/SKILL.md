@@ -1,38 +1,38 @@
 ---
 name: gktlab-replica-survey
-description: 复刻前的技术栈勘察与取包：判断原版用什么引擎和工具、源码是否可读、从哪个平台拿到包、如何固化为可复用的 manifest。仅在用户明确点名（如 `$gktlab-replica-survey`、"用 gktlab-replica-survey"）时使用；不因"逆向""反编译"等关键词自动触发。
+description: 原版技术勘察与取包：判断引擎与工具链、源码是否可读、取到哪些材料，并固化成可复用的 manifest；同时定复刻引擎。点名使用，不因“逆向”“反编译”等词自动触发。
 ---
 
-# 勘察与取包（survey）
+# 勘察与取包
 
-里程碑 M0。目标：回答"原版是什么技术栈、拿到了哪些可读材料、下次能否直接复用"。
+目标：回答“原版是什么技术栈、拿到哪些可读材料、下次能否直接复用”。
 
-只在用户点名时启用。需要项目目录规则时读 `gktlab-replica` 的 `references/layout.md` 与 `lifecycle.md`。
+**输入**：游戏名、平台、版本、包名或商店链接。
+**产出**：`data/raw/`、`data/extracted/`、`data/manifest.json`、勘察结论文档。
 
-术语：接续先读项目 `GLOSSARY.md`；发现或修订领域概念时，按 [统一维护规则](../gktlab-replica/references/glossary-seed.md) 更新词表、原版标识映射及本批受影响的说明/显示名。
+## 做法
 
-## 步骤
+1. 登记目标。
+2. 指纹先行：manifest 已有同版本、同关键文件 SHA、同工具版本的记录就复用，跳过取包和解包。
+3. 判引擎：按 [engines.md](references/engines.md) 用包内文件下结论，标证据等级。
+4. 判源码可读性：Cocos、Godot、微信 JS 常可直接读；Unity IL2CPP 只有元数据和原生代码，交给 reverse。
+5. 取包：[iOS（Mac 运行）](references/acquire-ios-on-mac.md)、[Android](references/acquire-android.md)；其他来源先与用户确认。
+6. 固化 manifest：包版本、关键文件 SHA-256、工具及版本、产出清单。取包和解包的失败也记录。
+7. 把原版的广告、内购、体力等商业系统对应的 SDK 与配置键登记到路径表，只描述不取舍。
+8. 报告：引擎、版本、取包途径、可读性、缺口（服务端下发内容、远程配置）。
 
-1. **登记目标**：游戏名、平台、版本、包名或 bundle id、商店链接。
-2. **指纹先行**：若 `data/manifest.json` 已有同版本、同关键文件 SHA、同工具版本的记录，直接复用，跳过后续取包和解包。
-3. **判断引擎**：读 [references/engines.md](references/engines.md) 的特征表，用包内文件而不是猜测下结论。结果写进调研文档并标证据等级。
-4. **判断源码可读性**：Cocos/Godot/微信 JS 往往能直接取到代码；Unity IL2CPP 只有元数据加原生代码。结论决定 `gktlab-replica-reverse` 的工作量。
-5. **取包**：按平台读对应流程：
-   - Mac 上运行的 iOS 版：[references/acquire-ios-on-mac.md](references/acquire-ios-on-mac.md)
-   - Android：[references/acquire-android.md](references/acquire-android.md)
-   - 其他（小游戏包、Web）：先在对话里与用户确认来源，再补成同格式流程。
-6. **固化**：写 `data/manifest.json`，记录包版本、关键文件 SHA-256、工具及版本、产出清单。取包得到的原件放 `data/raw/`，解包产物放 `data/extracted/`，均只读。
-7. **报告**：引擎、版本、取包途径、可读性、缺口（例如服务端下发内容、远程配置）。
+## 复刻引擎
+
+用户指定优先；原版是 Unity 且有证据则用 Unity；否则默认 Cocos Creator；项目已选就沿用。换引擎要写 ADR：实测数据（设备、指标、预算）、被否决的备选、迁移范围、旧工程保留位置。没有实测数据不构成理由。
 
 ## 边界
 
-- 授权本机研究不等于授权对外发布；取得的资源与代码仅用于研究和复刻。
-- 不修改真机或商业权益；不在没有代码依据时反复盲点真机。
-- 取包和解包的失败也要记录（工具、命令、报错），不能只记成功路径。
-- 与用户当前流程不符的部分，以用户口述为准，并标注"未核实"。
+- 授权本机研究不等于授权对外发布。
+- 不修改真机或商业权益；没有代码依据不在真机上反复盲点。
+- 与用户口述不符的部分以用户为准，标“未核实”。
 
 ## 完成判据
 
-- 引擎有包内证据；源码是否可读已判断。
+- 引擎有包内证据，源码可读性已判断。
 - manifest 完整，关键文件 SHA 可复核。
-- 下一次可用指纹命中而不是重做。
+- 下次能用指纹命中，而不是重做。

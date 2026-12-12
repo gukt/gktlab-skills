@@ -15,7 +15,7 @@
 
 - 引擎与版本（如 Unity 版本号、IL2CPP 元数据版本）。
 - 渲染管线、物理、动画与 UI 工具（Spine、DOTween、Addressables、TextMeshPro、粒子工具等）。这些决定 `gktlab-replica-ui` 优先读哪段代码。
-- 广告、分析、远程配置 SDK 与其配置键。这些决定 `gktlab-replica-levels` 里 AB Test 与难度控制的取证范围。
+- 广告、分析、远程配置 SDK 与其配置键。这些决定 `gktlab-replica-mechanics` 关卡数据里的 AB Test 与难度控制的取证范围。
 - 关卡数据的存放形式：内置资源、Addressables、远程下发、加密方式。
 
 每条结论标证据等级：读到包内文件为 `code-verified`，仅凭商店描述为 `unverified`。

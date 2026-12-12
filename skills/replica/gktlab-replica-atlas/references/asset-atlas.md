@@ -19,7 +19,7 @@
 
 有效截图、动效短片和完整串联片按批增量发布，不等全程采集结束才入库。每批保留媒体清单版本及来源/裁剪收据链接，并同步覆盖记录里的已走路径、单页证据和待补项；覆盖判据由 playtest 的 [coverage-and-flows.md](../../gktlab-replica-playtest/references/coverage-and-flows.md) 维护。原片与交付片的归档/裁剪规则见 playtest 的 capture-and-media.md。
 
-场景标签按实际内容赋多个值；历史条目若只能推断，标出推断依据并供核对，无法识别则留待分类。分类数量、分类非空或媒体总数都不表示已穷尽采集，更不表示相应功能纳入实现范围。参考与实现范围分列，沿用 `gktlab-replica` 的 [scope-gate.md](../../gktlab-replica/references/scope-gate.md)。
+场景标签按实际内容赋多个值；历史条目若只能推断，标出推断依据并供核对，无法识别则留待分类。分类数量、分类非空或媒体总数都不表示已穷尽采集，更不表示相应功能纳入实现范围。参考与实现范围分列，沿用 `gktlab-replica` 的 [paths.md](../../gktlab-replica/references/paths.md)。
 
 ## 规则
 

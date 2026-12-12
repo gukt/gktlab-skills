@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica Level Data"
-  short_description: "Extract and validate levels, variants, and difficulty"
-  default_prompt: "使用 $gktlab-replica-levels，全量关卡数据提取、校验、AB 与难度。"
-policy:
-  allow_implicit_invocation: false

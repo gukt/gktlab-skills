@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Build"
+  short_description: "Fixed build dirs, fingerprints, three-state version reports"
+  default_prompt: "使用 $gktlab-replica-build，核对构建复用、指纹与设备实际版本。"
+policy:
+  allow_implicit_invocation: false

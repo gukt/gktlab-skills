@@ -26,7 +26,7 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 
 1. 读已有工程与调研，沿用已有选择，只问缺项。
 2. 在 `docs/adr/` 记范围：**参考范围**（采什么）、**基准范围**（实现并验收到什么程度）、**发布范围**（交付什么，可长期待定）；再加目标平台、素材授权、**题材卡**（见 [genres](references/genres/)）。
-3. 按 [artifacts.md](references/artifacts.md) 建目录与 `GLOSSARY.md`。
+3. 按 [artifacts.md](references/artifacts.md) 建目录，按 [glossary-seed.md](references/glossary-seed.md) 起 `GLOSSARY.md`。
 4. 建路径表并把首批计划交给用户。
 
 ## 常用配方
@@ -46,6 +46,7 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 - 产物分寿命、必有 manifest、被取代要退场：[artifacts.md](references/artifacts.md)。
 - 原版素材、关卡数据或文案进入发布变体时过 [release-gate.md](references/release-gate.md)。
 - 性能与内存预算从功能接入起就算：[perf.md](references/perf.md)。
+- 真机占用、授权与恢复：[device-session.md](references/device-session.md)。
 - 源码已改、平台已构建、真机已验证分开报告。
 - 用户新的修正记入项目任务记录，注明改的是哪条旧要求。
 - 创建子 agent 或新聊天需用户授权。

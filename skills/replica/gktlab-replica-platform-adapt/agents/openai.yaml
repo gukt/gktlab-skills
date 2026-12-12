@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Platform Adapt"
+  short_description: "Adapt a product to a target platform: layout, build, size, perf"
+  default_prompt: "使用 $gktlab-replica-platform-adapt，做平台布局、接口封装、构建、包体与真机验收。"
+policy:
+  allow_implicit_invocation: false

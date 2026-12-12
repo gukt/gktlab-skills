@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Compare"
+  short_description: "Same-state visual and interaction comparison reports"
+  default_prompt: "使用 $gktlab-replica-compare，同态对齐后比较并输出原版、修复后、修复前三栏对比。"
+policy:
+  allow_implicit_invocation: false

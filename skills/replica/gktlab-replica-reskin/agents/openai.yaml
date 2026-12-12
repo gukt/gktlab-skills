@@ -1,6 +1,6 @@
 interface:
-  display_name: "[gktlab] Replica Art Pipeline"
-  short_description: "Generate, select, and replace game art"
-  default_prompt: "使用 $gktlab-replica-art，生图、候选、素材替换与原版素材退场。"
+  display_name: "[gktlab] Replica Reskin"
+  short_description: "Replace original assets and copy in release variants"
+  default_prompt: "使用 $gktlab-replica-reskin，素材与文案替换、台账、退场与结构回归。"
 policy:
   allow_implicit_invocation: false

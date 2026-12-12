@@ -32,7 +32,7 @@ capture_receipt: null         # 媒体采样、裁剪与来源收据；非采集
 
 ## asset
 
-`type`、`size_or_duration`、`bundle_and_object_id`、`references`（预制体/节点/字段）、`reference_confidence`（包内引用确认 / 名称推断 / 用途待确认）、`origin`、`asset_status`（见 gktlab-replica-art 的台账）、`used_in`。
+`type`、`size_or_duration`、`bundle_and_object_id`、`references`（预制体/节点/字段）、`reference_confidence`（包内引用确认 / 名称推断 / 用途待确认）、`origin`、`asset_status`（见 gktlab-replica-reskin 的台账）、`used_in`。
 
 ## level
 
