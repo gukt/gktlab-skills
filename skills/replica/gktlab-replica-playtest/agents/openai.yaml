@@ -1,5 +1,5 @@
 interface:
-  display_name: "[gktlab] Replica Playtesting"
+  display_name: "[gktlab] Replica Playtest"
   short_description: "在真机上试玩原版：推进关卡、遍历入口、筛选截图与录像"
   default_prompt: "使用 $gktlab-replica-playtest，真机试玩，保留关键截图与录像并沉淀洞察。"
 policy:
