@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-reskin-produce
-description: 素材与文案生产：盘点发布变体仍引用的原版素材与文案，按类型生产候选、筛选、批准，并维护素材台账。IAA 方案确定后再做；工程替换见 reskin-swap。点名使用。
+description: 素材与文案生产：盘点发布变体仍引用的原版素材与文案，按类型生产候选、筛选、批准，并维护素材台账。IAA 方案确定后再做；工程替换见 `gktlab-replica-reskin-swap`。点名使用。
 ---
 
 # 素材生产
@@ -37,7 +37,7 @@ license_note: ""
 generation: {prompt: ..., model: ..., seed: ...}   # origin=generated 时
 ```
 
-寿命见 [artifacts.md](../gktlab-replica/references/artifacts.md)。`produce` 建条目并写 `candidate` / `active`；`reskin-swap` 在替换与退场时写 `superseded`、`replaced_by`、`retired_reason` 并移入 `art/retired/`。
+寿命见 [artifacts.md](../gktlab-replica/references/artifacts.md)。本技能建条目并写 `candidate` / `active`；`gktlab-replica-reskin-swap` 在替换与退场时写 `superseded`、`replaced_by`、`retired_reason` 并移入 `art/retired/`。
 
 ## 边界
 

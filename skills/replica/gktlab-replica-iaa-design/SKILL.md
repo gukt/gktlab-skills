@@ -5,12 +5,12 @@ description: IAA 产品设计：为某个游戏写变体产品文档，逐项说
 
 # IAA 产品设计
 
-**输入**：Baseline 已冻结（核验见 paths.md）、路径表里登记的原版系统、implement 解锁清单里的原版广告与付费点位、用户目标。
+**输入**：Baseline 已冻结（核验见 paths.md）、路径表里登记的原版系统、`gktlab-replica-implement` 解锁清单里的原版广告与付费点位、用户目标。
 **产出**：`docs/product/<产品>.md`，章节见 [product-doc.md](references/product-doc.md)。
 
 ## 做法
 
-1. 读路径表里登记的原版系统清单与 implement 的解锁清单，补不全的向 survey、playtest、implement 要证据。
+1. 读路径表里登记的原版系统清单与 `gktlab-replica-implement` 的解锁清单。补不全的，调用 `gktlab-replica-survey`、`gktlab-replica-playtest` 或 `gktlab-replica-implement` 补证据。
 2. 按模板起草。每一项给推荐和理由；用户没拍板的一律标“待定”，不当已决定。
 3. 差异对照表覆盖原版每个系统（含团队、收藏等非商业功能）；移除项写明入口、返回目标、奖励去向、旧存档。
 4. 与用户逐章确认。全部章节都有内容且每项有明确决定，才把文档状态改为“已确认”，并记录日期。

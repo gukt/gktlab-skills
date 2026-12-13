@@ -33,7 +33,7 @@
 
 - 交付与图鉴媒体去掉镜像 App 的标题栏、按钮、边框、阴影；原件单独留存，不被裁剪图覆盖。
 - 每种源尺寸分别校准裁剪坐标，记录原点、源宽高、裁剪后尺寸、是否缩放及重采样方式；窗口或方向变化后重新核对，不默默缩放。
-- 裁剪回执关联原件与输出的 SHA-256；色彩规则见 compare 技能的 pixel-compare.md。
+- 裁剪回执关联原件与输出的 SHA-256；色彩规则见 `gktlab-replica-compare` 的 [pixel-compare.md](../../gktlab-replica-compare/references/pixel-compare.md)。
 - 压缩录像抽帧存成 PNG 也要保留编码损失说明，不称原生无损截图。
 
 ## Demo 媒体回执

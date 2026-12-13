@@ -1,34 +1,38 @@
 ---
 name: gktlab-replica-implement
-description: 复刻工程：survey 之后用 Unity 或 Cocos 做完整 Baseline，含素材与关卡提取、图鉴、代码与玩法对齐、全量关卡、界面与动效、调试控制台。点名使用。只做 Baseline。
+description: 复刻工程：gktlab-replica-survey 之后用 Unity 或 Cocos 做完整 Baseline，含素材与关卡提取、图鉴、代码与玩法对齐、全量关卡、界面与动效、调试控制台。点名使用。只做 Baseline。
 ---
 
 # 复刻工程
 
-用范围 ADR 里已确认的引擎，做完整 Baseline 工程。
+用 `docs/adr/` 里已确认的引擎，做完整 Baseline 工程。
 
-**输入**：survey 的取包与可读性结论、路径表。素材授权已写入 ADR；没有就先问用户。playtest 的实机证据随到随用。
-**产出**：Baseline 工程、`data/extracted/`、图鉴、代码证据、机制清单、调试控制台。
+**输入**：`gktlab-replica-survey` 的取包与可读性结论、路径表 `docs/replica/paths.md`。`docs/adr/` 里要有素材授权记录，没有就先问用户。`gktlab-replica-playtest` 的实机证据到了就用，没到就先做代码和配置里已经写明的部分。
+**产出**：Baseline 工程 `game/`、`data/extracted/`、图鉴、代码证据、机制清单、调试控制台。
 
 ## 顺序
 
-1. 提取素材，见 [extract-assets.md](references/extract-assets.md)。第一批导出后立即建图鉴，见 [gallery.md](references/gallery.md)。
+1. 提取素材，见 [extract-assets.md](references/extract-assets.md)。第一批导出后，立即建图鉴，见 [gallery.md](references/gallery.md)。
 2. 游戏有关卡时，接着提取关卡原始数据，见 [extract-levels.md](references/extract-levels.md)。与素材共用同一次解包。
-3. 追代码证据和解锁清单，见 [reverse.md](references/reverse.md)。可与第 1、2 步并行。清单增量交给 playtest。
-4. 玩法按 [mechanics.md](references/mechanics.md) 对齐。有关卡时按 [levels.md](references/levels.md) 接入全量关卡。
-5. 实现已确认路径上的页面、玩法和动效。页面见 [ui.md](references/ui.md)，动效见 [effects.md](references/effects.md)。本阶段建调试控制台，见 [console.md](references/console.md)。
+3. 追代码证据和解锁清单，见 [reverse.md](references/reverse.md)。可与第 1、2 步同时做。解锁清单每增加一批，就调用 `gktlab-replica-playtest` 按清单补采。
+4. 玩法按 [mechanics.md](references/mechanics.md) 对齐。有关卡时，按 [levels.md](references/levels.md) 接入全量关卡。
+5. 实现已确认路径上的页面、玩法和动效。页面见 [ui.md](references/ui.md)，动效见 [effects.md](references/effects.md)。同一阶段建调试控制台，见 [console.md](references/console.md)。
 
 ## 验收
 
-- 已确认路径经过的页面都在，可进入、可操作、可返回。页面进工程后，路径标“已实现”。
-- 界面布局与效果对齐原版，约 95%。未过项登记 GAP。
-- 玩法机制 100% 对齐原版：清单里每条规则都追到方法体或配置。
-- 有关卡时，原版全量关卡能加载、能玩，计数对账通过。
-- 范围内路径可一键到达。非研究构建中没有控制台。
-- 上列都通过后，路径标“基准验收”。
+每条验收都有数得清的分母。
+
+- **页面齐全**：路径表里已确认的路径，经过的每个页面都在工程里，可进入、可操作、可返回。满足后，该路径标“已实现”。
+- **界面与效果对齐 95%**：分母是已确认路径经过的每个页面的清单项，每页的清单项包括位置、尺寸、颜色、字体、动效。在 `docs/adr/` 记录的容差内与原版一致，才算通过。通过项占比达到 95%，才算达标。没达标的项，逐条写进 `docs/replica/gaps.md`。
+- **玩法 100% 对齐**：分母是机制清单里的每条规则。每条规则都要读到原版方法体或配置，工程里的实现与它逐条一致。没有遗漏的规则，没有未解释的规则。
+- **关卡全量**：有关卡时，原版全部关卡能加载、能玩，计数对账通过。
+- **控制台**：范围内路径都能一键到达。非研究构建里没有控制台。
+
+以上全部通过后，路径标“基准验收”。
 
 ## 边界
 
-- 安全区、胶囊、控件迁移交给 platform-adapt。
-- 广告、内购、远程配置未接入时，页面和本地逻辑仍做完整。
-- 缺实机证据向 playtest 补采。补不到的标 `derived-from-code`，写入风险清单。
+- 95% 之外的像素级精修是可选的，由用户决定做不做，见 `gktlab-replica-ui-polish`。这里不做。
+- 安全区、胶囊、控件迁移，交给 `gktlab-replica-platform-adapt`。
+- 广告、内购、远程配置还没接入时，页面和本地逻辑仍做完整。真实广告由 `gktlab-replica-iaa-implement` 接入。
+- 路径缺实机证据时，调用 `gktlab-replica-playtest` 补采。补不到，就从代码推导，标 `derived-from-code`，写进 `docs/replica/risks.md`。

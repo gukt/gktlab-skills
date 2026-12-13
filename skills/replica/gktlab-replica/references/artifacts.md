@@ -8,6 +8,8 @@
 ├── docs/
 │   ├── adr/               范围、引擎、取包、例外、冻结
 │   ├── replica/paths.md   路径表
+│   ├── replica/gaps.md    界面与效果与原版的差异清单（GAP）
+│   ├── replica/risks.md   风险清单：实机没验证的规则、无法确认的服务端行为
 │   ├── product/<产品>.md  IAA 产品文档
 │   ├── platform/<平台>.md 平台约束、合规、提审材料
 │   └── research/<game>/   调研文本与证据索引

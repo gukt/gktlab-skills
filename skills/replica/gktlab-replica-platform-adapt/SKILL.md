@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-platform-adapt
-description: 平台适配：让同一产品在目标平台（微信、抖音、Web 等）正确运行，含平台约束登记、导出链路、布局与安全区、平台接口封装、构建。不含包体性能、真机联调与提审（见 platform-polish），也不含广告点位与经济。点名使用。
+description: 平台适配：让同一产品在目标平台（微信、抖音、Web 等）正确运行，含平台约束登记、导出链路、布局与安全区、平台接口封装、构建。不含包体性能、真机联调与提审（见 `gktlab-replica-platform-polish`），也不含广告点位与经济。点名使用。
 ---
 
 # 平台适配

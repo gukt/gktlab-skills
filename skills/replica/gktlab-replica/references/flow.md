@@ -1,21 +1,39 @@
 # 技能依赖图
 
-箭头从先做的技能指向后做的技能。实线表示通常按这个先后做。虚线表示两边可以同时做，一边的产出后补即可。材料还没到时，继续做其余部分。
+箭头从先做的技能指向后做的技能。图里的名字都是可以直接调用的技能全名。
+
+- 实线：通常按这个先后做。
+- 虚线：两边可以同时做，缺的材料后补。
+- 可选技能（`gktlab-replica-ui-polish`）：用虚线连到 `gktlab-replica-implement`。用户提出，或经提示后用户确认，才做，时间由用户定。
+- 没有箭头的技能（`gktlab-replica-compare`、`gktlab-replica-build`）随时可以调用。
+
+材料还没到时，继续做不依赖它的部分。
 
 ```mermaid
 graph LR
-  survey[survey]
-  survey[survey] --> playtest[playtest]
-  survey[survey] --> implement[implement]
-  compare[compare]
-  build[build]
-  implement[implement] --> platform_adapt[platform-adapt]
-  platform_adapt[platform-adapt] --> platform_polish[platform-polish]
-  implement[implement] --> iaa_design[iaa-design]
-  iaa_design[iaa-design] --> iaa_implement[iaa-implement]
-  iaa_design[iaa-design] --> reskin_produce[reskin-produce]
-  reskin_produce[reskin-produce] --> reskin_swap[reskin-swap]
-  implement[implement] -.-> playtest[playtest]
-  playtest[playtest] -.-> implement[implement]
-  platform_adapt[platform-adapt] -.-> iaa_implement[iaa-implement]
+  survey["gktlab-replica-survey"]
+  playtest["gktlab-replica-playtest"]
+  implement["gktlab-replica-implement"]
+  uipolish["gktlab-replica-ui-polish（可选）"]
+  adapt["gktlab-replica-platform-adapt"]
+  pplish["gktlab-replica-platform-polish"]
+  iaad["gktlab-replica-iaa-design"]
+  iaai["gktlab-replica-iaa-implement"]
+  rprod["gktlab-replica-reskin-produce"]
+  rswap["gktlab-replica-reskin-swap"]
+  compare["gktlab-replica-compare"]
+  build["gktlab-replica-build"]
+
+  survey --> playtest
+  survey --> implement
+  implement --> adapt
+  adapt --> pplish
+  implement --> iaad
+  iaad --> iaai
+  iaad --> rprod
+  rprod --> rswap
+  implement -.-> playtest
+  playtest -.-> implement
+  implement -.-> uipolish
+  adapt -.-> iaai
 ```

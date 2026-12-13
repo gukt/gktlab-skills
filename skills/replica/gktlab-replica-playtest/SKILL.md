@@ -7,7 +7,7 @@ description: 原版试玩与证据采集：在真机或模拟器上按默认深�
 
 目标：用尽量少而关键的证据，覆盖典型界面、动效、引导和串联路径。试玩只覆盖代表样本，其余由代码推导（`derived-from-code`），不靠硬玩。
 
-**输入**：survey 的结论、路径表、参考范围、implement 的解锁清单；复刻工程随时提出的补采请求。
+**输入**：`gktlab-replica-survey` 的结论、路径表、参考范围、`gktlab-replica-implement` 的解锁清单；`gktlab-replica-implement` 随时提出的补采请求。
 **产出**：`artifacts/capture/<设备组>/{screenshots,videos,clips,receipts}/`、洞察笔记、路径表证据列。
 
 ## 做法
@@ -18,8 +18,8 @@ description: 原版试玩与证据采集：在真机或模拟器上按默认深�
 4. 按路径表采集：每个状态一张关键截图；引导、过渡、粒子用后台录制。每条证据带来源、状态、操作、时间点。规则见 [media.md](../gktlab-replica/references/media.md)。
 5. 采完做一轮筛选与精简：截图去冗余，视频裁头尾（先跑 `scripts/suggest_trim.py` 取候选再核对），精简片带起止点与映射。
 6. 路径与边界覆盖：[coverage-and-flows.md](references/coverage-and-flows.md)，分别登记已走路径、单页证据、缺口。
-7. 洞察边玩边记。游戏有关卡时，推关与求解见 implement 的 [levels.md](../gktlab-replica-implement/references/levels.md) 和 [solver.md](../gktlab-replica-implement/references/solver.md)。
-8. 每批试玩证据按 implement 的 [gallery.md](../gktlab-replica-implement/references/gallery.md) 增量入库，自己继续试玩；按批交接给复刻工程，内容见 [paths.md](../gktlab-replica/references/paths.md)。
+7. 洞察边玩边记。游戏有关卡时，推关与求解见 `gktlab-replica-implement` 的 [levels.md](../gktlab-replica-implement/references/levels.md) 和 [solver.md](../gktlab-replica-implement/references/solver.md)。
+8. 每批试玩证据按 `gktlab-replica-implement` 的 [gallery.md](../gktlab-replica-implement/references/gallery.md) 增量入库，自己继续试玩；按批交接给 `gktlab-replica-implement`，内容见 [paths.md](../gktlab-replica/references/paths.md)。
 9. **补采**：下游发现路径缺实机证据时，按请求里列出的路径（含解锁条件）单独开一批，走同样的采集、筛选、入库，补进路径表证据列，按增量交接（见 paths.md）；不重做已采部分。
 10. 收尾按 [save-and-network.md](references/save-and-network.md)。
 
