@@ -1,6 +1,6 @@
 # 玩法对齐
 
-**输入**：代码证据、`gktlab-replica-playtest` 的实机证据。缺实机证据时，调用 `gktlab-replica-playtest` 补采。需要预设状态时，用调试控制台，见 [console.md](console.md)。
+**输入**：代码证据、`gktlab-replica-playtest` 的实机证据。缺实机证据时，在路径表标“待采集”，由用户在另一个会话启动 `gktlab-replica-playtest` 补采。需要预设状态时，用调试控制台，见 [console.md](console.md)。
 **产出**：规则核、机制清单、验证记录。
 
 ## 做法

@@ -21,7 +21,7 @@ description: 界面精修（可选）：路径达到“基准验收”后，把�
 
 ## 边界
 
-- 路径缺实机证据时，调用 `gktlab-replica-playtest` 补采。路径还不能一键到达时，按 `gktlab-replica-implement` 的 [console.md](../gktlab-replica-implement/references/console.md) 补预设状态。
+- 路径缺实机证据时，不操作真机。在路径表标“待采集”，告诉用户在另一个会话启动 `gktlab-replica-playtest` 补采。路径还不能一键到达时，按 `gktlab-replica-implement` 的 [console.md](../gktlab-replica-implement/references/console.md) 补预设状态。
 - 平台差异不在这里改，交给 `gktlab-replica-platform-adapt`。
 - Baseline 已冻结后，精修要改 Baseline，就在 `docs/adr/` 记原因，并把受影响路径的变体回归列标“待回归”。
 

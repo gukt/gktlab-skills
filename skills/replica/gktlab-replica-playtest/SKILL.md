@@ -1,13 +1,15 @@
 ---
 name: gktlab-replica-playtest
-description: 原版试玩与证据采集：在真机或模拟器上按默认深度推进并遍历首页与周边入口，筛选关键截图、裁剪录像，沉淀玩法洞察，并按路径表登记覆盖。点名使用。
+description: 原版试玩与证据采集：在真机或模拟器上按默认深度推进并遍历首页与周边入口，筛选关键截图、裁剪录像，沉淀玩法洞察，并按路径表登记覆盖。默认独立会话运行，与 gktlab-replica-implement 并行时通过路径表交接。点名使用。
 ---
 
 # 试玩与证据
 
 目标：用尽量少而关键的证据，覆盖典型界面、动效、引导和串联路径。试玩只覆盖代表样本，其余由代码推导（`derived-from-code`），不靠硬玩。
 
-**输入**：`gktlab-replica-survey` 的结论、路径表、参考范围、`gktlab-replica-implement` 的解锁清单；`gktlab-replica-implement` 随时提出的补采请求。
+默认在独立会话里运行，不与 `gktlab-replica-implement` 共用会话。交接只靠路径表，不靠聊天记忆。真机或模拟器由本技能独占。
+
+**输入**：`gktlab-replica-survey` 的结论、路径表、参考范围、`gktlab-replica-implement` 的解锁清单。路径表里状态为“待采集”的行，就是待补采的请求。
 **产出**：`artifacts/capture/<设备组>/{screenshots,videos,clips,receipts}/`、洞察笔记、路径表证据列。
 
 ## 做法
@@ -20,7 +22,7 @@ description: 原版试玩与证据采集：在真机或模拟器上按默认深�
 6. 路径与边界覆盖：[coverage-and-flows.md](references/coverage-and-flows.md)，分别登记已走路径、单页证据、缺口。
 7. 洞察边玩边记。游戏有关卡时，推关与求解见 `gktlab-replica-implement` 的 [levels.md](../gktlab-replica-implement/references/levels.md) 和 [solver.md](../gktlab-replica-implement/references/solver.md)。
 8. 每批试玩证据按 `gktlab-replica-implement` 的 [gallery.md](../gktlab-replica-implement/references/gallery.md) 增量入库，自己继续试玩；按批交接给 `gktlab-replica-implement`，内容见 [paths.md](../gktlab-replica/references/paths.md)。
-9. **补采**：下游发现路径缺实机证据时，按请求里列出的路径（含解锁条件）单独开一批，走同样的采集、筛选、入库，补进路径表证据列，按增量交接（见 paths.md）；不重做已采部分。
+9. **补采**：路径表里状态为“待采集”的行，按其“前置条件”和“证据”列写明的缺口，单独开一批，走同样的采集、筛选、入库，补进路径表证据列，按增量交接（见 paths.md）；不重做已采部分。
 10. 收尾按 [save-and-network.md](references/save-and-network.md)。
 
 ## 边界

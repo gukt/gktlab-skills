@@ -20,8 +20,8 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 | 技能 | 前置 | 推进 |
 | --- | --- | --- |
 | `gktlab-replica-survey` | 目标游戏与来源 | 引擎、取包、manifest、可读内容估量 |
-| `gktlab-replica-playtest` | `gktlab-replica-survey` 的取包结论。`gktlab-replica-implement` 的解锁清单到了，就按它补采；还没有，就先采已经看得到的入口 | 路径“已采集” |
-| `gktlab-replica-implement` | `gktlab-replica-survey` 的取包结论，以及 `docs/adr/` 里已记录的素材授权。`gktlab-replica-playtest` 的截图和录像到了，就用来核对；还没有，就先做代码和配置里已经写明的部分 | Baseline 工程。页面进工程标“已实现”，验收通过标“基准验收” |
+| `gktlab-replica-playtest` | `gktlab-replica-survey` 的取包结论。路径表里“待采集”的行，就是要采的内容。还没有这样的行，就先采已经看得到的入口。建议和 `gktlab-replica-implement` 分两个会话 | 路径“已采集” |
+| `gktlab-replica-implement` | `gktlab-replica-survey` 的取包结论，以及 `docs/adr/` 里已记录的素材授权。`gktlab-replica-playtest` 的截图和录像到了，就用来核对；还没有，就先做代码和配置里已经写明的部分。不操作真机，建议和 `gktlab-replica-playtest` 分两个会话 | Baseline 工程。页面进工程标“已实现”，验收通过标“基准验收” |
 | `gktlab-replica-ui-polish`（可选） | 路径已“基准验收”，并且用户提出，或经提示后用户确认。时间由用户定，Baseline 冻结前后都可以 | 路径表“精修”列标“已精修” |
 | `gktlab-replica-compare`、`gktlab-replica-build` | 无 | 差异与构建回执 |
 | `gktlab-replica-platform-adapt` | 已“基准验收”的路径（可在整体冻结前，对这些路径提前开始） | 变体平台列“平台已构建” |
@@ -42,8 +42,9 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 
 ## 常用配方
 
-- 全流程：阶段 1 依次或同时调用 `gktlab-replica-survey`、`gktlab-replica-playtest`、`gktlab-replica-implement`。Baseline 冻结后，按需做阶段 2。只做 Baseline，就停在阶段 1。
-- 只做复刻工程：`gktlab-replica-implement`。
+- 全流程：阶段 1 先 `gktlab-replica-survey`，然后在两个会话里并行 `gktlab-replica-playtest` 和 `gktlab-replica-implement`。Baseline 冻结后，按需做阶段 2。只做 Baseline，就停在阶段 1。
+- 只做复刻工程：`gktlab-replica-implement`。缺实机证据时，请用户另开会话启动 `gktlab-replica-playtest`。
+- 只做试玩采集：`gktlab-replica-playtest`。
 - 只做界面精修：`gktlab-replica-ui-polish`、`gktlab-replica-compare`。
 - 只做平台适配：`gktlab-replica-platform-adapt`、`gktlab-replica-platform-polish`、`gktlab-replica-build`、`gktlab-replica-compare`。
 - 只做 IAA：先 `gktlab-replica-iaa-design`，文档确认后再 `gktlab-replica-iaa-implement`、`gktlab-replica-compare`。
@@ -55,7 +56,9 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 
 界面精修不在全流程里自动执行。阶段 1 结束时，入口向用户问一次：是否做界面精修。说明它可选，不做不影响 Baseline 冻结和后面的阶段。用户确认，就调用 `gktlab-replica-ui-polish`。用户拒绝，就把未精修路径的“精修”列标“不做”，不再重复问。用户随时主动提出，也可以直接做。
 
-`gktlab-replica-implement` 发现路径缺实机证据时，直接调用 `gktlab-replica-playtest` 补采。路径还不能一键到达时，按 `gktlab-replica-implement` 的 [console.md](../gktlab-replica-implement/references/console.md) 补预设状态，首次建控制台也一样。
+`gktlab-replica-playtest` 和 `gktlab-replica-implement` 默认在两个会话里分开做，两边通过路径表交接，不靠聊天记忆。`gktlab-replica-implement` 不操作真机。它发现路径缺实机证据时，在路径表标“待采集”，并告诉用户：在另一个会话启动 `gktlab-replica-playtest`。两边写哪几列，见 [paths.md](references/paths.md)。
+
+路径还不能一键到达时，按 `gktlab-replica-implement` 的 [console.md](../gktlab-replica-implement/references/console.md) 补预设状态，首次建控制台也一样。
 
 ## 贯穿规则
 
