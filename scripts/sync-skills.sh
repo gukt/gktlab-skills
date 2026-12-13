@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# 把本仓库 skills/ 下的每个技能（含 SKILL.md 的目录）软链接到 ~/.agents/skills，
+# Codex、Cursor 等工具从这里读取技能。
+#
+# 同时做两件清理：
+#   1. 删除 ~/.agents/skills 里指向本仓库、但目标已不存在的失效链接。
+#   2. 删除旧位置 ~/.codex/skills 里指向本仓库的链接，避免同一技能被读到两次。
+#
+# 用法：
+#   scripts/sync-skills.sh            同步
+#   scripts/sync-skills.sh --dry-run  只打印要做什么，不改动
+#
+# 目标目录默认 ~/.agents/skills，可用环境变量 AGENT_SKILLS_DIR 改。
+# 只动指向本仓库的链接。名字被其他文件或其他位置的链接占用时，跳过并提示。
+
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SRC="$REPO/skills"
+DEST="${AGENT_SKILLS_DIR:-$HOME/.agents/skills}"
+LEGACY_DIRS=("$HOME/.codex/skills")
+DRY=0
+[ "${1:-}" = "--dry-run" ] && DRY=1
+
+run() {
+  if [ "$DRY" = 1 ]; then echo "[dry-run] $*"; else "$@"; fi
+}
+
+mkdir -p "$DEST"
+added=0; removed=0; kept=0; skipped=0; migrated=0
+
+# 1. 为每个技能建链接
+while IFS= read -r skill_md; do
+  dir="$(dirname "$skill_md")"
+  name="$(basename "$dir")"
+  link="$DEST/$name"
+  if [ -L "$link" ]; then
+    current="$(readlink "$link")"
+    if [ "$current" = "$dir" ]; then
+      kept=$((kept + 1))
+    elif [ ! -e "$link" ] && [[ "$current" == "$SRC"/* ]]; then
+      run ln -sfn "$dir" "$link"; echo "更新: $name -> $dir"; added=$((added + 1))
+    else
+      echo "跳过: $name 已指向别处 ($current)"; skipped=$((skipped + 1))
+    fi
+  elif [ -e "$link" ]; then
+    echo "跳过: $link 已存在且不是软链接"; skipped=$((skipped + 1))
+  else
+    run ln -s "$dir" "$link"; echo "新增: $name -> $dir"; added=$((added + 1))
+  fi
+done < <(find "$SRC" -name SKILL.md -not -path '*/node_modules/*' | sort)
+
+# 2. 清掉目标目录里指向本仓库、目标已不存在的链接
+for link in "$DEST"/*; do
+  [ -L "$link" ] || continue
+  [ -e "$link" ] && continue
+  target="$(readlink "$link")"
+  if [[ "$target" == "$SRC"/* ]]; then
+    run rm "$link"; echo "删除失效链接: $(basename "$link")"; removed=$((removed + 1))
+  fi
+done
+
+# 3. 清掉旧位置里指向本仓库的链接
+for legacy in "${LEGACY_DIRS[@]}"; do
+  [ -d "$legacy" ] || continue
+  [ "$legacy" = "$DEST" ] && continue
+  for link in "$legacy"/*; do
+    [ -L "$link" ] || continue
+    target="$(readlink "$link")"
+    if [[ "$target" == "$SRC"/* ]]; then
+      run rm "$link"; echo "移出旧位置: $link"; migrated=$((migrated + 1))
+    fi
+  done
+done
+
+echo "完成：新增或更新 ${added}，删除失效 ${removed}，移出旧位置 ${migrated}，已正确 ${kept}，跳过 ${skipped}"
