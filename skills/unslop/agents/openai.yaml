@@ -1,0 +1,4 @@
+interface:
+  display_name: "中文去 AI 腔"
+  short_description: "精简中文回复、文档和日志里的套话，保留原意、语气和事实边界"
+  default_prompt: "请用 $gktlab-unslop 把下面这段中文改得自然、简洁，保留原意和语气。"
