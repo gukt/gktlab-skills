@@ -158,6 +158,30 @@ def digest(path):
     return h.hexdigest()
 
 
+def artifact_role(rel):
+    """Triage only. A filename does not grant cleanup authority."""
+    parts = {s.lower() for s in rel.parts}
+    if rel.suffix.lower() in {
+        ".sqlite",
+        ".sqlite3",
+        ".db",
+        ".sqlite-wal",
+        ".sqlite3-wal",
+    }:
+        return "database"
+    if parts & {"captures", "capture", "raw", "original", "originals", "archive"}:
+        return "source_media"
+    if parts & {"builds", "releases", "dist"}:
+        return "build"
+    if parts & {"levels", "baselines", "fixtures", "prepared", "imagegen"}:
+        return "baseline_or_input"
+    if any(s.endswith("-frames") for s in parts):
+        return "frames"
+    if parts & {"evidence", "receipts", "checks", "reports"}:
+        return "evidence"
+    return "other"
+
+
 def scan(args):
     root = args.root.resolve(strict=True)
     if not root.is_dir():
@@ -166,6 +190,12 @@ def scan(args):
     counts, sizes, files, samples = Counter(), Counter(), Counter(), defaultdict(list)
     docs, candidates, expected = {}, defaultdict(list), {}
     locations = defaultdict(Counter)
+    roles = defaultdict(Counter)
+    artifact_dirs = defaultdict(Counter)
+    if args.artifacts:
+        scope = Path(os.path.abspath(root / args.artifacts))
+        if not scope.is_relative_to(root):
+            raise SystemExit("--artifacts expects a directory inside the scanned root")
     if args.manifest:
         for line in args.manifest.read_text().splitlines():
             m = re.fullmatch(r"([\da-fA-F]{64}) [ *](.+)", line)
@@ -247,6 +277,14 @@ def scan(args):
                 group = "/".join(rel.parts[: args.depth])
                 sizes[group] += size
                 files[group] += 1
+                if args.artifacts and path.is_relative_to(scope):
+                    role = artifact_role(rel)
+                    roles[role]["files"] += 1
+                    roles[role]["bytes"] += size
+                    roles[role][kind] += 1
+                    artifact_dirs[role][parent.relative_to(root).as_posix()] += size
+                    if role == "database":
+                        emit("protect_database", key)
                 if key in expected:
                     if digest(path) == expected.pop(key):
                         counts["manifest_match"] += 1
@@ -321,9 +359,23 @@ def scan(args):
                 error(exc)
         for paths in hashes.values():
             if len(paths) > 1:
+                counts["duplicate_logical_bytes"] += size * (len(paths) - 1)
                 emit("equal_content", [size, len(paths), paths[:3]])
     counts["markdown"] = len(docs)
     return {
+        **(
+            {
+                "artifacts": {
+                    k: {
+                        **v,
+                        "largest_directories": artifact_dirs[k].most_common(args.limit),
+                    }
+                    for k, v in roles.items()
+                }
+            }
+            if args.artifacts
+            else {}
+        ),
         **({"indexes": documents.check()} if args.docs else {}),
         **({"references": references.summary} if args.refs else {}),
         "counts": counts,
@@ -397,6 +449,11 @@ if __name__ == "__main__":
         metavar="DIR",
         help="preview a marked research index as Markdown on stdout",
     )
+    parser.add_argument(
+        "--artifacts",
+        metavar="DIR",
+        help="classify local outputs by path hints under DIR, including ignored files",
+    )
     options = parser.parse_args()
     if options.stale_days is not None and (not options.docs or options.stale_days < 1):
         parser.error("--stale-days requires --docs and a positive value")
@@ -406,6 +463,7 @@ if __name__ == "__main__":
         or options.refs
         or options.base
         or options.duplicates
+        or options.artifacts
         or options.manifest
     ):
         parser.error("--render-index is a standalone preview")

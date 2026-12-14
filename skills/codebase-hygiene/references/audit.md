@@ -16,3 +16,18 @@
 - `--docs` 检查 README 里由 `<!-- index:start -->` 和 `<!-- index:end -->` 标记的索引。默认按所在目录递归统计已扫描的 Markdown 文档（.md，排除 README）。检查漏列、重复、目标未扫描和标记异常。精选索引可能刻意漏列。未扫描不等于文件缺失，结合 `missing` 复核。
 - 识别“文档 / 范围 / 状态 / 更新”表格时，核对正文前 15 行中的状态、日期、范围和证据，提示缺项、占位符与状态或日期不一致。普通文档无需套用模板。配合 `--base HEAD` 可找出引用目标已变更而自身未变更的文档。需要按年龄抽样时才加 `--stale-days 90`。这些线索需要结合源码与实际行为判断。
 - `--render-index docs/research` 单独使用，只向终端输出上述四字段研究索引的 Markdown 表格。保留原有状态词，按主题分组。仅适合已设标记的完整研究索引。核对差异后，在用户授权下单独更新标记区间，切勿把输出重定向覆盖 README。
+
+## 产物和恢复依据
+
+从技能目录运行。路径参数相对目标仓库，隔离区和外部备份用绝对路径。
+
+```sh
+python3 -B scripts/scan.py "$repo" --artifacts artifacts --docs --refs artifacts/builds
+python3 -B scripts/cleanup.py plan "$repo"
+python3 -B scripts/verify.py "$repo" --manifest media/manifest.json media --pin data/catalog.db
+```
+
+- `--artifacts DIR` 按路径线索分组统计文件数、逻辑字节、Git 状态和占用最大的直接父目录。忽略区也做统计，数据库单列。自动识别的组只供分流。查重的 `duplicate_logical_bytes` 未扣硬链接和共享块，不能当作可释放空间。
+- 追查每组的生成者、消费者、已验版本、替代物、恢复来源和验证入口。结合 `--refs`、清单、脚本、配置及运行状态。按需查忽略区与外部回执，路径命中可能只是历史叙述。构建优先核对已验交付文件和可回滚候选，最近一次请求、最近一次成功与当前实际包可以不同。
+- `cleanup.py plan` 只预演当前支持自动隔离的文件。输出计划指纹、候选、保留理由与候选字节数。发现缓存不代表获得清理授权。大仓库在管道里聚合，报告不列全部文件。
+- `verify.py` 可重复传入 `--pin 文件` 或 `--manifest 清单 文件根`。支持 SHA-256 媒体数组（含可选的 sourceFile 与 sourceSha256）、files 路径映射、含 totalLevels 与 levels 的图鉴（缩略图取 URL 文件名）。不支持的结构直接报错。多个清单分别核验。散列只能证明字节，数据库还需核对事务、副本和业务记录。独立备份还需验证其可读性及是否覆盖备份后改动。
