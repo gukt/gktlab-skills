@@ -32,7 +32,12 @@ added=0; removed=0; kept=0; skipped=0; migrated=0
 # 1. 为每个技能建链接
 while IFS= read -r skill_md; do
   dir="$(dirname "$skill_md")"
-  name="$(basename "$dir")"
+  # 链接沿用技能声明名，仓库目录可以使用短名。
+  name="$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && /^---$/ { exit } /^name:/ { print $2; exit }' "$skill_md")"
+  if [[ ! "$name" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+    echo "无效的技能名称: $skill_md" >&2
+    exit 1
+  fi
   link="$DEST/$name"
   if [ -L "$link" ]; then
     current="$(readlink "$link")"
