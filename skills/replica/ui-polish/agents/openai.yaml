@@ -1,6 +1,6 @@
 interface:
   display_name: "[gktlab] Replica UI Polish"
   short_description: "可选：把已验收的页面与动效精修到像素级一致"
-  default_prompt: "使用 $gktlab-replica-ui-polish，对已基准验收的路径做像素级精修。"
+  default_prompt: "使用 $gktlab-replica-ui-polish，对已基准验收的交互路径做像素级精修。"
 policy:
   allow_implicit_invocation: false

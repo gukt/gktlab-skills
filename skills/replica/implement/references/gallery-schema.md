@@ -25,4 +25,4 @@ notes: ""
 
 采集条目沿用[采集清单](../../main/references/media.md#采集清单)的 `source`。图鉴读取时将批次目录与 `file` 拼成项目相对路径 `path`。`derived` 仅用于图鉴派生条目。
 
-`id` 在迁移和去重后不变。回执字段沿用 [media.md](../../main/references/media.md)。有条目不等于这条路径已经做完。缺证据写“待采集”或“待验证”。
+`id` 在迁移和去重后不变。回执字段沿用 [media.md](../../main/references/media.md)。有条目不等于这条交互路径已经做完。缺证据写“待采集”或“待验证”。

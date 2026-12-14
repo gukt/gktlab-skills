@@ -1,11 +1,13 @@
 # 游戏复刻
 
-新项目从 **[gktlab-replica](./main/SKILL.md)** 开始。它负责确定范围、建立路径表、跟踪进度并调度下列技能。
+新项目从 **[gktlab-replica](./main/SKILL.md)** 开始。它负责确定范围、建立交互路径表、跟踪进度并调度下列技能。
+
+新项目先[初始化](main/references/bootstrap.md)。[默认术语](main/references/glossary/GLOSSARY.md)随项目写入，后续按[能力和场景](main/references/glossary/README.md)补充。
 
 ## 勘察与试玩
 
 - **[gktlab-replica-survey](./survey/SKILL.md)** — 识别原版引擎和工具链，整理资源清单，选择实现引擎。
-- **[gktlab-replica-playtest](./playtest/SKILL.md)** — 在真机或模拟器上试玩，记录操作路径、截图和录像。
+- **[gktlab-replica-playtest](./playtest/SKILL.md)** — 在真机或模拟器上试玩，记录交互路径、截图和录像。
 
 ## 基准版开发与验收
 
@@ -22,7 +24,7 @@
 ## 广告变现（IAA）
 
 - **[gktlab-replica-iaa-design](./iaa-design/SKILL.md)** — 在产品文档中写明功能取舍、广告点位和经济数值。
-- **[gktlab-replica-iaa-implement](./iaa-implement/SKILL.md)** — 按已确认的方案改造功能、接入广告，回归测试受影响的路径。
+- **[gktlab-replica-iaa-implement](./iaa-implement/SKILL.md)** — 按已确认的方案改造功能、接入广告，回归测试受影响的交互路径。
 
 ## 换皮
 
