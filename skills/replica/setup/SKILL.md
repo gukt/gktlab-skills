@@ -16,8 +16,11 @@ description: 初始化 Replica 项目，接续已有项目，或只读检查项�
 沿用已有决定。只问影响开工的问题，先给建议。其余未知项标为“待定”，写明还缺什么。
 
 - **参考范围**：采集哪些内容？关卡取全量还是试玩样本？默认试玩到第 20 关或等价进度。
-- **基准范围**：要实现哪些玩法和界面？怎样算通过[玩法验证](../implement/references/mechanics.md)？
+- **实现范围**：哪些玩法、页面和关卡要进工程？完整项目默认覆盖全部关卡。样本项目列明关卡和机制。
+- **验收范围**：哪些路径、机制和关卡必须通过？写明必需证据、基准与精修的界面容差和[玩法验证方式](../implement/references/mechanics.md)。
 - **发布范围**：最终交付什么？可以以后再定。
+
+试玩深度不限定实现范围。样本验收不能代替全量验收。范围冲突时只确认有分歧的部分。
 
 记下目标平台、素材授权情况和已有技术选择。引擎还没选时，留到勘察阶段再定。
 
@@ -32,7 +35,7 @@ description: 初始化 Replica 项目，接续已有项目，或只读检查项�
 | `.gitignore` | 按[目录约定](../main/references/artifacts.md)忽略本地数据和产物，保留用户指定的例外。 |
 | `GLOSSARY.md` | 按[术语约定](../main/references/glossary/README.md)填入游戏名、玩法简介和默认术语。 |
 | `docs/adr/0001-scope.md` | 记录上一步的决定和待定项。 |
-| `docs/replica/interaction-paths.md` | 按[初始表头](../main/references/interaction-paths.md#初始表头)建表。只登记有依据的路径，暂无资料时只写表头。 |
+| `docs/replica/interaction-paths.md` | 按[初始表头](../main/references/interaction-paths.md#初始表头)建表。旧表按[接续规则](../main/references/interaction-paths.md#接续旧表)处理。没有依据时只写表头。 |
 
 需要独立建仓时，先确认项目不在已有 Git 工作树内，再执行 `git init`。
 数据、产物和引擎工程等用到时再建。项目有专属协作约定时才补 `AGENTS.md`。

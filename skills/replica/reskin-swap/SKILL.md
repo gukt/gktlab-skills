@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-reskin-swap
-description: 素材与文案替换落地：把已批准素材先核对目标产品实际引用。未接入的内容登记待查，不能算已替换。经皮肤配置替换进工程，做引用扫描、原版素材退场、结构回归与发布闸门。点名使用。
+description: 通过皮肤配置替换已批准的素材和文案，检查引用、布局和性能，记录替换结果。点名使用。
 ---
 
 # 素材替换
@@ -10,11 +10,12 @@ description: 素材与文案替换落地：把已批准素材先核对目标产�
 
 ## 做法
 
-1. 先核对目标产品实际引用。未接入的内容登记待查，不能算已替换。经皮肤配置替换，不覆盖原件；Baseline 保留原皮肤。
-2. 旧素材标 `superseded` 并写 `replaced_by`；引用扫描无引用后写 `retired_reason`，移入 `art/retired/`；原始文件仍在 `data/extracted/`。
-3. 皮肤换完先把该皮肤组合下受影响的交互路径的回归列标“待回归”；用 `gktlab-replica-compare` 做结构比对（文案用文本比对），再查包体与内存变化，该组合的检查全部通过后才标“已回归”。仍有 IAA 等待验项时保留“待回归”。
-4. 替换使旧包失效时，平台列退回“—”并写原因。按[交付流程](../main/references/flow.md#验证交付版本)重新构建和验收。
-5. 按 `gktlab-replica-implement` 的 [gallery.md](../implement/references/gallery.md) 同步图鉴，过[发布闸门](../main/references/release-gate.md)，列出仍含原版内容的变体。
+1. 核对目标产品的实际引用。未接入的内容登记待查，不能算已替换。
+2. 通过皮肤配置替换，保留 Baseline 原件。立即按[组合回归](../main/references/interaction-paths.md#组合回归)作废旧包的验收结果。
+3. 台账标 `superseded` 并写 `replaced_by`。确认没有引用后，写 `retired_reason`，将退场素材移入 `art/retired/`。保留 `data/extracted/` 原件。
+4. 用 `gktlab-replica-build` 构建新包。等待其他分支合包时可延后构建，相关检查保持待验。
+5. 在新包上用 `gktlab-replica-compare` 做结构和文本比对，再查包体与内存。回执写明组合、构建指纹、路径和缺口。交付包变化后重验。
+6. 更新[图鉴](../implement/references/gallery.md)，过[发布闸门](../main/references/release-gate.md)。列出仍含原版内容的变体。
 
 ## 边界
 
@@ -22,5 +23,6 @@ description: 素材与文案替换落地：把已批准素材先核对目标产�
 
 ## 完成判据
 
+- 新包检查有对应回执。未构建时只报告替换进度。
 - 被替换素材有 `replaced_by`，已退场的不再被引用。
 - 仍含原版内容的变体已列出并过闸门。
