@@ -5,13 +5,13 @@ description: 原版试玩与证据采集：在真机或模拟器上按默认深�
 
 # 试玩与证据
 
-目标：用尽量少而关键的证据，覆盖典型界面、动效、引导和串联交互路径。试玩只覆盖代表样本，其余由代码推导（`derived-from-code`），不靠硬玩。
+目标：用尽量少而关键的证据，覆盖典型界面、动效、引导和串联交互路径。试玩只覆盖代表样本，有代码依据的未实测项标 `derived-from-code`，其余保留待查。
 
-默认在独立会话里运行，不与 `gktlab-replica-implement` 共用会话。交接只靠交互路径表，不靠聊天记忆。真机或模拟器由本技能独占。
+默认在独立会话里运行，不与 `gktlab-replica-implement` 共用会话。交接只靠交互路径表，不靠聊天记忆。操作期间独占所用设备，交接后释放。
 
 沿用项目 `GLOSSARY.md`。首次确认新机制时，按实机行为补项目用语。见[术语维护](../main/references/glossary/README.md)。
 
-**输入**：`gktlab-replica-survey` 的结论、交互路径表、参考范围、`gktlab-replica-implement` 的解锁清单。按[交互路径表分工](../main/references/interaction-paths.md#分工)处理采集列的“待采集”和实现、精修列的“需补采”。
+**输入**：原版版本、可用入口和参考范围。先走可见入口，收到解锁清单再补条件分支。按[交互路径表分工](../main/references/interaction-paths.md#分工)处理采集列的“待采集”和实现、精修列的“需补采”。
 入库前按[采集清单](../main/references/media.md#采集清单)填写批次 `manifest.json`，运行 [check_capture_manifest.py](scripts/check_capture_manifest.py) 校验。
 
 **产出**：`artifacts/captures/<批次>/{screenshots,videos,clips,receipts}/`、洞察笔记、交互路径表的采集列和证据列。
@@ -24,8 +24,8 @@ description: 原版试玩与证据采集：在真机或模拟器上按默认深�
 4. 按交互路径表采集：每个状态一张关键截图；引导、过渡、粒子用后台录制。每条证据带来源、状态、操作、时间点。规则见 [media.md](../main/references/media.md)。
 5. 采完做一轮筛选与精简：截图去冗余，视频裁头尾（先跑 `scripts/suggest_trim.py` 取候选再核对），精简片带起止点与映射。
 6. 交互路径与边界覆盖：[coverage-and-flows.md](references/coverage-and-flows.md)，分别登记已走交互路径、单页证据、缺口。
-7. 洞察边玩边记。游戏有关卡时，推关与求解见 `gktlab-replica-implement` 的 [levels.md](../implement/references/levels.md) 和 [solver.md](../implement/references/solver.md)。
-8. 每批试玩证据按 `gktlab-replica-implement` 的 [gallery.md](../implement/references/gallery.md) 增量入库，自己继续试玩；按批交接给 `gktlab-replica-implement`，内容见 [interaction-paths.md](../main/references/interaction-paths.md)。
+7. 洞察边玩边记。有关卡时查[关卡](../implement/references/levels.md)，需要加速推关才读[求解](../implement/references/solver.md)。
+8. 按[缺口交接](../main/references/interaction-paths.md#缺口交接)回填动态内容的触发条件和结果。已有[图鉴](../implement/references/gallery.md)按需更新。
 9. **补采**：对“待采集”和“需补采”单独开批。只补缺失内容，筛选入库后追加证据。覆盖完整才标“已采集”。保留实现和精修进度。按[批次与交接](../main/references/interaction-paths.md#批次与交接)通知请求方复查。
 10. 收尾按 [save-and-network.md](references/save-and-network.md)。
 

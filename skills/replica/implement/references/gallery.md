@@ -2,9 +2,9 @@
 
 图鉴是本机 Web 应用，集中展示项目的素材、关卡、实机记录等内容。代码留在各项目。
 
-素材第一批导出后，立刻派一个后台子 agent 搭建，主流程继续。用户已授权派生。已有图鉴就复用，之后每批素材、关卡原始数据、试玩证据都增量更新。
+需要检索时再建。已有图鉴按本次范围增量更新。
 
-任务书带上证据目录、[gallery-schema.md](gallery-schema.md) 和 [gallery-ui.md](gallery-ui.md)。用户要求关卡页时另附 [level-gallery.md](level-gallery.md)。
+接入证据目录，遵循 [gallery-schema.md](gallery-schema.md) 和 [gallery-ui.md](gallery-ui.md)。用户要求关卡页时另附 [level-gallery.md](level-gallery.md)。
 
 技术栈：React + Vite + Tailwind + shadcn/ui，黑白，pnpm。服务只听本机。视频海报帧用 ffmpeg 按需提取并缓存。
 

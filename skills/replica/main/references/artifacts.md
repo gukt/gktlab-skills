@@ -18,7 +18,8 @@
 │   ├── platform/<平台>.md 平台约束、合规、提审材料
 │   └── research/<game>/   调研文本与证据索引
 ├── data/                  原版来源与本地输入，只读，默认 Git 忽略
-│   ├── raw/  manifest.json
+│   ├── manifest.json      本地盘点与提取汇总
+│   ├── raw/               原包只读副本
 │   ├── extracted/         按需建立分类目录
 │   │   ├── assets/        素材与资源配置
 │   │   ├── levels/        关卡数据
@@ -63,6 +64,7 @@
 
 ## manifest.json
 
+- `data/manifest.json` 由 survey 维护，汇总[本地盘点](../../survey/references/inventory.md)，引用各类产物清单。
 - 采集批次用 [媒体清单](media.md#采集清单)。每批一个 JSON 数组，图鉴直接读取。采集子目录无需另写清单。
 - 其他正式产物沿用生命周期清单。每个产物目录一个，每条至少包含 `path`、`tier`、`status`（active / superseded / void / deleted）、`produced_by`、`inputs`（含 sha256）、`superseded_by`、`used_by`。拿不到的字段写“不可得”。
 
@@ -70,4 +72,4 @@
 
 被取代或推翻时：改状态并写原因与替代项（被推翻的结论保留原文标 `void`）→ 扫描引用并先改引用 → R、T 级可删文件而条目保留标 `deleted`，P 级只标记 → 清理日志记录删了什么、依据、重建命令。
 
-逆向、解包、检查、构建按指纹（版本 + 关键文件 SHA + 工具版本）命中即复用。
+逆向、解包、检查和构建共用指纹规则。记录输入版本与关键文件 SHA、工具版本、脚本内容哈希、参数和输出格式版本。指纹匹配且产物完整才复用，只重跑失效部分。

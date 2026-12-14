@@ -1,6 +1,6 @@
 interface:
   display_name: "[gktlab] Replica Workflow"
   short_description: "复刻总入口：调度项目初始化、勘察、实现和验收，跟踪交互路径进度"
-  default_prompt: "使用 $gktlab-replica，从项目初始化开始，按完整流程推进复刻并跟踪进度。"
+  default_prompt: "使用 $gktlab-replica，按指定范围推进复刻。新项目先初始化，已有项目接续有效进度。"
 policy:
   allow_implicit_invocation: false

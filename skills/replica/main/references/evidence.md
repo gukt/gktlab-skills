@@ -4,7 +4,7 @@
 
 `observed` 实机观察到 · `code-verified` 读到方法体、配置或资源 · `derived-from-code` 仅由代码或数据推导、无实机参照（要单独标记并登记待抽查）· `inferred` 推断 · `unverified` 未验证。
 
-类名和 API 名只是线索，读到方法体才算 `code-verified`。
+方法结论附方法体，参数结论附配置或资源。类名和 API 名只作线索。实际启用的分支和运行结果另记 `observed`。
 
 ## 验证只证明自己的范围
 

@@ -18,7 +18,7 @@
 - 采集方式写 `captureMethod`，例如 `iPhone Mirroring`。用户提供的截图按画面来源分类，保留 `limitations`。来源无法判断时先核实，禁止猜测。
 - 已知时填写 `title`、`date`（YYYY-MM-DD）、`capturedAt`（带时区）、`platform`、`device`、`build`、`level`（正整数）、`state` 和 `scenes`（字符串数组）。仅确认是开局棋盘时标记 `initial-board`。只有原版真机证据可计真机覆盖。
 - 裁剪或转码时保留 `sourceFile`、`sourceSha256` 和处理回执。更新时按文件路径合并，保留已有证据字段。
-- 入库前运行 `python3 <playtest技能目录>/scripts/check_capture_manifest.py artifacts/captures/<批次>/manifest.json`。失败时修正来源、路径或文件，再核对图鉴读取结果。校验通过仍需视觉复核。
+- 入库前运行 `python3 <playtest技能目录>/scripts/check_capture_manifest.py artifacts/captures/<批次>/manifest.json`。失败时修正来源、路径或文件，已接入图鉴时再核对读取结果。校验通过仍需视觉复核。
 
 ## 每份证据能回答
 

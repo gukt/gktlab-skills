@@ -1,16 +1,16 @@
 # 游戏复刻
 
-完整流程从 **[gktlab-replica](./main/SKILL.md)** 开始。它先调用 Setup，再调度后续技能并跟踪进度。
+完整流程从 **[gktlab-replica](./main/SKILL.md)** 开始。新项目先初始化，已有项目接续有效进度。只加载当前游戏需要的专项。
 
 ## 初始化、勘察与试玩
 
 - **[gktlab-replica-setup](./setup/SKILL.md)** — 初始化或接续项目，确定范围，补齐基础文件。也可以只检查差异。
-- **[gktlab-replica-survey](./survey/SKILL.md)** — 识别原版引擎和工具链，整理资源清单，选择实现引擎。
+- **[gktlab-replica-survey](./survey/SKILL.md)** — 按[工具选择](survey/references/tools.md)勘察引擎，全量盘点并提取本地可恢复内容。
 - **[gktlab-replica-playtest](./playtest/SKILL.md)** — 在真机或模拟器上试玩，记录交互路径、截图和录像。
 
 ## 基准版开发与验收
 
-- **[gktlab-replica-implement](./implement/SKILL.md)** — 用 Unity 或 Cocos 实现玩法、关卡和界面，搭建调试控制台。
+- **[gktlab-replica-implement](./implement/SKILL.md)** — 先接共享依赖，在目标平台验证样本，再按路径接入玩法、关卡、界面和调试预设。
 - **[gktlab-replica-build](./build/SKILL.md)** — 判断已有构建能否复用，核对源码、构建产物和设备上的版本。
 - **[gktlab-replica-compare](./compare/SKILL.md)** — 对齐页面状态，比较画面和交互，生成差异报告。
 - **[gktlab-replica-ui-polish](./ui-polish/SKILL.md)** — 基准验收后逐条检查页面和动效，达标直接通过，有差异再修。
