@@ -5,8 +5,6 @@ description: IAA 工程改造：只按已确认的产品文档，通过产品配
 
 # IAA 改造
 
-创建目录或清理前查[公共目录规范](../main/references/artifacts.md)，跳过 `.scratch/`。
-
 **输入**：状态为“已确认”的 `docs/product/<产品>.md`、路径表、平台适配层。
 **产出**：产品配置（profile）、改造后的变体构建、回归记录。
 

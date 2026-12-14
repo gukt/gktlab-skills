@@ -1,7 +1,24 @@
 # 证据与媒体
 
-- 原版证据：`artifacts/capture/<设备组>/{screenshots,videos,clips,receipts}/`；Demo 截图录屏：`artifacts/demo-media/`；比较图：`artifacts/comparison/`。
+- 原版证据：`artifacts/captures/<批次>/{screenshots,videos,clips,receipts}/`；Demo 截图录屏：`artifacts/demo-media/`；比较图：`artifacts/comparison/`。
+- 每批在 `artifacts/captures/<批次>/manifest.json` 登记媒体，文件路径相对批次目录。设备信息写入清单，不另建上层设备目录。已有批次沿用原路径。
 - 外部目录（如 Downloads）导出后立即移入项目，核对前后 SHA-256，保存“原路径 → 项目路径”映射；文档与图鉴只引用项目路径。
+
+## 采集清单
+
+每个文件一条记录。四个必填字段如下。
+
+| 字段 | 规则 |
+|---|---|
+| `file` | 批次内唯一的相对路径，使用正斜杠，禁止越界。支持 PNG、JPEG、WebP、MP4、MOV、WebM。 |
+| `source` | 原版真机用 `original-device`。原版参考图或录像的设备未核实时用 `original-reference`。项目真机、Web、编辑器分别用 `project-device`、`project-web`、`project-editor`。 |
+| `bytes` | 登记文件的实际字节数，正整数。 |
+| `sha256` | 登记文件的 SHA-256，64 位小写十六进制。 |
+
+- 采集方式写 `captureMethod`，例如 `iPhone Mirroring`。用户提供的截图按画面来源分类，保留 `limitations`。来源无法判断时先核实，禁止猜测。
+- 已知时填写 `title`、`date`（YYYY-MM-DD）、`capturedAt`（带时区）、`platform`、`device`、`build`、`level`（正整数）、`state` 和 `scenes`（字符串数组）。仅确认是开局棋盘时标记 `initial-board`。只有原版真机证据可计真机覆盖。
+- 裁剪或转码时保留 `sourceFile`、`sourceSha256` 和处理回执。更新时按文件路径合并，保留已有证据字段。
+- 入库前运行 `python3 <playtest技能目录>/scripts/check_capture_manifest.py artifacts/captures/<批次>/manifest.json`。失败时修正来源、路径或文件，再核对图鉴读取结果。校验通过仍需视觉复核。
 
 ## 每份证据能回答
 
@@ -44,4 +61,4 @@
 - 资产指纹标明采样范围与模式；服务端磁盘指纹不证明浏览器缓存或已加载资源一致，没验证就写进限制。
 - 拿不到的字段标“不可得”。
 
-需要媒体清单时运行 `gktlab-replica-playtest/scripts/media_manifest.py`（记录 SHA-256、大小、ffprobe 元数据）；元数据成功只说明可解析，仍须实际观看关键内容。
+需要文件探测报告时运行 `gktlab-replica-playtest/scripts/media_manifest.py`，输出到 `receipts/media-probe.json`。它记录 SHA-256、大小和 ffprobe 元数据，不能覆盖批次清单。元数据成功只说明可解析，仍须实际观看关键内容。

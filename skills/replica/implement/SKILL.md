@@ -5,8 +5,6 @@ description: 复刻工程：gktlab-replica-survey 之后用 Unity 或 Cocos 做�
 
 # 复刻工程
 
-创建目录或清理前查[公共目录规范](../main/references/artifacts.md)，跳过 `.scratch/`。
-
 用 `docs/adr/` 里已确认的引擎，做完整 Baseline 工程。
 
 **输入**：`gktlab-replica-survey` 的取包与可读性结论、路径表 `docs/replica/paths.md`。`docs/adr/` 里要有素材授权记录，没有就先问用户。`gktlab-replica-playtest` 的实机证据到了就用，没到就先做代码和配置里已经写明的部分。

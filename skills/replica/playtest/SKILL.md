@@ -5,14 +5,14 @@ description: 原版试玩与证据采集：在真机或模拟器上按默认深�
 
 # 试玩与证据
 
-创建目录或清理前查[公共目录规范](../main/references/artifacts.md)，跳过 `.scratch/`。
-
 目标：用尽量少而关键的证据，覆盖典型界面、动效、引导和串联路径。试玩只覆盖代表样本，其余由代码推导（`derived-from-code`），不靠硬玩。
 
 默认在独立会话里运行，不与 `gktlab-replica-implement` 共用会话。交接只靠路径表，不靠聊天记忆。真机或模拟器由本技能独占。
 
 **输入**：`gktlab-replica-survey` 的结论、路径表、参考范围、`gktlab-replica-implement` 的解锁清单。路径表里状态为“待采集”的行，就是待补采的请求。
-**产出**：`artifacts/capture/<设备组>/{screenshots,videos,clips,receipts}/`、洞察笔记、路径表证据列。
+入库前按[采集清单](../main/references/media.md#采集清单)填写批次 `manifest.json`，运行 [check_capture_manifest.py](scripts/check_capture_manifest.py) 校验。
+
+**产出**：`artifacts/captures/<批次>/{screenshots,videos,clips,receipts}/`、洞察笔记、路径表证据列。
 
 ## 做法
 

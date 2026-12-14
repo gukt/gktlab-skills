@@ -5,8 +5,6 @@ description: 平台打磨：让已适配的平台构建在目标机型上达标�
 
 # 平台打磨
 
-创建目录或清理前查[公共目录规范](../main/references/artifacts.md)，跳过 `.scratch/`。
-
 **输入**：`gktlab-replica-platform-adapt` 的平台构建与 `docs/platform/<平台>.md`。
 **产出**：包体与性能数据、真机回执、合规检查与提审材料清单。
 

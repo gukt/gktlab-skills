@@ -5,8 +5,6 @@ description: 素材与文案替换落地：把已批准素材经皮肤配置替�
 
 # 素材替换
 
-创建目录或清理前查[公共目录规范](../main/references/artifacts.md)，跳过 `.scratch/`。
-
 **输入**：`gktlab-replica-reskin-produce` 的已批准素材与台账；Baseline 已冻结。
 **产出**：皮肤配置、更新后的台账、回归记录、仍含原版内容的清单。
 

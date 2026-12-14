@@ -17,7 +17,7 @@
 │   ├── raw/  original-symbols/  manifest.json
 │   └── extracted/<类别>/  图片、图集、字体、音频、动画、预制体、配置、关卡
 ├── artifacts/             过程产物，Git 忽略
-│   ├── capture/<设备组>/{screenshots,videos,clips,receipts}/
+│   ├── captures/<批次>/{screenshots,videos,clips,receipts}/
 │   ├── demo-media/  comparison/  checks/  gallery/
 │   ├── levels/            有关卡时
 │   ├── art/{gen,candidates,approved,retired}/
@@ -33,7 +33,7 @@
 
 ## 本地工作目录
 
-先查项目指令和实际读写路径。已有项目沿用等价目录，遇到冲突先指出，别自动搬迁、改 Git 策略或照抄旧实验目录。新目录按需创建。
+先查项目指令和实际读写路径。项目自管的工单目录不写入、不清理。已有项目沿用等价目录，遇到冲突先指出，别自动搬迁、改 Git 策略或照抄旧实验目录。新目录按需创建。
 
 | 内容 | 去处与处理 |
 |---|---|
@@ -42,20 +42,20 @@
 | 可重建缓存 | `.cache/`。确认重建方式和引用，停用后再清。 |
 | 运行锁与会话状态 | `.locks/`。由持有进程释放，先核实进程和任务状态。 |
 | 固定本地输入 | `data/local/`。保留来源、授权和恢复方式，按输入保护。 |
-| Matt 工作流 | 仅启用时使用 `.scratch/<feature>/`，只放 `spec.md`、`map.md` 和 `issues/NN-slug.md`。工程工具不得读写，清理时跳过整个目录。 |
 
 本地工作目录不要求产物清单。正式证据、回执和构建放在 `artifacts/`。目录名、日期和 Git 忽略规则都不能证明文件可以删除。
 
 ## 寿命
 
-- **P 永久**：`data/raw`、`data/extracted`、`capture` 原片、`docs/adr`。不删，只标 `void` 并写原因。
+- **P 永久**：`data/raw`、`data/extracted`、`captures` 原片、`docs/adr`。不删，只标 `void` 并写原因。
 - **R 可重建**：`levels`、`gallery`、`comparison`、`checks`。回执写重建命令，删前核对引用。
 - **T 临时**包括 `art/gen`、`art/candidates` 和过期构建。保留当前回滚候选，其他按退场流程核对。
 - **D 派生交付**：`art/approved`、当前构建。被取代后降为 T。
 
 ## manifest.json
 
-每个产物目录一个，每条至少：`path`、`tier`、`status`（active / superseded / void / deleted）、`produced_by`、`inputs`（含 sha256）、`superseded_by`、`used_by`。拿不到的字段写“不可得”。
+- 采集批次用 [媒体清单](media.md#采集清单)。每批一个 JSON 数组，图鉴直接读取。采集子目录无需另写清单。
+- 其他正式产物沿用生命周期清单。每个产物目录一个，每条至少包含 `path`、`tier`、`status`（active / superseded / void / deleted）、`produced_by`、`inputs`（含 sha256）、`superseded_by`、`used_by`。拿不到的字段写“不可得”。
 
 ## 退场与复用
 

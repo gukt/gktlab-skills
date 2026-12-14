@@ -5,8 +5,6 @@ description: 原版技术勘察与取包：判断引擎与工具链、源码是�
 
 # 勘察与取包
 
-创建目录或清理前查[公共目录规范](../main/references/artifacts.md)，跳过 `.scratch/`。
-
 **输入**：游戏名、平台、版本、包名或商店链接。
 **产出**：`data/raw/`、`data/manifest.json`、勘察结论文档（含可读内容的类别与估量）。
 
