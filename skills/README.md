@@ -2,13 +2,12 @@
 
 ## 开发与测试
 
-- **[gktlab-codebase-hygiene](./codebase-hygiene/SKILL.md)** — 找出过期代码、文档和堆积的产物，按优先级给出清理建议。
+- **[gktlab-codebase-hygiene](./codebase-hygiene/SKILL.md)** — 审查过期代码、文档和堆积的产物，支持[反向引用和索引检查](./codebase-hygiene/references/audit.md#专项检查)。
 - **[gktlab-shared-iphone](./shared-iphone/SKILL.md)** — 协调多个会话轮流使用同一台 iPhone，记录占用和交接情况。
 
 ## 阅读与调研
 
 - **[gktlab-deep-reading](./deep-reading/SKILL.md)** — 通过提问和回忆练习，检验自己能否解释和运用文章里的观点。
-- **[gktlab-organizing-research-docs](./organizing-research-docs/SKILL.md)** — 整理调研文档、证据和产物，生成目录索引。
 
 ## 游戏开发
 

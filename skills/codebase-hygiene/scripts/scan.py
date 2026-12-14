@@ -99,6 +99,7 @@ def inventory(root, base, limit):
             "--",
         )
         delta = {
+            "_changed": set(names),
             "commit": rev,
             "paths": len(names),
             "by_root": Counter(p.split("/")[0] for p in names).most_common(limit),
@@ -107,6 +108,7 @@ def inventory(root, base, limit):
 
 
 def local_links(root, path, text, counts, emit, tracked):
+    links = defaultdict(list)
     fence = ""
     for i, line in enumerate(text.splitlines(), 1):
         mark = FENCE.match(line)
@@ -134,6 +136,7 @@ def local_links(root, path, text, counts, emit, tracked):
                     counts["links_skipped"] += 1
                     break
             else:
+                links[i].append(target.relative_to(root).as_posix())
                 counts["links_checked"] += 1
                 if not target.exists():
                     emit("missing", [path.relative_to(root).as_posix(), i, raw])
@@ -144,6 +147,7 @@ def local_links(root, path, text, counts, emit, tracked):
                     and target.relative_to(root).as_posix() not in tracked
                 ):
                     emit("local_only_link", [path.relative_to(root).as_posix(), i, raw])
+    return links
 
 
 def digest(path):
@@ -183,8 +187,32 @@ def scan(args):
     def error(exc):
         emit("errors", [exc.filename, exc.strerror])
 
+    changed_paths = delta.pop("_changed", set())
+    if args.refs:
+        from refs import References
+
+        references = References(root, args.refs, args.limit)
+    if args.docs or args.render_index:
+        from docs import Documents
+
+        documents = Documents(emit, args.stale_days, changed_paths)
+
+    preview = None
+    if args.render_index:
+        preview = Path(os.path.abspath(root / args.render_index))
+        if not preview.is_relative_to(root):
+            raise SystemExit(
+                "--render-index expects a directory inside the scanned root"
+            )
     for directory, dirs, names in os.walk(root, onerror=error):
         parent = Path(directory)
+        if preview and parent in preview.parents:
+            dirs[:] = [
+                d
+                for d in dirs
+                if parent / d == preview or parent / d in preview.parents
+            ]
+            names = []
         dirs.sort()
         for d in dirs.copy():
             child = parent / d
@@ -193,7 +221,7 @@ def scan(args):
                 if d != ".git":
                     emit("skipped_dirs", str(child.relative_to(root)))
         for name in sorted(names):
-            if name == ".git":
+            if name == ".git" or (preview and not name.endswith(".md")):
                 continue
             path = parent / name
             rel = path.relative_to(root)
@@ -233,6 +261,19 @@ def scan(args):
                 ext = path.suffix.lower()
                 if (
                     ext not in TEXT
+                    and not (
+                        args.refs
+                        and ext
+                        in {
+                            ".txt",
+                            ".ini",
+                            ".cfg",
+                            ".html",
+                            ".rst",
+                            ".csv",
+                            ".properties",
+                        }
+                    )
                     and ext not in {".md", ".mdx"}
                     and name.lower() not in {"justfile", "makefile", "dockerfile"}
                 ):
@@ -240,10 +281,13 @@ def scan(args):
                 if size > 2 * 1024 * 1024 or name.startswith(".env"):
                     counts["skipped_text"] += 1
                     continue
-                text = path.read_text(errors="replace")
+                text = path.read_text(encoding="utf-8", errors="replace")
+                links = {}
                 if ext in {".md", ".mdx"}:
                     docs[key] = len(text)
-                    local_links(root, path, text, counts, emit, tracked)
+                    links = local_links(root, path, text, counts, emit, tracked)
+                    if args.docs or args.render_index:
+                        documents.inspect(key, text, links)
                 else:
                     counts["source_files"] += 1
                     for i, line in enumerate(text.splitlines(), 1):
@@ -256,8 +300,14 @@ def scan(args):
                             emit("scratch_hints", [key, i])
                         elif TEMP.search(line):
                             emit("path_hints", [key, i])
+                if args.refs:
+                    references.inspect(key, text, links)
             except OSError as exc:
                 error(exc)
+    if args.render_index:
+        if counts["errors"] or counts["skipped_text"] or counts["skipped_special"]:
+            raise SystemExit("incomplete scan; cannot preview index")
+        return documents.render(preview.relative_to(root).as_posix())
     for k in expected:
         emit("manifest_unseen", k)
     for size in sorted(candidates, reverse=True):
@@ -274,6 +324,8 @@ def scan(args):
                 emit("equal_content", [size, len(paths), paths[:3]])
     counts["markdown"] = len(docs)
     return {
+        **({"indexes": documents.check()} if args.docs else {}),
+        **({"references": references.summary} if args.refs else {}),
         "counts": counts,
         "git": None
         if tracked is None
@@ -328,7 +380,36 @@ if __name__ == "__main__":
     parser.add_argument(
         "--manifest", type=Path, help="sha256sum list, paths relative to root"
     )
+    parser.add_argument(
+        "--refs",
+        nargs="+",
+        metavar="PATH",
+        help="inbound references to repository-relative paths",
+    )
+    parser.add_argument(
+        "--docs", action="store_true", help="audit marked Markdown indexes"
+    )
+    parser.add_argument(
+        "--stale-days", type=int, help="optional document age hint for --docs"
+    )
+    parser.add_argument(
+        "--render-index",
+        metavar="DIR",
+        help="preview a marked research index as Markdown on stdout",
+    )
     options = parser.parse_args()
+    if options.stale_days is not None and (not options.docs or options.stale_days < 1):
+        parser.error("--stale-days requires --docs and a positive value")
+    if options.render_index is not None and (
+        not options.render_index
+        or options.docs
+        or options.refs
+        or options.base
+        or options.duplicates
+        or options.manifest
+    ):
+        parser.error("--render-index is a standalone preview")
     if min(options.depth, options.limit) < 1:
         parser.error("depth and limit must be positive")
-    print(json.dumps(scan(options), ensure_ascii=False))
+    result = scan(options)
+    print(result if options.render_index else json.dumps(result, ensure_ascii=False))
