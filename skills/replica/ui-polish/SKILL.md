@@ -5,6 +5,8 @@ description: 界面精修（可选）：路径达到“基准验收”后，把�
 
 # 界面精修
 
+创建目录或清理前查[公共目录规范](../main/references/artifacts.md)，跳过 `.scratch/`。
+
 这是可选步骤。用户没提出、也没确认，就不做。
 
 **输入**：路径表 `docs/replica/paths.md` 里已“基准验收”的路径、`docs/replica/gaps.md`、`gktlab-replica-implement` 留下的代码证据和动效参数。

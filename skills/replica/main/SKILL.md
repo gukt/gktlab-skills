@@ -37,7 +37,7 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 
 1. 读已有工程与调研，沿用已有选择，只问缺项。
 2. 在 `docs/adr/` 记范围：**参考范围**（采什么，含关卡或内容是全量提取还是试玩样本；**试玩深度**默认推进到第 20 关或等价的进度节点，用户可改）、**基准范围**（实现并验收到什么程度）、**发布范围**（交付什么，可长期待定）；再加目标平台、素材授权，以及玩法验证口径（见 `gktlab-replica-implement` 的 [mechanics.md](../implement/references/mechanics.md)）。
-3. 按 [artifacts.md](references/artifacts.md) 建目录，按 [glossary-template.md](references/glossary-template.md) 起 `GLOSSARY.md`（维护规则见 [glossary-seed.md](references/glossary-seed.md)）。
+3. 先核对已有路径，依照[目录与产物规范](references/artifacts.md)只建需要的目录，按 [glossary-template.md](references/glossary-template.md) 起 `GLOSSARY.md`（维护规则见 [glossary-seed.md](references/glossary-seed.md)）。
 4. 先建空路径表，按 [paths.md](references/paths.md) 盘点。`gktlab-replica-survey` 的结论、`gktlab-replica-implement` 的解锁清单、`gktlab-replica-playtest` 的采集结果出来后，逐步回填。再把首批路径计划交给用户。
 
 ## 常用配方
@@ -63,7 +63,7 @@ description: 休闲小游戏复刻全流程的入口与编排：从原版参考�
 ## 贯穿规则
 
 - 结论带证据等级，每种验证只证明自己的范围：[evidence.md](references/evidence.md)。
-- 产物分寿命、必有 manifest、被取代要退场：[artifacts.md](references/artifacts.md)。
+- 本地工作目录与正式产物分开，正式产物维护 manifest 和退场记录：[artifacts.md](references/artifacts.md)。
 - 原版素材、关卡数据或文案进入发布变体时过 [release-gate.md](references/release-gate.md)。
 - 性能与内存预算从功能接入起就算：[perf.md](references/perf.md)。
 - 素材、关卡数据或试玩证据产出后，按 `gktlab-replica-implement` 的 [gallery.md](../implement/references/gallery.md) 增量入库。

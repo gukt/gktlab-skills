@@ -13,7 +13,7 @@
 │   ├── product/<产品>.md  IAA 产品文档
 │   ├── platform/<平台>.md 平台约束、合规、提审材料
 │   └── research/<game>/   调研文本与证据索引
-├── data/                  原版来源，只读，Git 忽略
+├── data/                  原版来源与本地输入，只读，默认 Git 忽略
 │   ├── raw/  original-symbols/  manifest.json
 │   └── extracted/<类别>/  图片、图集、字体、音频、动画、预制体、配置、关卡
 ├── artifacts/             过程产物，Git 忽略
@@ -23,7 +23,6 @@
 │   ├── art/{gen,candidates,approved,retired}/
 │   └── builds/<产品>-<平台>-<皮肤>/
 ├── tools/                 脚本只放这里
-├── .scratch/              纯临时
 └── game/                  引擎工程
 ```
 
@@ -32,11 +31,26 @@
 - 目录搬家直接改引用，路径对照写进 `docs/migration/`，不留别名层。
 - 主题文档不带日期；一次性记录 `YYYY-MM-DD-说明.md`；决策 `docs/adr/0001-slug.md`。
 
+## 本地工作目录
+
+先查项目指令和实际读写路径。已有项目沿用等价目录，遇到冲突先指出，别自动搬迁、改 Git 策略或照抄旧实验目录。新目录按需创建。
+
+| 内容 | 去处与处理 |
+|---|---|
+| 一次性中间文件 | 用系统临时目录，退出时清理本次创建的文件。 |
+| 跨会话工作 | 复用 `.work/<任务>/`。收尾时交付成果，保留唯一输入和未合并改动，已结束的历史材料按需移到仓库外归档。 |
+| 可重建缓存 | `.cache/`。确认重建方式和引用，停用后再清。 |
+| 运行锁与会话状态 | `.locks/`。由持有进程释放，先核实进程和任务状态。 |
+| 固定本地输入 | `data/local/`。保留来源、授权和恢复方式，按输入保护。 |
+| Matt 工作流 | 仅启用时使用 `.scratch/<feature>/`，只放 `spec.md`、`map.md` 和 `issues/NN-slug.md`。工程工具不得读写，清理时跳过整个目录。 |
+
+本地工作目录不要求产物清单。正式证据、回执和构建放在 `artifacts/`。目录名、日期和 Git 忽略规则都不能证明文件可以删除。
+
 ## 寿命
 
 - **P 永久**：`data/raw`、`data/extracted`、`capture` 原片、`docs/adr`。不删，只标 `void` 并写原因。
 - **R 可重建**：`levels`、`gallery`、`comparison`、`checks`。回执写重建命令，删前核对引用。
-- **T 临时**：`.scratch`、`art/gen`、`art/candidates`、旧构建。到期直接清。
+- **T 临时**包括 `art/gen`、`art/candidates` 和过期构建。保留当前回滚候选，其他按退场流程核对。
 - **D 派生交付**：`art/approved`、当前构建。被取代后降为 T。
 
 ## manifest.json

@@ -5,6 +5,8 @@ description: IAA 产品设计：为某个游戏写变体产品文档，逐项说
 
 # IAA 产品设计
 
+创建目录或清理前查[公共目录规范](../main/references/artifacts.md)，跳过 `.scratch/`。
+
 **输入**：Baseline 已冻结（核验见 paths.md）、路径表里登记的原版系统、`gktlab-replica-implement` 解锁清单里的原版广告与付费点位、用户目标。
 **产出**：`docs/product/<产品>.md`，章节见 [product-doc.md](references/product-doc.md)。
 

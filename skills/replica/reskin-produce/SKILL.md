@@ -5,6 +5,8 @@ description: 素材与文案生产：盘点发布变体仍引用的原版素材�
 
 # 素材生产
 
+创建目录或清理前查[公共目录规范](../main/references/artifacts.md)，跳过 `.scratch/`。
+
 **输入**：已确认的产品文档、发布范围（待定时由用户指定本次范围）、原版素材清单。
 **产出**：`artifacts/art/`（`gen/` → `candidates/` → `approved/`）、素材台账 `assets.json`。下一步是 `gktlab-replica-reskin-swap`。
 
