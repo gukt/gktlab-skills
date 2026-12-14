@@ -2,7 +2,7 @@
 
 取包后即可做，和提取并行。是否加密由 `gktlab-replica-survey` 判断，还原在这里做。
 
-**产出**：入口清单（回填路径表）、功能与入口解锁清单（含原版广告与付费点位）、`data/original-symbols/`、`docs/research/<game>/` 的方法体摘录与地址表、`tools/` 脚本。
+**产出**：入口清单（回填路径表）、功能与入口解锁清单（含原版广告与付费点位）、`data/extracted/symbols/`、`docs/research/<game>/` 的方法体摘录与地址表、`tools/` 脚本。
 
 沿“画面部件 → 节点或预制体 → 组件或脚本 → 资源 → 触发事件”追到方法体或配置，再记参数。
 

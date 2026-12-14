@@ -14,8 +14,13 @@
 │   ├── platform/<平台>.md 平台约束、合规、提审材料
 │   └── research/<game>/   调研文本与证据索引
 ├── data/                  原版来源与本地输入，只读，默认 Git 忽略
-│   ├── raw/  original-symbols/  manifest.json
-│   └── extracted/<类别>/  图片、图集、字体、音频、动画、预制体、配置、关卡
+│   ├── raw/  manifest.json
+│   ├── extracted/         按需建立分类目录
+│   │   ├── assets/        素材与资源配置
+│   │   ├── levels/        关卡数据
+│   │   ├── native/        原生代码核对样本
+│   │   └── symbols/       符号索引
+│   └── local/             项目本地固定输入
 ├── artifacts/             过程产物，Git 忽略
 │   ├── captures/<批次>/{screenshots,videos,clips,receipts}/
 │   ├── demo-media/  comparison/  checks/  gallery/
