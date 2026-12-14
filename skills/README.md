@@ -2,6 +2,7 @@
 
 ## 开发与测试
 
+- **[gktlab-show-me-your-work](./show-me-your-work/SKILL.md)** — 记录长任务的关键决策和证据，交付前核对实际结果和遗漏。
 - **[gktlab-codebase-hygiene](./codebase-hygiene/SKILL.md)** — 审查过期代码、文档和堆积的产物，支持[反向引用和索引检查](./codebase-hygiene/references/audit.md#专项检查)。
 - **[gktlab-shared-iphone](./shared-iphone/SKILL.md)** — 协调多个会话轮流使用同一台 iPhone，记录占用和交接情况。
 
