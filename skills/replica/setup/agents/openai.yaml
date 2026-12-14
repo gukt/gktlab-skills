@@ -1,0 +1,4 @@
+interface:
+  display_name: "[gktlab] Replica Setup"
+  short_description: "初始化或接续复刻项目，确认范围并补齐术语表和交互路径表"
+  default_prompt: "使用 $gktlab-replica-setup，检查当前项目，补齐缺项并给出开工简报。"

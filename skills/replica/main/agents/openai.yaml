@@ -1,6 +1,6 @@
 interface:
   display_name: "[gktlab] Replica Workflow"
-  short_description: "复刻总入口：定范围、列交互路径、调度各技能"
-  default_prompt: "使用 $gktlab-replica，为指定游戏建立复刻项目：定范围、建交互路径表、调度子技能。"
+  short_description: "复刻总入口：调度项目初始化、勘察、实现和验收，跟踪交互路径进度"
+  default_prompt: "使用 $gktlab-replica，从项目初始化开始，按完整流程推进复刻并跟踪进度。"
 policy:
   allow_implicit_invocation: false

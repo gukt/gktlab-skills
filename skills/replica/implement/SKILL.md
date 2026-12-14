@@ -34,7 +34,7 @@ description: 复刻工程：gktlab-replica-survey 之后用 Unity 或 Cocos 做�
 
 ## 边界
 
-- 95% 之外的像素级精修是可选的，由用户决定做不做，见 `gktlab-replica-ui-polish`。这里不做。
+- 95% 是基准验收的界面门槛。通过后交给 `gktlab-replica-ui-polish` 逐条检查。
 - 安全区、胶囊、控件迁移，交给 `gktlab-replica-platform-adapt`。
 - 广告、内购、远程配置还没接入时，页面和本地逻辑仍做完整。真实广告由 `gktlab-replica-iaa-implement` 接入。
 - 本技能不操作真机或模拟器。交互路径缺实机证据时，在交互路径表对应行标“待采集”，“证据”列写明缺什么，并告诉用户：可以在另一个会话启动 `gktlab-replica-playtest` 补采。然后继续做不依赖这份证据的部分。

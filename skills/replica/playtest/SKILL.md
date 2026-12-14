@@ -11,7 +11,7 @@ description: 原版试玩与证据采集：在真机或模拟器上按默认深�
 
 沿用项目 `GLOSSARY.md`。首次确认新机制时，按实机行为补项目用语。见[术语维护](../main/references/glossary/README.md)。
 
-**输入**：`gktlab-replica-survey` 的结论、交互路径表、参考范围、`gktlab-replica-implement` 的解锁清单。交互路径表里状态为“待采集”的行，就是待补采的请求。
+**输入**：`gktlab-replica-survey` 的结论、交互路径表、参考范围、`gktlab-replica-implement` 的解锁清单。查看状态为“待采集”的行和精修列的“需补采”请求。后者只补证据，保留基准验收状态。
 入库前按[采集清单](../main/references/media.md#采集清单)填写批次 `manifest.json`，运行 [check_capture_manifest.py](scripts/check_capture_manifest.py) 校验。
 
 **产出**：`artifacts/captures/<批次>/{screenshots,videos,clips,receipts}/`、洞察笔记、交互路径表证据列。
@@ -26,7 +26,7 @@ description: 原版试玩与证据采集：在真机或模拟器上按默认深�
 6. 交互路径与边界覆盖：[coverage-and-flows.md](references/coverage-and-flows.md)，分别登记已走交互路径、单页证据、缺口。
 7. 洞察边玩边记。游戏有关卡时，推关与求解见 `gktlab-replica-implement` 的 [levels.md](../implement/references/levels.md) 和 [solver.md](../implement/references/solver.md)。
 8. 每批试玩证据按 `gktlab-replica-implement` 的 [gallery.md](../implement/references/gallery.md) 增量入库，自己继续试玩；按批交接给 `gktlab-replica-implement`，内容见 [interaction-paths.md](../main/references/interaction-paths.md)。
-9. **补采**：交互路径表里状态为“待采集”的行，按其“前置条件”和“证据”列写明的缺口，单独开一批，走同样的采集、筛选、入库，补进交互路径表证据列，按增量交接（见[批次与交接](../main/references/interaction-paths.md#批次与交接)）；不重做已采部分。
+9. **补采**：按“待采集”或精修列“需补采”的缺口单独开批。只补缺失内容，筛选入库后写入证据列。按[批次与交接](../main/references/interaction-paths.md#批次与交接)通知请求方复查。
 10. 收尾按 [save-and-network.md](references/save-and-network.md)。
 
 ## 边界
