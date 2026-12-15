@@ -119,7 +119,7 @@ def plan(root, args):
         "readme": f"# {name}\n\n{args.goal or '项目目标待定，按范围决策补齐。'}\n\n"
         f"[术语表]({link('glossary')}) · [范围决策]({link('scope')}) · [交互路径表]({link('paths')})\n",
         "ignore": IGNORE,
-        "paths": blocks.template(files["paths"].relative_to(root)),
+        "paths": blocks.template(),
         "scope": "# 项目范围\n\n"
         + "".join(
             f"## {label}\n\n{value or '待定，需确认' + label + '。'}\n\n"

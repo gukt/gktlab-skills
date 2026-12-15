@@ -97,6 +97,8 @@ def rows(content, issues, variants, headers=None):
 
 def old_status(value, choices):
     # Only map explicit status tokens. Leave mixed or conflicting narratives pending.
+    if blocks.REVOKED.search(value):
+        return None
     pieces = re.split(r"[、,，;；/]|<br\s*/?>", value)
     found = {state(piece, choices) for piece in pieces} - {None}
     return next(iter(found)) if len(found) == 1 else None
@@ -132,6 +134,8 @@ def inspect_table(content, *, headers=None, positions=None):
             if column not in COLUMNS or column not in STATES:
                 continue
             choices = STATES[column]
+            if column == "可一键到达" and "旧状态" in row:
+                choices += ("旧表未记录",)
             if column == "精修" and (legacy or value in ("已精修", "不做", "待复核", "未做")):
                 choices += ("已精修", "不做", "待复核", "未做")
             values[name] = state(value, choices)

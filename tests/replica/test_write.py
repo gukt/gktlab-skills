@@ -28,7 +28,19 @@ class Write(unittest.TestCase):
         old = self.table.read_bytes()
         preview = self.call("paths", *args)
         self.assertEqual(old, self.table.read_bytes())
-        return self.call("paths", *args, "--apply", preview["table_sha256"])
+        return self.call("paths", *args, "--apply", preview["plan_sha256"])
+
+    def test_standalone_markdown(self):
+        plan = self.call("setup", "plan", ".", "--summary", "G")
+        self.call("setup", "apply", ".", "--summary", "G", "--plan", plan["plan_sha256"])
+        fresh = self.root / "docs/replica/interaction-paths.md"
+        self.table.write_text(HEADER + B)
+        self.change("migrate", "paths.md", "--actor", "main")
+        for path in (fresh, self.table):
+            doc = path.read_text()
+            for token in (".agents/", "replica.py", "python3", "--apply", "sha256"):
+                self.assertNotIn(token, doc)
+            self.call("paths", path.name if path == self.table else str(path))
 
     def test_setup(self):
         self.assertEqual(
@@ -113,11 +125,13 @@ class Write(unittest.TestCase):
 
     def test_concurrent_updates_and_stale_preview(self):
         self.table.write_text(HEADER + A)
-        sha = self.call("paths", "paths.md")["table_sha256"]
-        args = ["paths", "update", "paths.md", "--actor", "playtest", "--id", "A", "--apply", sha, "--set"]
+        args = ["paths", "update", "paths.md", "--actor", "playtest", "--id", "A", "--set"]
+        plans = {v: self.call(*args, "证据=" + v)["plan_sha256"] for v in ("E2", "E3")}
+        self.call(*args, "证据=E3", "--apply", plans["E2"], code=2)
+        self.assertEqual(self.table.read_text(), HEADER + A)
         workers = [
             subprocess.Popen(
-                [sys.executable, CLI, *args, "证据=" + v],
+                [sys.executable, CLI, *args, "证据=" + v, "--apply", plans[v]],
                 cwd=self.root,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -210,9 +224,7 @@ class Write(unittest.TestCase):
         self.assertNotIn("关卡工作台", plan["create"]["GLOSSARY.md"])
 
     def test_partial_invalidation(self):
-        header = HEADER.replace("批次 |", "批次 | Web·平台 | Web·回归 |").replace(
-            "---|\n", "---|---|---|\n"
-        )
+        header = HEADER.replace("批次 |", "批次 | Web·平台 | Web·回归 |").replace("---|\n", "---|---|---|\n")
         self.table.write_text(header + A + " 真机已验证 | 已回归 |\n" + B + " 平台已构建 | 已移除 |")
         args = [
             "invalidate",
@@ -267,7 +279,7 @@ class Write(unittest.TestCase):
     def test_list_updates_and_evidence(self):
         from blocks import template
 
-        self.table.write_text(template("paths.md"))
+        self.table.write_text(template())
         args = ["update", "paths.md", "--actor", "implement", "--id", "A"]
         self.change(*args, "--add", "--set", "交互路径=开局", "--set", "静态线索=Start")
         self.change(*args, "--set", "实现=已实现")
@@ -325,3 +337,101 @@ class Write(unittest.TestCase):
         self.change(*args)
         row = self.call("paths", "paths.md")["paths"]["B"]["cells"]
         self.assertEqual((row["静态线索"], row["动态证据"]), ("Start", "—"))
+
+    def test_migration_freeze_equivalence(self):
+        from test_paths import freeze, inspect_table, scope
+
+        self.table.write_text(OLD)
+        old = inspect_table(OLD)
+        review = scope(old)
+        review["paths"]["A"]["console_verified"] = "run1"
+        self.assertTrue(freeze(old, review)["eligible"])
+        (self.root / "proof.json").write_text(json.dumps(review))
+        self.change("migrate", "paths.md", "--actor", "main", "--review", "proof.json")
+        new = inspect_table(self.table.read_text())
+        review["table_sha256"] = new["table_sha256"]
+        self.assertTrue(freeze(new, review)["eligible"])
+        del review["paths"]["A"]["console_verified"]
+        self.assertFalse(freeze(new, review)["eligible"])
+
+    def test_gap_replacement(self):
+        self.table.write_text(HEADER + A.replace("已通过 R1", "已通过 R1（需补采 录像）"))
+        args = ["update", "paths.md", "--actor", "ui-polish", "--id", "A", "--set"]
+        self.call("paths", *args, "精修=精修中（需补采 截图）", code=2)
+        self.change(*args, "精修=精修中（需补采 录像）（需补采 截图）")
+        self.call("paths", *args, "精修=精修中（需补采 录像）", code=2)
+        self.change(*args, "精修=精修中（需补采 录像）", "--receipt", "recheck")
+
+    def test_regression_receipt(self):
+        header = HEADER.replace("批次 |", "批次 | V·平台 | V·回归 |").replace("---|\n", "---|---|---|\n")
+        self.table.write_text(header + A + " — | 未验 |")
+        args = ["update", "paths.md", "--actor", "main", "--id", "A", "--set", "V·回归=已回归"]
+        self.call("paths", *args, "--receipt", "R1", code=2)
+        (self.root / "src").write_text("input")
+        (self.root / "dist").write_text("build")
+        spec = {
+            "kind": "build",
+            "input_version": "1",
+            "format_version": "1",
+            "inputs": ["src"],
+            "scripts": [],
+            "tools": {"compiler": "1"},
+            "parameters": {},
+            "variant": {"product": "baseline", "platform": "web", "skin": "default"},
+        }
+        (self.root / "spec.json").write_text(json.dumps(spec))
+        build = self.call("identity", "spec.json", "dist")
+        receipt = {
+            "build": build,
+            "column": "V",
+            "id": "A",
+            "result": "已回归",
+            "checks": {"布局": True},
+            "platform": "真机已验证",
+        }
+        file = self.root / "receipt.json"
+        args += ["--receipt", "receipt.json", "--spec", "spec.json", "--artifact", "dist"]
+        file.write_text(json.dumps(receipt))
+        self.call("paths", *args, code=2)
+        self.table.write_text(header + A + " 真机已验证 | 未验 |")
+        for bad in [
+            {"id": "B"},
+            {"column": "W"},
+            {"checks": {"布局": False}},
+            {"build": dict(build, fingerprint="x")},
+        ]:
+            file.write_text(json.dumps(receipt | bad))
+            self.call("paths", *args, code=2)
+        file.write_text(json.dumps(receipt))
+        self.change(*args)
+        self.assertFalse(self.change(*args)["changed"])
+        (self.root / "dist").write_text("changed")
+        self.call("paths", *args, code=2)
+        (self.root / "dist").write_text("build")
+        args[7] = "V·回归=已移除"
+        receipt.update(result="已移除", decision="ADR1")
+        file.write_text(json.dumps(receipt))
+        self.call("paths", *args, code=2)
+        receipt.update(checks=dict.fromkeys(["入口", "返回", "奖励", "存档"], True))
+        file.write_text(json.dumps(receipt))
+        self.change(*args)
+
+    def test_repeated_device_verification(self):
+        header = HEADER.replace("批次 |", "批次 | V·平台 | V·回归 |").replace("---|\n", "---|---|---|\n")
+        self.table.write_text(header + A + " 真机已验证 | 未验 |")
+        args = [
+            "update",
+            "paths.md",
+            "--actor",
+            "platform-polish",
+            "--id",
+            "A",
+            "--set",
+            "V·平台=真机已验证",
+            "--receipt",
+        ]
+        self.change(*args, "R1")
+        self.change(*args, "R2")
+        self.assertFalse(self.change(*args, "R2")["changed"])
+        self.assertIn("R1", self.table.read_text())
+        self.assertIn("R2", self.table.read_text())

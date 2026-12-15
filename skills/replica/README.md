@@ -32,7 +32,7 @@
 
 ## 检查
 
-项目数据用[只读检查](main/references/checks.md)，变更用[初始化与路径写入](main/references/writes.md)。维护技能时在仓库根目录运行以下命令（Python 3.10+，仅用标准库）。
+[交互路径清单](main/references/interaction-paths.md)直接编辑 Markdown。可选工具见[只读检查](main/references/checks.md)和[初始化与路径写入](main/references/writes.md)。维护技能时在仓库根目录运行以下命令（Python 3.10+，仅用标准库）。
 
 ```sh
 python3 -B scripts/lint-skills.py
@@ -48,7 +48,8 @@ python3 -B -m unittest discover -s tests/replica
 flowchart TD
     setup --> survey
     survey[勘察与工具选型] --> inventory[全量盘点与提取]
-    survey -->|版本与入口明确后并行| playtest
+    survey -->|确认原版版本与入口| choice{现在并行试玩？}
+    choice -.->|用户同意| playtest
     inventory -->|按类交接| implement[implement 共享依赖与样本验证]
     implement -->|同类样本通过| expand[按路径扩展]
     playtest -.-> ui-polish

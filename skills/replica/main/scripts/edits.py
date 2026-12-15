@@ -1,10 +1,12 @@
 """Preview path edits against the original bytes. Only explicit apply may replace a table."""
 
 import difflib
+import hashlib
 import re
 from contextlib import nullcontext
 
 import blocks
+from identity import canonical, compare, identity
 from paths import COLUMNS, STATES, cells, cites, inspect_table, state
 from records import read_json, text
 from writing import assignments, locked, publish
@@ -120,9 +122,49 @@ def extend(lines, info, positions, header, args):
         nl = "\r\n" if lines[n - 1].endswith("\r\n") else "\n"
         if not lines[end - 1].endswith("\n"):
             lines[end - 1] += nl
-        lines.insert(
-            end, render([initial.get(k, "未验" if k.endswith("·回归") else "—") for k in cols], nl)
-        )
+        lines.insert(end, render([initial.get(k, "未验" if k.endswith("·回归") else "—") for k in cols], nl))
+
+
+def gaps(value):
+    return {s.strip(" ：:，,；;（(") for s in re.findall(r"需补采((?:(?!需补采)[^）)])*)", value)}
+
+
+def regression(args, name, value, row):
+    if not args.spec or not args.artifact:
+        raise ValueError("regression needs --spec and --artifact")
+    receipt = read_json(args.receipt)
+    current = identity(read_json(args.spec), args.spec.parent, args.artifact)
+    variant = name.removesuffix("·回归")
+    if (
+        current["kind"] != "build"
+        or not isinstance(receipt, dict)
+        or receipt.get("column") != variant
+        or receipt.get("id") != args.id
+        or receipt.get("result") != value
+        or not compare(receipt.get("build"), current)["reusable"]
+    ):
+        raise ValueError("wrong regression scope, result or build")
+    checks = receipt.get("checks")
+    if (
+        not isinstance(checks, dict)
+        or not checks
+        or not all(text(k) and v is True for k, v in checks.items())
+    ):
+        raise ValueError("missing or failed regression checks")
+    if value == "已移除":
+        if not text(receipt.get("decision")) or not {"入口", "返回", "奖励", "存档"} <= checks.keys():
+            raise ValueError("missing removal decision or checks")
+    else:
+        level = receipt.get("platform")
+        if level == "不适用":
+            if not text(receipt.get("reason")):
+                raise ValueError("missing platform exemption reason")
+        elif (
+            level not in ("平台已构建", "真机已验证")
+            or state(row[variant + "·平台"], STATES["平台"]) != level
+        ):
+            raise ValueError("missing or inconsistent platform verification")
+    return hashlib.sha256(canonical(receipt)).hexdigest()
 
 
 def update(lines, info, positions, args):
@@ -133,6 +175,7 @@ def update(lines, info, positions, args):
     changes = assignments(args.set)
     if not changes:
         raise ValueError("expected --set column=value")
+    receipt_sha = None
     for name, value in changes.items():
         safe(value)
         if name not in row:
@@ -157,6 +200,8 @@ def update(lines, info, positions, args):
                 valid = args.actor == "main" and value in ("已回归", "已移除")
             if not valid or not text(args.receipt):
                 raise ValueError("wrong role or missing --receipt for variant")
+            if phase == "回归":
+                receipt_sha = regression(args, name, value, row)
         elif name not in OWNED.get(args.actor, set()):
             raise ValueError(f"{args.actor} cannot update {name}")
         elif name in ("证据", "动态证据", "静态线索"):
@@ -172,28 +217,25 @@ def update(lines, info, positions, args):
                 value.split(status, 1)[1].strip(" *`：:（）()")
             ):
                 raise ValueError("missing report, skip decision or reason")
-        if (
-            name in ("实现", "精修")
-            and "需补采" in value
-            and not text(value.split("需补采", 1)[1].strip(" *`：:（）()"))
-        ):
-            raise ValueError("describe missing capture after 需补采")
-        if (
-            name in ("实现", "精修")
-            and "需补采" in row[name]
-            and "需补采" not in value
-            and not text(args.receipt)
-        ):
-            raise ValueError("clearing 需补采 requires a recheck receipt")
+        if name in ("实现", "精修"):
+            pending = gaps(value)
+            if any(not text(gap.strip(" *`")) for gap in pending):
+                raise ValueError("describe missing capture after 需补采")
+            if gaps(row[name]) - pending and not text(args.receipt):
+                raise ValueError("clearing 需补采 requires a recheck receipt")
     index = positions[args.id] - 1
     changed = any(row[k] != v for k, v in changes.items())
     if "original" in item:
         row.update(changes)
     else:
         lines[index] = patch(lines[index], row, changes)
-    if args.receipt and changed:
+    if args.receipt and (changed or any(k.endswith(("·平台", "·回归")) for k in changes)):
         plan = " " + safe(args.product_plan) if args.product_plan else ""
-        return [f"{args.id} {args.actor} {'、'.join(changes)} {safe(args.receipt)}{plan}"]
+        entry = f"{args.id} {args.actor} {'、'.join(changes)} {safe(args.receipt)}{plan}"
+        if receipt_sha:
+            entry += f" sha256={receipt_sha}"
+        if changed or not any(line.rstrip() == "- " + entry for line in lines):
+            return [entry]
     return []
 
 
@@ -238,7 +280,7 @@ def migrate(lines, info, positions, header, args):
         defaults = {
             "采集": "已采集" if text(capture) else "待采集",
             "实现": p["implementation"],
-            "可一键到达": "否",
+            "可一键到达": "旧表未记录",
             "精修": polish,
             "证据": evidence or "—",
         }
@@ -295,8 +337,6 @@ def edit(args):
         positions = {}
         info = inspect_table(before, headers=headers, positions=positions)
         sha = info["table_sha256"]
-        if args.apply is not None and sha != args.apply:
-            raise ValueError("stale table, read and merge again")
         if len(headers) != 1 or info["structural"]:
             raise ValueError(f"expected one unambiguous path table: {info['structural']}")
         previous_issues = set(info["issues"])
@@ -319,7 +359,6 @@ def edit(args):
                     positions,
                     split,
                     facts,
-                    args.table,
                     args.static_only,
                     nl,
                 )
@@ -341,6 +380,9 @@ def edit(args):
         new_issues = set(result["issues"]) - previous_issues
         if result["structural"] or new_issues or result["paths"].keys() != info["paths"].keys():
             raise ValueError(f"invalid result: {result['issues']}")
+        plan_sha = hashlib.sha256(canonical([str(path), sha, result["table_sha256"]])).hexdigest()
+        if args.apply is not None and args.apply != plan_sha:
+            raise ValueError("stale table or different edit, preview again")
         changed = after != before
         if args.apply is not None and changed:
             publish(path, after.encode(), original)
@@ -348,6 +390,7 @@ def edit(args):
         return {
             "table": str(path),
             "table_sha256": sha,
+            "plan_sha256": plan_sha,
             "changed": changed,
             "applied": args.apply is not None and changed,
             "result_sha256": result["table_sha256"],

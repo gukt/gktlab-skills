@@ -141,3 +141,20 @@ class Paths(unittest.TestCase):
         self.assertFalse(freeze(table, plan)["eligible"])
         facts["skip_decision"] = "ADR2"
         self.assertTrue(freeze(table, plan)["eligible"])
+
+    def test_conflicting_approvals(self):
+        for field, value in [
+            ("基准验收", "基准验收（已撤销）"),
+            ("基准验收", "基准验收（有争议）"),
+            ("已通过 R1", "已通过 R1（已作废）"),
+            ("已通过 R1", "已通过 R1；已跳过 ADR2"),
+            ("已采集", "已采集（待采集）"),
+        ]:
+            table = inspect_table(HEADER + A.replace(field, value))
+            self.assertFalse(freeze(table, scope(table))["eligible"], value)
+        old = inspect_table(OLD.replace("基准验收", "基准验收、已撤销"))
+        self.assertEqual(old["paths"]["A"]["implementation"], "未实现")
+        table = inspect_table(HEADER + A.replace(" 是 ", " 不可达（是系统弹窗） "))
+        plan = scope(table)
+        plan["paths"]["A"]["console_verified"] = "run"
+        self.assertTrue(freeze(table, plan)["eligible"])

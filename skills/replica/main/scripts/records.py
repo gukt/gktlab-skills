@@ -1,6 +1,7 @@
 """Read-only checks for existing Replica JSON records."""
 
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -89,6 +90,25 @@ def record_issues(kind, row):
             yield f"missing {field}"
     if kind == "evidence" and not text(row.get("claim")):
         yield "missing evidence claim"
+    if kind == "evidence" and row.get("grade") == "observed":
+        limits = row.get("limitations")
+        explained = text(limits) or (isinstance(limits, list) and any(map(text, limits)))
+        for field in ("app_version", "device_group", "capture_method", "state", "action", "file"):
+            value = row.get(field)
+            if field in ("app_version", "action") and value in ("不适用", "不可得") and explained:
+                continue
+            if not text(value) or value.strip() == "不适用":
+                yield f"invalid observed {field}"
+        seconds = row.get("source_time_s")
+        if seconds in ("不适用", "不可得"):
+            if not explained:
+                yield "explain missing source_time_s in limitations"
+        elif (
+            type(seconds) not in (int, float)
+            or seconds < 0
+            or (isinstance(seconds, float) and not math.isfinite(seconds))
+        ):
+            yield "invalid observed source_time_s"
     if (
         kind in ("artifact", "gallery", "asset")
         and not text(row.get("path"))

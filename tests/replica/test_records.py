@@ -122,6 +122,20 @@ class Records(unittest.TestCase):
             "limitations": [],
         }
         self.assertFalse(check_records("evidence", row)["issues"])
+        still = dict(row, source_time_s="不适用", limitations=["单张截图"])
+        self.assertFalse(check_records("evidence", still)["issues"])
+        for field in (
+            "app_version",
+            "device_group",
+            "capture_method",
+            "state",
+            "action",
+            "file",
+            "source_time_s",
+        ):
+            self.assertTrue(check_records("evidence", dict(row, **{field: None}))["issues"])
+        for seconds in (False, -1, float("nan"), "不适用"):
+            self.assertTrue(check_records("evidence", dict(row, source_time_s=seconds))["issues"])
         for bad in [{"source": "original-device"}, {"grade": "pass"}]:
             self.assertTrue(check_records("evidence", dict(row, **bad))["issues"])
 

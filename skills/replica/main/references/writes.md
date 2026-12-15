@@ -18,7 +18,9 @@ python3 "$R" setup apply . --name 蓝星 --summary 种花 --acceptance '样本 A
 
 ## 写入路径表
 
-默认预览。核对后取 `table_sha256` 作 `$SHA`，原命令追加 `--apply "$SHA"`。单表串行写。多表、歧义或非标准结构保留现场，按原规则核对。
+日常维护按[交互路径清单](interaction-paths.md#维护方式)直接编辑 Markdown。以下命令仅供显式选用内部工具时参考，项目文档无需引用。
+
+默认预览。计划绑定文件路径、原文和结果。核对后取 `plan_sha256` 作 `$SHA`，原命令追加 `--apply "$SHA"`。单表串行写。多表、歧义或非标准结构保留现场，按原规则核对。
 
 ```sh
 python3 "$R" paths update "$T" --actor implement --id A --add --set '交互路径=首页 → 开局'
@@ -27,6 +29,27 @@ python3 "$R" paths migrate "$T" --actor setup
 python3 "$R" paths invalidate "$T" --actor build --variant Web --reason '交付包 SHA 变化'
 ```
 
-- `update` 按[分工](interaction-paths.md#分工)写自己的字段。静态线索和动态证据分别追加，旧表仍用 `证据`，清除“需补采”附 `--receipt` 复查依据。精修放行把报告、决定或原因写在状态旁。变体写入附已核对的回执引用 `--receipt`。首次适配可加 `--init-variant Web --set Web·平台=平台已构建`。变体新增路径用 `--product-plan` 引用已确认方案。样本试跑不写正式验收。
+- `update` 按[分工](interaction-paths.md#分工)写自己的字段。静态线索和动态证据分别追加，旧表仍用 `证据`，各缺口分写“（需补采 录像）（需补采 截图）”。替换或清除缺口附 `--receipt` 复查依据。精修放行把报告、决定或原因写在状态旁。平台写入附已核对的回执引用 `--receipt`。首次适配可加 `--init-variant Web --set Web·平台=平台已构建`。变体新增路径用 `--product-plan` 引用已确认方案。样本试跑不写正式验收。
 - `migrate` 仅供 setup 或 main 显式将旧表转为 Markdown 分块清单。保留旧状态、原证据及变体。已核实的旧结论用 `--review` 传[复核数据](checks.md#路径与冻结)中的表哈希和对应路径依据。未核实的旧证据保留原文，采集保持待办。仅在确认全表证据都是静态线索时加 `--static-only`。
 - `invalidate` 在整包失效时重置该组合的平台字段，已验路径退回待回归。局部变动时重复传 `--id` 列明受影响路径和相邻流程，只标待回归。旧结果和原因留在表后，保留原回执。
+
+## 组合回归写入
+
+主入口按[组合回归](interaction-paths.md#组合回归)核实适用项和原始回执。每条路径传一份汇总 JSON，可从已有记录临时转换。
+
+```sh
+python3 "$R" paths update "$T" --actor main --id A --set Web·回归=已回归 --receipt result.json --spec spec.json --artifact dist
+```
+
+```json
+{
+  "column": "Web", "id": "A", "result": "已回归",
+  "build": {"kind": "build", "variant": {"product": "baseline", "platform": "web", "skin": "default"},
+            "fingerprint": "<实测构建指纹>", "artifact_sha256": "<实测产物 SHA>"},
+  "platform": "平台已构建", "checks": {"布局": true, "玩法": true}
+}
+```
+
+- `build` 取实测时保存的 [identity](checks.md#复用) 结果。脚本按当前输入和交付包重算，核对组合、指纹、产物 SHA、字段名、路径和结论。
+- `checks` 列全适用检查，逐项为 true。平台状态与清单一致，免验时填“不适用”并附 `reason`。主入口核对免验依据和覆盖完整性。
+- “已移除”用 `decision` 引用确认决定，`checks` 至少含入口、返回、奖励、存档，可省略 `platform`。
