@@ -8,9 +8,10 @@
 |---|---|
 | `GLOSSARY.md` | 项目术语 |
 | `docs/adr/0001-slug.md` | 范围、引擎、取包、例外、冻结决策 |
+| `docs/replica/toolchain.md` | [项目工具选型](../../survey/references/tools.md#项目记录)、版本、实测范围与替代方案 |
 | `docs/replica/` | `interaction-paths.md` 路径，`gaps.md` 界面与效果差异，`risks.md` 未实测规则与未知服务端行为 |
 | `docs/` | `product/<产品>.md` IAA，`platform/<平台>.md` 平台约束、合规和提审，`research/<game>/` 调研与证据索引 |
-| `data/` 只读输入 | `raw/` 原包副本，`local/` 固定输入，`manifest.json` 盘点汇总 |
+| `data/` 只读输入 | `raw/` 原包副本，`local/` 固定输入，`manifest.json` 盘点清单与提取结果 |
 | `data/extracted/` | `assets/` 素材与资源配置，`levels/` 关卡，`native/` 原生核对样本，`symbols/` 符号索引 |
 | `artifacts/` | [采集与 Demo 媒体](media.md)、`comparison/`、`checks/`、`gallery/`，有关卡建 `levels/` |
 | `artifacts/art/` | `gen/`、`candidates/`、`approved/`、`retired/` |
@@ -42,7 +43,7 @@
 
 ## 产物清单
 
-survey 用 `data/manifest.json` 汇总[本地盘点](../../survey/references/inventory.md)，引用分类清单。[采集清单](media.md#采集清单)每批一个 JSON 数组，图鉴直接读取，子目录免清单。
+survey 用 `data/manifest.json` 记录[全量盘点](../../survey/references/inventory.md#全量盘点)的清单和缺口，引用分类清单。全量提取时按类回填结果。[采集清单](media.md#采集清单)每批一个 JSON 数组，图鉴直接读取，子目录免清单。
 
 其他正式产物每目录一份[生命周期清单](checks.md#记录)。至少记 `path`、`tier`、`status`、`produced_by`、`inputs`（含 sha256）、`superseded_by`、`used_by`，拿不到的字段写“不可得”。
 

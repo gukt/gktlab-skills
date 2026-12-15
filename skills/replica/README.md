@@ -5,7 +5,7 @@
 ## 初始化、勘察与试玩
 
 - **[gktlab-replica-setup](./setup/SKILL.md)** — 初始化或接续项目，确定范围，补齐基础文件。也可以只检查差异。
-- **[gktlab-replica-survey](./survey/SKILL.md)** — 按[工具选择](survey/references/tools.md)勘察引擎，全量盘点并提取本地可恢复内容。
+- **[gktlab-replica-survey](./survey/SKILL.md)** — 按[工具选择](survey/references/tools.md)勘察引擎，在 `docs/replica/toolchain.md` 记录选型和实测结果。先全量盘点，列清已知缺口，再全量提取本地可恢复内容。
 - **[gktlab-replica-playtest](./playtest/SKILL.md)** — 在真机或模拟器上试玩，记录交互路径、截图和录像。
 
 ## 基准版开发与验收
@@ -41,29 +41,30 @@ python3 -B -m unittest discover -s tests/replica
 
 ## 流程图
 
-下图为完整流程。单项任务在所点步骤交接后停止。图中技能名省略 `gktlab-replica-` 前缀。
+下图为完整流程。单项任务在所点步骤交接后停止。
 实线表示执行顺序，虚线表示有条件的依赖。菱形是检查点。
 
 ```mermaid
 flowchart TD
-    setup --> survey
-    survey[勘察与工具选型] --> inventory[全量盘点与提取]
+    setup["gktlab-replica-setup"] --> survey["gktlab-replica-survey<br/>勘察与工具选型"]
+    survey --> inventory[全量盘点]
+    inventory -->|清单与已知缺口齐备| extract[全量提取]
     survey -->|确认原版版本与入口| choice{现在并行试玩？}
-    choice -.->|用户同意| playtest
-    inventory -->|按类交接| implement[implement 共享依赖与样本验证]
-    implement -->|同类样本通过| expand[按路径扩展]
-    playtest -.-> ui-polish
+    choice -.->|用户同意| playtest["gktlab-replica-playtest"]
+    extract -->|按资源类别交接| implement["gktlab-replica-implement<br/>共享依赖与样本验证"]
+    implement -->|该类别的资源样本通过验证| expand[按路径扩展]
+    playtest -.-> ui-polish["gktlab-replica-ui-polish"]
     expand --> ui-polish
     ui-polish --> freeze{baseline-freeze}
-    ui-polish -.-> platform-adapt
-    freeze -.-> iaa-design
-    iaa-design --> iaa-implement
-    freeze -.-> reskin-produce
+    ui-polish -.-> platform-adapt["gktlab-replica-platform-adapt"]
+    freeze -.-> iaa-design["gktlab-replica-iaa-design"]
+    iaa-design --> iaa-implement["gktlab-replica-iaa-implement"]
+    freeze -.-> reskin-produce["gktlab-replica-reskin-produce"]
     iaa-design -.-> reskin-produce
-    reskin-produce --> reskin-swap
-    platform-adapt --> build
+    reskin-produce --> reskin-swap["gktlab-replica-reskin-swap"]
+    platform-adapt --> build["gktlab-replica-build"]
     iaa-implement --> build
     reskin-swap --> build
-    build --> platform-polish
+    build --> platform-polish["gktlab-replica-platform-polish"]
     platform-polish --> regression{variant-regression}
 ```

@@ -59,6 +59,7 @@ class Write(unittest.TestCase):
                 "GLOSSARY.md",
                 "docs/adr/0001-scope.md",
                 "docs/replica/interaction-paths.md",
+                "docs/replica/toolchain.md",
             },
         )
         self.assertIn("蓝星", (self.root / "GLOSSARY.md").read_text())
@@ -77,7 +78,33 @@ class Write(unittest.TestCase):
         self.assertEqual(self.table.read_text(), OLD)
         self.assertEqual((self.root / ".gitignore").read_text(), "!data/")
         self.assertIn("paths.md", (self.root / "README.md").read_text())
-        self.assertFalse((self.root / "docs/replica").exists())
+        self.assertFalse((self.root / "docs/replica/interaction-paths.md").exists())
+        self.assertTrue((self.root / "docs/replica/toolchain.md").is_file())
+
+    def test_toolchain_existing_project(self):
+        path = "docs/replica/toolchain.md"
+        readme = self.root / "README.md"
+        readme.write_text("已有内容")
+        self.assertIn(path, self.call("setup", "inspect", ".")["missing"])
+        self.assertFalse((self.root / path).exists())
+        plan = self.call("setup", "plan", ".", "--summary", "G")
+        self.assertIn("核对 README 链接 toolchain", plan["review"])
+        self.assertIn("候选与替代方案", plan["create"][path])
+        self.call("setup", "apply", ".", "--summary", "G", "--plan", plan["plan_sha256"])
+        self.assertEqual(readme.read_text(), "已有内容")
+        (self.root / path).write_text("现有选型")
+        rerun = self.call("setup", "plan", ".")
+        self.assertFalse(rerun["create"])
+        self.call("setup", "apply", ".", "--plan", rerun["plan_sha256"])
+        self.assertEqual((self.root / path).read_text(), "现有选型")
+
+    def test_toolchain_override(self):
+        args = [".", "--summary", "G", "--path", "toolchain=docs/my tools.md"]
+        plan = self.call("setup", "plan", *args)
+        self.assertIn("[工具选型](docs/my%20tools.md)", plan["create"]["README.md"])
+        self.call("setup", "apply", *args, "--plan", plan["plan_sha256"])
+        self.assertFalse(self.call("setup", "inspect", *args)["review"])
+        self.assertFalse((self.root / "docs/replica/toolchain.md").exists())
 
     def test_setup_stale_and_escape(self):
         args = [".", "--name", "G", "--summary", "S"]

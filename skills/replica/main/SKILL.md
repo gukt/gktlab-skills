@@ -5,7 +5,7 @@ description: 游戏复刻总入口。按交互路径调度各技能，跟踪验�
 
 # 复刻编排
 
-先读[流程](references/flow.md)，接续先查项目 `GLOSSARY.md`。按目标和[交互路径表](references/interaction-paths.md)选分支，说明顺序与停止点。单项只做所点任务，专项只读当前游戏、引擎和交付所需部分。
+先读[流程](references/flow.md)，接续先查项目 `GLOSSARY.md` 和 `docs/replica/toolchain.md`，沿用[已验证的工具](../survey/references/tools.md#项目记录)。按目标和[交互路径表](references/interaction-paths.md)选分支，说明顺序与停止点。单项只做所点任务，专项只读当前游戏、引擎和交付所需部分。
 
 - 沿用本次授权、范围和引擎。缺记录补写，缺决定再问，缺材料先做独立项。
 - Baseline 仅供内部验证，不裁剪、不发布。产品、平台、皮肤自由组合，共用工程。

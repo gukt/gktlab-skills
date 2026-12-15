@@ -5,6 +5,8 @@ description: 按约定范围实现 Baseline，逐条验收玩法、关卡、界�
 
 # 复刻工程
 
+按[项目工具选型](../survey/references/tools.md#项目记录)复用工程接入工具，首次选用、换版或验证结果变化时更新记录。
+
 按范围 ADR 和已定引擎在 `game/` 实现 Baseline。沿用本次素材授权，补录 ADR，缺授权再问。沿用 [GLOSSARY.md](../main/references/glossary/README.md)，首次引入关卡工具只补已启用能力。
 
 1. 复用工程和 survey 盘点、依赖索引。单项只补相关依赖。[行为与入口分析](references/reverse.md)可与提取并行，留代码证据，新入口追加到[路径表](../main/references/interaction-paths.md#分工)。

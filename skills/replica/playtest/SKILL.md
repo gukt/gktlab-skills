@@ -5,6 +5,8 @@ description: 原版试玩与证据采集：在真机或模拟器上按默认深�
 
 # 试玩与证据
 
+按[项目工具选型](../survey/references/tools.md#项目记录)复用采集工具，首次选用、换版或验证结果变化时更新记录。
+
 默认独立会话，与 implement 分开，只通过[路径表](../main/references/interaction-paths.md#分工)交接。用少量关键证据覆盖代表样本。
 
 1. 核对原版版本、入口和参考范围，按真实来源命名设备组。先读[存档与网络](references/save-and-network.md)。操作期间独占设备，优先用 `gktlab-shared-iphone` 等占用技能，否则自行协调。

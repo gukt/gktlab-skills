@@ -5,7 +5,7 @@ description: 初始化 Replica 项目，接续已有项目，或只读检查项�
 
 # 项目初始化
 
-读项目说明、Git 状态和调研。用[初始化工具](../main/references/writes.md#初始化) `setup inspect` 核实术语表、范围 ADR 和交互路径表的位置。**只检查时列出差异和建议即停，不写文件、不建仓。**
+读项目说明、Git 状态和调研。用[初始化工具](../main/references/writes.md#初始化) `setup inspect` 核实术语表、范围 ADR、交互路径表和工具选型记录的位置。**只检查时列出差异和建议即停，不写文件、不建仓。**
 
 ## 确定范围
 
@@ -22,9 +22,9 @@ description: 初始化 Replica 项目，接续已有项目，或只读检查项�
 
 ## 补齐与交接
 
-1. 需独立建仓且不在已有工作树内才 `git init`。用 `setup plan` 核对 `README.md`、`.gitignore`、`GLOSSARY.md`、范围决策 `docs/adr/0001-scope.md` 和路径表 `docs/replica/interaction-paths.md`。
+1. 需独立建仓且不在已有工作树内才 `git init`。用 `setup plan` 核对 `README.md`、`.gitignore`、`GLOSSARY.md`、范围决策 `docs/adr/0001-scope.md`、路径表 `docs/replica/interaction-paths.md` 和[工具选型记录](../main/references/toolchain.md) `docs/replica/toolchain.md`。
 2. `setup apply` 只建缺项。沿用旧路径、编号、Git 规则和例外，保留用户内容，禁止自动搬迁。
-3. 核对 README 的项目目标和指向术语表、范围决策、路径表的链接，有入口再补启动命令。范围 ADR 记决定与待定项。
+3. 核对 README 的项目目标和指向术语表、范围决策、路径表、工具选型的链接，有入口再补启动命令。范围 ADR 记决定与待定项。工具选型只填已有依据的决定，余项留待勘察。
 4. 按[术语约定](../main/references/glossary/README.md)补游戏名、玩法简介、通用及已启用词条。核对[表列](../main/references/interaction-paths.md#接续旧表)，保留 ID、进度和证据，无依据只建表头。
 5. Git 项目用 `git check-ignore -v --no-index` 抽查文档、[本地输入和产物](../main/references/artifacts.md#目录约定)及跟踪例外。其他目录按需建，有专属协作约定才补 `AGENTS.md`。
 6. 复查改动，同输入重跑应无变化。简报新增、复用、待定项和首批路径计划或待勘察项。多会话共用。单独调用到此停，全流程交回主入口。

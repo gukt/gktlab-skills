@@ -19,8 +19,11 @@ DEFAULT = {
     "glossary": "GLOSSARY.md",
     "scope": "docs/adr/0001-scope.md",
     "paths": "docs/replica/interaction-paths.md",
+    "toolchain": "docs/replica/toolchain.md",
 }
-GLOSSARY = Path(__file__).resolve().parents[1] / "references/glossary"
+REFERENCES = Path(__file__).resolve().parents[1] / "references"
+GLOSSARY = REFERENCES / "glossary"
+README_LINKS = ("glossary", "scope", "paths", "toolchain")
 IGNORE = "/data/\n/artifacts/\n/.work/\n/.cache/\n/.locks/\n"
 
 
@@ -86,7 +89,7 @@ def glossary(terms):
 
 
 def git_review(root, files):
-    samples = [str(files[k].relative_to(root)) for k in ("readme", "scope", "paths", "glossary")]
+    samples = [str(files[k].relative_to(root)) for k in ("readme", *README_LINKS)]
     samples.extend(name.strip("/") + "/sample" for name in IGNORE.splitlines())
     try:
         if not any((folder / ".git").exists() for folder in (root, *root.parents)):
@@ -117,9 +120,10 @@ def plan(root, args):
 
     docs = {
         "readme": f"# {name}\n\n{args.goal or '项目目标待定，按范围决策补齐。'}\n\n"
-        f"[术语表]({link('glossary')}) · [范围决策]({link('scope')}) · [交互路径表]({link('paths')})\n",
+        f"[术语表]({link('glossary')}) · [范围决策]({link('scope')}) · [交互路径表]({link('paths')}) · [工具选型]({link('toolchain')})\n",
         "ignore": IGNORE,
         "paths": blocks.template(),
+        "toolchain": (REFERENCES / "toolchain.md").read_text(),
         "scope": "# 项目范围\n\n"
         + "".join(
             f"## {label}\n\n{value or '待定，需确认' + label + '。'}\n\n"
@@ -155,7 +159,7 @@ def plan(root, args):
                 notes.append("旧表，保留原列，按接续规则核对")
         if key == "readme":
             links = re.findall(r"\]\(([^)]+)\)", content)
-            for target in ("glossary", "scope", "paths"):
+            for target in README_LINKS:
                 if not any(
                     (path.parent / unquote(url.split("#", 1)[0])).resolve() == files[target]
                     for url in links

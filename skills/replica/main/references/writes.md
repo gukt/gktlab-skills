@@ -12,7 +12,7 @@ python3 "$R" setup apply . --name 蓝星 --summary 种花 --acceptance '样本 A
 
 在已有根目录运行。只查用 `inspect`。复核 `plan` 的新增和复用项，取 `plan_sha256` 作 `$PLAN`。`apply` 只逐个原子创建缺失文件，不建仓、改旧文件或迁移旧表。中断后重查。
 
-- 先确认现有路径。脚本在常用文档目录查找同名文件和编号范围决策。非标准位置、等价文档或自定义编号用 `--path scope=docs/adr/03-range.md` 等逐项指定。键为 `readme`、`ignore`、`glossary`、`scope`、`paths`。
+- 先确认现有路径。脚本在常用文档目录查找同名文件和编号范围决策。非标准位置、等价文档或自定义编号用 `--path scope=docs/adr/03-range.md` 等逐项指定。键为 `readme`、`ignore`、`glossary`、`scope`、`paths`、`toolchain`。工具选型默认在 `docs/replica/toolchain.md`，已有等价记录可用 `--path toolchain=实际路径` 复用。
 - 按[初始化规则](../../setup/SKILL.md)提供 `--goal`、`--reference`、`--implementation`、`--acceptance`、`--release`、`--context`（平台、授权与技术选择）。新建词表需提供玩法简介，已启用的关卡能力逐项传 `--term 求解器` 等。
 - 核对 `review` 和 `git_check_ignore`。同义词、已有文档缺项和跟踪例外按项目约定处理。完成后复查，预期 `create` 为空。
 
