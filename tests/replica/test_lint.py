@@ -32,8 +32,8 @@ class LintTest(unittest.TestCase):
                 "survey/SKILL.md": ("name: gktlab-replica-survey", "name: gktlab-replica-build"),
                 "README.md": ("./compare/SKILL.md", "./main/SKILL.md"),
                 "main/references/interaction-paths.md": (
-                    "- [ ] 实现：",
-                    "- [ ] 实现状态：",
+                    ",实现,",
+                    ",实现状态,",
                 ),
             }
             for name, (old, new) in changes.items():

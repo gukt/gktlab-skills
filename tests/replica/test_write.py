@@ -40,7 +40,9 @@ class Write(unittest.TestCase):
             doc = path.read_text()
             for token in (".agents/", "replica.py", "python3", "--apply", "sha256"):
                 self.assertNotIn(token, doc)
-            self.call("paths", path.name if path == self.table else str(path))
+        self.assertIn("](interaction-paths.csv)", fresh.read_text())
+        self.call("paths", str(fresh.with_suffix(".csv")))
+        self.call("paths", self.table.name)
 
     def test_setup(self):
         self.assertEqual(
@@ -59,6 +61,7 @@ class Write(unittest.TestCase):
                 "GLOSSARY.md",
                 "docs/adr/0001-scope.md",
                 "docs/replica/interaction-paths.md",
+                "docs/replica/interaction-paths.csv",
                 "docs/replica/toolchain.md",
             },
         )
@@ -76,6 +79,7 @@ class Write(unittest.TestCase):
         self.call("setup", "apply", *args, "--plan", plan["plan_sha256"])
         self.assertTrue((self.root / "docs/adr/0004-scope.md").exists())
         self.assertEqual(self.table.read_text(), OLD)
+        self.assertFalse(self.table.with_suffix(".csv").exists())
         self.assertEqual((self.root / ".gitignore").read_text(), "!data/")
         self.assertIn("paths.md", (self.root / "README.md").read_text())
         self.assertFalse((self.root / "docs/replica/interaction-paths.md").exists())
@@ -293,6 +297,8 @@ class Write(unittest.TestCase):
         plan = self.call("setup", "plan", ".", "--summary", "G")
         self.call("setup", "apply", ".", "--summary", "G", "--plan", plan["plan_sha256"])
         ignored = [
+            "gallery/.cache/catalog.json",
+            "data/captures/batch-01/manifest.json",
             "prototypes/page/output/build/index.html",
             "prototypes/page/.work/log.txt",
             "prototypes/page/node_modules/pkg/index.js",
@@ -301,6 +307,7 @@ class Write(unittest.TestCase):
             "prototypes/page/game/Logs/editor.log",
         ]
         tracked = [
+            "gallery/scripts/build_index.py",
             "prototypes/page/README.md",
             "prototypes/page/task.json",
             "prototypes/page/game/Assets/Test.cs",
@@ -487,3 +494,40 @@ class Write(unittest.TestCase):
         self.assertFalse(self.change(*args, "R2")["changed"])
         self.assertIn("R1", self.table.read_text())
         self.assertIn("R2", self.table.read_text())
+
+    def test_csv_edits(self):
+        import path_csv
+
+        self.table = self.root / "paths.csv"
+        self.table.write_text(path_csv.write([]))
+        edit = ["update", "paths.csv", "--id", "A", "--actor", "implement"]
+        self.change(*edit, "--add", "--set", '交互路径=首页, "开始"')
+        self.change(*edit, "--set", "直达=是", "--set", "实现=基准验收")
+        self.change(*edit[:-1], "playtest", "--set", "采集=已采集", "--set", "动态证据=E1")
+        self.change(*edit[:-1], "ui-polish", "--set", "精修=已通过 R1")
+        self.change(*edit[:-1], "platform-adapt", "--init-variant", "Web", "--set",
+                    "Web·平台=平台已构建", "--receipt", "R")
+        self.change("invalidate", "paths.csv", "--actor", "build", "--variant", "Web", "--reason", "换包")
+        table = self.call("paths", "paths.csv")
+        row = table["paths"]["A"]["cells"]
+        self.assertEqual(row["交互路径"], '首页, "开始"')
+        self.assertEqual(row["可一键到达"], "是")
+        self.assertIn("换包", row["维护记录"])
+        self.assertIn("直达", self.table.read_text().splitlines()[0])
+        from test_paths import scope
+        (self.root / "proof.json").write_text(json.dumps(scope(table)))
+        self.assertTrue(self.call("check-freeze", "paths.csv", "proof.json")["eligible"])
+
+    def test_csv_preserves_extra_fields(self):
+        import path_csv
+
+        self.table = self.root / "paths.csv"
+        source = '\ufeff' + ','.join(path_csv.FIELDS) + ',备注,缺口\r\n'
+        row = 'A,开局,—,1,待采集,未实现,否,待精修,—,—,"一,二\r\n三",需补采录像\r\n'
+        self.table.write_bytes((source + row).encode())
+        self.change("update", "paths.csv", "--actor", "implement", "--id", "A", "--set", "实现=已实现")
+        self.assertEqual(self.table.read_bytes().decode(), source + row.replace("未实现", "已实现"))
+        self.assertTrue(self.call("paths", "paths.csv")["paths"]["A"]["supplement"])
+        for bad in (source + row * 2, source + "A,开局", source.replace("实现", "采集"), source + '"oops'):
+            self.table.write_text(bad)
+            self.call("paths", "paths.csv", code=1)

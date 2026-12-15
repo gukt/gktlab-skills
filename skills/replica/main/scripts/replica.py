@@ -49,7 +49,7 @@ def parser():
         "plan",
     ):
         project.add_argument("--" + field)
-    paths = commands.add_parser("paths", help="inspect or edit Markdown path tables")
+    paths = commands.add_parser("paths", help="inspect or edit CSV or legacy Markdown path tables")
     actions = paths.add_subparsers(dest="action", required=True)
     inspect = actions.add_parser("inspect")
     inspect.add_argument("table", type=Path)
@@ -101,7 +101,7 @@ def run(args):
     if args.command in ("identity", "reuse"):
         current = identity(read_json(args.spec), args.spec.parent, args.artifact)
         return current if args.command == "identity" else compare(read_json(args.previous), current)
-    table = inspect_table(args.table.read_bytes().decode("utf-8"))
+    table = inspect_table(args.table.read_bytes().decode("utf-8"), csv_file=args.table.suffix.lower() == ".csv")
     if args.command == "check-freeze":
         return freeze(table, read_json(args.review))
     if args.draft:

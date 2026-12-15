@@ -32,11 +32,11 @@ python3 "$R" reuse spec.json dist previous.json
 ## 路径与冻结
 
 ```sh
-python3 "$R" paths interaction-paths.md
-python3 "$R" check-freeze interaction-paths.md review.json
+python3 "$R" paths interaction-paths.csv
+python3 "$R" check-freeze interaction-paths.csv review.json
 ```
 
-`paths` 保留原字段在 `cells`，旧表无依据的采集、精修暂按待办。加 `--draft A B` 生成范围草稿。按 ADR 和报告填写，表变更须重查并更新 `table_sha256`。
+传入 CSV 数据文件。兼容旧 Markdown 表格和分块。为兼容旧接口，`cells` 和 `progress` 中的“可一键到达”对应 CSV 的“直达”，旧表无依据的采集、精修暂按待办。加 `--draft A B` 生成范围草稿。按 ADR 和报告填写，表变更须重查并更新 `table_sha256`。
 
 ```json
 {

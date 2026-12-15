@@ -1,9 +1,10 @@
-"""Read Markdown path tables. Never infer approval or capture completeness from prose."""
+"""Read CSV and legacy Markdown path tables. Never infer approval or capture completeness from prose."""
 
 import hashlib
 import re
 
 import blocks
+import path_csv
 from blocks import cites, state
 from records import text
 
@@ -108,12 +109,13 @@ def evidence_of(row):
     return row.get("动态证据", row.get("证据", row.get("证据与缺口", "")))
 
 
-def inspect_table(content, *, headers=None, positions=None):
+def inspect_table(content, *, headers=None, positions=None, csv_file=False):
     issues = []
     paths = {}
     row_issues = {}
     variants = []
-    for n, row in rows(content, issues, variants, headers):
+    source = path_csv.read(content, issues, headers) if csv_file else rows(content, issues, variants, headers)
+    for n, row in source:
         key = row["ID"]
         if not text(key) or key in paths:
             issues.append(f"line {n}: missing or duplicate ID {key}")
@@ -159,7 +161,7 @@ def inspect_table(content, *, headers=None, positions=None):
             "capture": capture,
             "polish": polish if polish in STATES["精修"] else "待精修",
             "legacy_polish": polish if polish in ("已精修", "不做") else None,
-            "supplement": any("需补采" in row.get(col, "") for col in ("实现", "精修", "状态")),
+            "supplement": any("需补采" in row.get(col, "") for col in ("采集", "实现", "精修", "状态", "缺口")),
             "console": console,
             "cells": row,
         }

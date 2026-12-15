@@ -1,6 +1,6 @@
 # 证据与媒体
 
-原版放 `artifacts/captures/<批次>/{screenshots,videos,clips,receipts}/`。已有批次沿用原路径，设备写清单，不另建上层目录。正式工程 Demo 放 `artifacts/demo-media/`，比较图放 `artifacts/comparison/`。[独立原型](prototypes.md)的媒体、比较和回执集中到 `prototypes/<名称>/output/`，沿用本页的清单格式与验证规则，图鉴直接引用原型位置。
+原版实机和用户提供的原版参考放 `data/captures/<批次>/{screenshots,videos,clips,receipts}/`。来源、设备和采集方式写入清单，不加 playtest 层。接续先核对现有批次。旧项目未经迁移沿用原址，避免拆批。迁移前确认已停录，整批移动，核对文件哈希并同步采集脚本、图鉴和文档引用。正式工程 Demo 放 `artifacts/demo-media/`，比较图放 `artifacts/comparison/`。[独立原型](prototypes.md)的媒体、比较和回执集中到 `prototypes/<名称>/output/`，沿用本页的清单格式与验证规则，图鉴直接引用原型位置。
 
 从外部导出后立即移入项目，核对前后 SHA-256，保留路径映射。文档和图鉴只引用项目路径。
 

@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-import blocks
+import path_csv
 from identity import canonical
 from paths import inspect_table
 from records import text
@@ -26,6 +26,7 @@ GLOSSARY = REFERENCES / "glossary"
 README_LINKS = ("glossary", "scope", "paths", "toolchain")
 IGNORE = (
     "/data/\n/artifacts/\n/.work/\n/.cache/\n/.locks/\n"
+    "/gallery/.cache/\n/gallery/dist/\n/gallery/node_modules/\n"
     "/prototypes/*/output/\n/prototypes/*/.work/\n/prototypes/*/node_modules/\n"
     "/prototypes/*/game/[Ll]ibrary/\n/prototypes/*/game/[Tt]emp/\n"
     "/prototypes/*/game/[Oo]bj/\n/prototypes/*/game/[Ll]ogs/\n"
@@ -75,6 +76,10 @@ def discover(root, overrides):
                 ids = [int(m[1]) for f in path.parent.glob("*.md") if (m := re.match(r"(\d+)-", f.name))]
                 path = checked(root, f"docs/adr/{max(ids, default=0) + 1:04d}-scope.md")
         files[key] = path
+    guide = files["paths"]
+    data = checked(root, guide.with_suffix(".csv").relative_to(root))
+    if not guide.exists() or data.exists() or f"]({quote(data.name)})" in guide.read_text():
+        files["path_data"] = data
     for p in files.values():
         if any(p in other.parents for other in files.values()):
             raise ValueError("overlapping project paths")
@@ -95,7 +100,7 @@ def glossary(terms):
 
 
 def git_review(root, files):
-    samples = [str(files[k].relative_to(root)) for k in ("readme", *README_LINKS)]
+    samples = [str(files[k].relative_to(root)) for k in files if k != "ignore"]
     samples.extend(name.strip("/") + "/sample" for name in IGNORE.splitlines())
     try:
         if not any((folder / ".git").exists() for folder in (root, *root.parents)):
@@ -128,7 +133,8 @@ def plan(root, args):
         "readme": f"# {name}\n\n{args.goal or '项目目标待定，按范围决策补齐。'}\n\n"
         f"[术语表]({link('glossary')}) · [范围决策]({link('scope')}) · [交互路径表]({link('paths')}) · [工具选型]({link('toolchain')})\n",
         "ignore": IGNORE,
-        "paths": blocks.template(),
+        "paths": path_csv.guide(quote(files["paths"].with_suffix(".csv").name)),
+        "path_data": path_csv.write([]),
         "toolchain": (REFERENCES / "toolchain.md").read_text(),
         "scope": "# 项目范围\n\n"
         + "".join(
@@ -158,8 +164,11 @@ def plan(root, args):
         data = path.read_bytes()
         existing[rel] = hashlib.sha256(data).hexdigest()
         content = data.decode("utf-8")
-        if key == "paths":
-            table = inspect_table(content)
+        if key == "paths" and "path_data" in files:
+            if f"]({quote(files['path_data'].name)})" not in content:
+                notes.append("核对路径说明与 CSV，保留原数据并确认唯一清单")
+        elif key in ("paths", "path_data"):
+            table = inspect_table(content, csv_file=key == "path_data")
             notes.extend(table["issues"])
             if any(row["legacy"] for row in table["paths"].values()):
                 notes.append("旧表，保留原列，按接续规则核对")

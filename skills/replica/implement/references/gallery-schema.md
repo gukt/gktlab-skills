@@ -6,7 +6,7 @@
 id: stable-id
 kind: page | video | asset | level
 title: ...
-path: artifacts/...
+path: data/captures/batch-01/screenshots/home.png
 sha256: ...
 grade: observed | code-verified | derived-from-code | inferred | unverified
 tier: P | R | T | D
@@ -14,7 +14,7 @@ status: active | superseded | void | deleted
 links: [entry ids]
 scenes: [scene-id]
 source: original-device | original-reference | project-device | project-web | project-editor | derived
-capture_receipt: null
+capture_receipt: data/captures/batch-01/manifest.json
 notes: ""
 ```
 

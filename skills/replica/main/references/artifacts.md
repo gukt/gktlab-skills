@@ -2,18 +2,20 @@
 
 ## 目录约定
 
-开工只建[基础文件](../../setup/SKILL.md)，其余按需。原件、派生、回执、交付各有唯一位置，文档只引用大文件。默认忽略 `/data/`、`/artifacts/`、`/.work/`、`/.cache/`、`/.locks/`。跟踪例外须让 Git 能遍历父目录。
+开工只建[基础文件](../../setup/SKILL.md)，其余按需。原件、派生、回执、交付各有唯一位置，文档只引用大文件。默认忽略 `/data/`、`/artifacts/`、`/.work/`、`/.cache/`、`/.locks/`、`/gallery/.cache/`。跟踪例外须让 Git 能遍历父目录。
 
 | 位置 | 内容 |
 |---|---|
 | `GLOSSARY.md` | 项目术语 |
 | `docs/adr/0001-slug.md` | 范围、引擎、取包、例外、冻结决策 |
 | `docs/replica/toolchain.md` | [项目工具选型](../../survey/references/tools.md#项目记录)、版本、实测范围与替代方案 |
-| `docs/replica/` | `interaction-paths.md` 路径，`gaps.md` 界面与效果差异，`risks.md` 未实测规则与未知服务端行为 |
+| `docs/replica/` | `interaction-paths.md` 规则与入口，`interaction-paths.csv` 交互路径和进度，`gaps.md` 界面与效果差异，`risks.md` 未实测规则与未知服务端行为 |
 | `docs/` | `product/<产品>.md` IAA，`platform/<平台>.md` 平台约束、合规和提审，`research/<game>/` 调研与证据索引 |
-| `data/` 只读输入 | `raw/` 原包副本，`local/` 固定输入，`manifest.json` 盘点清单与提取结果 |
+| `data/` 原版资料 | `raw/` 原包副本，`local/` 固定输入，`manifest.json` 盘点清单与提取结果 |
 | `data/extracted/` | `assets/` 素材与资源配置，`levels/` 关卡，`native/` 原生核对样本，`symbols/` 符号索引 |
-| `artifacts/` | [采集与 Demo 媒体](media.md)、`comparison/`、`checks/`、`gallery/`，有关卡建 `levels/` |
+| `data/captures/<批次>/` | [原版采集](media.md)，原片、截图、切片、回执、清单整批保留 |
+| `gallery/` | 图鉴源码及专属脚本。可重建索引、关系、封面放 `gallery/.cache/` |
+| `artifacts/` | [复刻端 Demo 媒体](media.md)、`comparison/`、`checks/`，有关卡建 `levels/` |
 | `artifacts/art/` | `gen/`、`candidates/`、`approved/`、`retired/` |
 | `artifacts/builds/<产品>-<平台>-<皮肤>/` | 按组合覆盖，另留一个回滚候选 |
 | `tools/`、`game/` | 正式工程的脚本与引擎工程，细节进 ADR |
@@ -32,14 +34,14 @@
 - `.locks/` 放锁和会话状态，先核实进程与任务，由持有进程释放。
 - `data/local/` 保留来源、授权和恢复方式。
 
-`.cache/`、`.locks/` 免逐文件产物清单，仍须核对使用者。`.work/` 的任务登记必须保留。正式证据、回执和构建进 `artifacts/`；独立原型的产物统一进其 `output/`，按同样的清单与指纹要求登记。禁止仅凭目录名、日期或 Git 忽略规则删除。
+`.cache/`、`gallery/.cache/`、`.locks/` 免逐文件产物清单，仍须核对使用者。`.work/` 的任务登记必须保留。复刻端正式证据、回执和构建进 `artifacts/`；独立原型的产物统一进其 `output/`，按同样的清单与指纹要求登记。禁止仅凭目录名、日期或 Git 忽略规则删除。
 
 ## 生命周期
 
 | 级别 | 内容与退场 |
 |---|---|
-| P 永久 | `data/raw`、`data/extracted`、`captures` 原片、`docs/adr`。只标 `void` 并记原因 |
-| R 可重建 | `levels`、`gallery`、`comparison`、`checks`。回执附重建命令 |
+| P 永久 | `data/raw`、`data/extracted`、`data/captures` 原片及来源记录、`docs/adr`。只标 `void` 并记原因 |
+| R 可重建 | `levels`、`gallery/.cache`、`comparison`、`checks`。回执附重建命令 |
 | T 临时 | `art/gen`、`art/candidates`、过期构建。保留当前回滚候选 |
 | D 派生交付 | `art/approved`、当前构建。被取代降为 T |
 

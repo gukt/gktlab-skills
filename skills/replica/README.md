@@ -36,7 +36,7 @@
 
 ## 检查
 
-[交互路径清单](main/references/interaction-paths.md)直接编辑 Markdown。可选工具见[只读检查](main/references/checks.md)和[初始化与路径写入](main/references/writes.md)。维护技能时在仓库根目录运行以下命令（Python 3.10+，仅用标准库）。
+[交互路径清单](main/references/interaction-paths.md)用 Markdown 说明规则，直接编辑 CSV。可选工具见[只读检查](main/references/checks.md)和[初始化与路径写入](main/references/writes.md)。维护技能时在仓库根目录运行以下命令（Python 3.10+，仅用标准库）。
 
 ```sh
 python3 -B scripts/lint-skills.py

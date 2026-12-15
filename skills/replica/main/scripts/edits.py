@@ -6,13 +6,14 @@ import re
 from contextlib import nullcontext
 
 import blocks
+import path_csv
 from identity import canonical, compare, identity
 from paths import COLUMNS, STATES, cells, cites, inspect_table, state
 from records import read_json, text
 from writing import assignments, locked, publish
 
 OWNED = {
-    "implement": {"静态线索", "交互路径", "前置条件", "批次", "实现", "可一键到达"},
+    "implement": {"静态线索", "运行入口", "实现证据", "交互路径", "前置条件", "批次", "实现", "可一键到达"},
     "playtest": {"采集", "证据", "动态证据"},
     "ui-polish": {"精修"},
 }
@@ -64,11 +65,10 @@ def patch(line, row, changes):
     return "|".join(chunks)
 
 
-def extend(lines, info, positions, header, args):
+def extend(lines, info, positions, header, args, listed):
     n, cols = header
     if "状态" in cols:
         raise ValueError("extend only split tables")
-    listed = lines[n - 1].rstrip() == blocks.SECTION
     if args.init_variant:
         variant = safe(args.init_variant)
         pair = [variant + "·平台", variant + "·回归"]
@@ -173,6 +173,10 @@ def update(lines, info, positions, args):
     item = info["paths"][args.id]
     row = item["cells"]
     changes = assignments(args.set)
+    if args.table.suffix.lower() == ".csv" and "直达" in changes:
+        if "可一键到达" in changes:
+            raise ValueError("duplicate 直达")
+        changes["可一键到达"] = changes.pop("直达")
     if not changes:
         raise ValueError("expected --set column=value")
     receipt_sha = None
@@ -204,7 +208,7 @@ def update(lines, info, positions, args):
                 receipt_sha = regression(args, name, value, row)
         elif name not in OWNED.get(args.actor, set()):
             raise ValueError(f"{args.actor} cannot update {name}")
-        elif name in ("证据", "动态证据", "静态线索"):
+        elif name in ("证据", "动态证据", "静态线索", "实现证据"):
             if not text(value) or value == "待采集":
                 raise ValueError("expected evidence")
             if text(row[name]) and row[name] != "待采集":
@@ -235,7 +239,7 @@ def update(lines, info, positions, args):
         if receipt_sha:
             entry += f" sha256={receipt_sha}"
         if changed or not any(line.rstrip() == "- " + entry for line in lines):
-            return [entry]
+            return [(args.id, entry)]
     return []
 
 
@@ -317,7 +321,7 @@ def invalidate(lines, info, positions, args):
         if args.id or state(row[regression], STATES["回归"]) in ("已回归", "已移除"):
             changes[regression] = "待回归"
         if any(row[k] != v for k, v in changes.items()):
-            history.append(f"{key} {args.variant} {row[platform]} / {row[regression]} → {safe(args.reason)}")
+            history.append((key, f"{key} {args.variant} {row[platform]} / {row[regression]} → {safe(args.reason)}"))
             if "original" in info["paths"][key]:
                 row.update(changes)
             else:
@@ -335,12 +339,13 @@ def edit(args):
         lines = before.splitlines(keepends=True)
         headers = []
         positions = {}
-        info = inspect_table(before, headers=headers, positions=positions)
+        csv_file = path.suffix.lower() == ".csv"
+        info = inspect_table(before, headers=headers, positions=positions, csv_file=csv_file)
         sha = info["table_sha256"]
         if len(headers) != 1 or info["structural"]:
             raise ValueError(f"expected one unambiguous path table: {info['structural']}")
         previous_issues = set(info["issues"])
-        listed = lines[headers[0][0] - 1].rstrip() == blocks.SECTION
+        listed = csv_file or lines[headers[0][0] - 1].rstrip() == blocks.SECTION
         nl = "\r\n" if "\r\n" in before else "\n"
         if listed:
             for item in info["paths"].values():
@@ -367,16 +372,24 @@ def edit(args):
                 history = invalidate(lines, info, positions, args)
             else:
                 if args.add or args.init_variant:
-                    extend(lines, info, positions, headers[0], args)
+                    extend(lines, info, positions, headers[0], args, listed)
                     if not listed:
                         positions = {}
                         info = inspect_table("".join(lines), positions=positions)
                 if not args.add:
                     history = update(lines, info, positions, args)
-            after = blocks.rewrite(lines, info, positions, nl) if listed else "".join(lines)
-            if history:
-                after += nl + nl + nl.join("- " + entry for entry in history) + nl
-        result = inspect_table(after)
+            if csv_file:
+                for key, entry in history:
+                    row = info["paths"][key]["cells"]
+                    old = row.get("维护记录", "—")
+                    if entry not in old.split("；"):
+                        row["维护记录"] = old + "；" + entry if text(old) else entry
+                after = path_csv.rewrite(before, info, headers[0][1], nl)
+            else:
+                after = blocks.rewrite(lines, info, positions, nl) if listed else "".join(lines)
+                if history:
+                    after += nl + nl + nl.join("- " + entry for _, entry in history) + nl
+        result = inspect_table(after, csv_file=csv_file)
         new_issues = set(result["issues"]) - previous_issues
         if result["structural"] or new_issues or result["paths"].keys() != info["paths"].keys():
             raise ValueError(f"invalid result: {result['issues']}")
