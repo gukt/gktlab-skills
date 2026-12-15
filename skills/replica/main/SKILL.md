@@ -11,4 +11,4 @@ description: 游戏复刻总入口。按交互路径调度各技能，跟踪验�
 - Baseline 仅供内部验证，不裁剪、不发布。产品、平台、皮肤自由组合，共用工程。
 - 各技能起止时简报进度、缺口、下一步。单独调用也须附下一步任务建议。勘察时另按[试玩选择](references/flow.md#试玩选择)及时询问是否并行试玩。全量提取启动后按[图鉴选择](references/flow.md#图鉴选择)询问是否并行开发图鉴。每次最多 8 行。阶段结束附运行入口、验收结果、未覆盖项和待定发布范围，按[阶段收尾](references/flow.md#阶段收尾)给出下一步。
 
-按需查阅：[术语](references/glossary/README.md) · [证据](references/evidence.md) · [产物管理规范](references/artifacts.md) · [只读检查](references/checks.md) · [图鉴](../implement/references/gallery.md) · [性能](references/perf.md) · [发布闸门](references/release-gate.md)
+按需查阅：[术语](references/glossary/README.md) · [证据](references/evidence.md) · [产物管理规范](references/artifacts.md) · [技术原型](references/prototypes.md) · [只读检查](references/checks.md) · [图鉴](../implement/references/gallery.md) · [性能](references/perf.md) · [发布闸门](references/release-gate.md)

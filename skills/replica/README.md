@@ -30,6 +30,10 @@
 - **[gktlab-replica-reskin-produce](./reskin-produce/SKILL.md)** — 盘点待替换的素材和文案，制作候选版本并记录审批结果。
 - **[gktlab-replica-reskin-swap](./reskin-swap/SKILL.md)** — 将已批准的素材和文案接入工程，检查旧引用和界面结构。
 
+## 技术原型
+
+独立验证样本集中在 `prototypes/<名称>/`，包含自身工程、脚本、产物和任务登记。完成后按[原型收尾规则](main/references/prototypes.md)保留回归、转入正式实现或清理退出。
+
 ## 检查
 
 [交互路径清单](main/references/interaction-paths.md)直接编辑 Markdown。可选工具见[只读检查](main/references/checks.md)和[初始化与路径写入](main/references/writes.md)。维护技能时在仓库根目录运行以下命令（Python 3.10+，仅用标准库）。

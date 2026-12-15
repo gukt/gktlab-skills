@@ -288,6 +288,31 @@ class Write(unittest.TestCase):
             "paths", "update", "paths.md", "--actor", "ui-polish", "--id", "A", "--set", "精修=不做", code=2
         )
 
+    def test_prototype_ignore_keeps_sources(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        plan = self.call("setup", "plan", ".", "--summary", "G")
+        self.call("setup", "apply", ".", "--summary", "G", "--plan", plan["plan_sha256"])
+        ignored = [
+            "prototypes/page/output/build/index.html",
+            "prototypes/page/.work/log.txt",
+            "prototypes/page/node_modules/pkg/index.js",
+            "prototypes/page/game/Library/import.cache",
+            "prototypes/page/game/Temp/build.log",
+            "prototypes/page/game/Logs/editor.log",
+        ]
+        tracked = [
+            "prototypes/page/README.md",
+            "prototypes/page/task.json",
+            "prototypes/page/game/Assets/Test.cs",
+            "prototypes/page/tools/verify.py",
+        ]
+        result = subprocess.run(
+            ["git", "check-ignore", "--no-index", "--", *ignored, *tracked],
+            cwd=self.root, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(set(result.stdout.splitlines()), set(ignored))
+
     def test_preserve_local_exceptions(self):
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
         (self.root / ".gitignore").write_text("/data/*\n!/data/open\n")

@@ -26,5 +26,5 @@ description: 初始化 Replica 项目，接续已有项目，或只读检查项�
 2. `setup apply` 只建缺项。沿用旧路径、编号、Git 规则和例外，保留用户内容，禁止自动搬迁。
 3. 核对 README 的项目目标和指向术语表、范围决策、路径表、工具选型的链接，有入口再补启动命令。范围 ADR 记决定与待定项。工具选型只填已有依据的决定，余项留待勘察。
 4. 按[术语约定](../main/references/glossary/README.md)补游戏名、玩法简介、通用及已启用词条。核对[表列](../main/references/interaction-paths.md#接续旧表)，保留 ID、进度和证据，无依据只建表头。
-5. Git 项目用 `git check-ignore -v --no-index` 抽查文档、[本地输入和产物](../main/references/artifacts.md#目录约定)及跟踪例外。其他目录按需建，有专属协作约定才补 `AGENTS.md`。
+5. Git 项目用 `git check-ignore -v --no-index` 抽查文档、[本地输入和产物](../main/references/artifacts.md#目录约定)及跟踪例外。独立原型按[原型目录](../main/references/prototypes.md)建立，源码和任务记录保留跟踪入口，产物与缓存按需忽略。已有 Git 例外先复核，保留用户规则。其他目录按需建，有专属协作约定才补 `AGENTS.md`。
 6. 复查改动，同输入重跑应无变化。简报新增、复用、待定项和首批路径计划或待勘察项。多会话共用。单独调用到此停，全流程交回主入口。

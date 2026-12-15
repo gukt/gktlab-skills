@@ -7,7 +7,7 @@ description: 按约定范围实现 Baseline，逐条验收玩法、关卡、界�
 
 按[项目工具选型](../survey/references/tools.md#项目记录)复用工程接入工具，首次选用、换版或验证结果变化时更新记录。
 
-按范围 ADR 和已定引擎在 `game/` 实现 Baseline。沿用本次素材授权，补录 ADR，缺授权再问。沿用 [GLOSSARY.md](../main/references/glossary/README.md)，首次引入关卡工具只补已启用能力。
+按范围 ADR 和已定引擎在 `game/` 实现 Baseline。独立恢复验证样本放入 [prototypes](../main/references/prototypes.md)，只接入该原型需要的资源。沿用本次素材授权，补录 ADR，缺授权再问。沿用 [GLOSSARY.md](../main/references/glossary/README.md)，首次引入关卡工具只补已启用能力。
 
 1. 复用工程和 survey 盘点、依赖索引。单项只补相关依赖。[行为与入口分析](references/reverse.md)可与提取并行，留代码证据，新入口追加到[路径表](../main/references/interaction-paths.md#分工)。
 2. 先接共享项，[代表样本通过](references/extract-assets.md#恢复验证)再按路径扩展。按需读[动效](references/effects.md)、[道具](references/boosters.md)，沿用[图鉴选择](../main/references/flow.md#图鉴选择)，已有图鉴随资源与证据增量更新。需要首次创建时按该选择询问，不重复询问。

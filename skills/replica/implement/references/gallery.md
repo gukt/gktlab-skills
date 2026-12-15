@@ -6,6 +6,8 @@
 
 先读盘点清单，接入首批可用资源。随着提取和采集推进，逐批增量同步。尚未恢复的页面、场景和引用关系标为待验证，后续补齐。已有图鉴复用代码和稳定条目 ID。
 
+原型产物直接读取 `prototypes/<名称>/output/` 中的[媒体清单](../../main/references/media.md#采集清单)，保留原型 ID、来源和稳定条目 ID。原型迁移时更新图鉴路径，退出时移除条目或改指已归档证据，并核对实际读取结果。
+
 接入证据目录，遵循 [gallery-schema.md](gallery-schema.md) 和 [gallery-ui.md](gallery-ui.md)。用户要求关卡页时另附 [level-gallery.md](level-gallery.md)。
 
 技术栈：React + Vite + Tailwind + shadcn/ui，黑白，pnpm。服务只听本机。视频海报帧用 ffmpeg 按需提取并缓存。

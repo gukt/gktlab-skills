@@ -1,6 +1,6 @@
 # 证据与媒体
 
-原版放 `artifacts/captures/<批次>/{screenshots,videos,clips,receipts}/`。已有批次沿用原路径，设备写清单，不另建上层目录。Demo 放 `artifacts/demo-media/`，比较图放 `artifacts/comparison/`。
+原版放 `artifacts/captures/<批次>/{screenshots,videos,clips,receipts}/`。已有批次沿用原路径，设备写清单，不另建上层目录。正式工程 Demo 放 `artifacts/demo-media/`，比较图放 `artifacts/comparison/`。[独立原型](prototypes.md)的媒体、比较和回执集中到 `prototypes/<名称>/output/`，沿用本页的清单格式与验证规则，图鉴直接引用原型位置。
 
 从外部导出后立即移入项目，核对前后 SHA-256，保留路径映射。文档和图鉴只引用项目路径。
 
@@ -12,7 +12,7 @@
 - 采集方式写 `captureMethod`。用户供图按画面来源归类，保留 `limitations`。来源不明先核实。
 - 已知时填 `title`、`date`（YYYY-MM-DD）、`capturedAt`（带时区）、`platform`、`device`、`build`、`level`（正整数）、`state`、`scenes`（字符串数组）。确认开局棋盘才标 `initial-board`。裁剪或转码保留 `sourceFile`、`sourceSha256` 和处理回执。
 
-入库前运行 `python3 <playtest技能目录>/scripts/check_capture_manifest.py artifacts/captures/<批次>/manifest.json`。按报错修正来源、路径、元数据或文件并复验，已接图鉴再核对读取结果。校验后仍须视觉复核。
+入库前运行 `python3 <playtest技能目录>/scripts/check_capture_manifest.py <实际批次目录>/manifest.json`。按报错修正来源、路径、元数据或文件并复验，已接图鉴再核对读取结果。校验后仍须视觉复核。
 
 ## 每份证据能回答
 
