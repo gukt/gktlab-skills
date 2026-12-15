@@ -22,11 +22,11 @@ python3 "$R" setup apply . --name 蓝星 --summary 种花 --acceptance '样本 A
 
 ```sh
 python3 "$R" paths update "$T" --actor implement --id A --add --set '交互路径=首页 → 开局'
-python3 "$R" paths update "$T" --actor playtest --id A --set 证据=E1 --set 采集=已采集
+python3 "$R" paths update "$T" --actor playtest --id A --set 动态证据=E1 --set 采集=已采集
 python3 "$R" paths migrate "$T" --actor setup
 python3 "$R" paths invalidate "$T" --actor build --variant Web --reason '交付包 SHA 变化'
 ```
 
-- `update` 按[分工](interaction-paths.md#分工)写自己的列。证据追加，清除“需补采”附 `--receipt` 复查依据。精修放行把报告、决定或原因写在状态旁。变体写入附已核对的回执引用 `--receipt`。首次适配可加 `--init-variant Web --set Web·平台=平台已构建`。变体新增路径用 `--product-plan` 引用已确认方案。样本试跑不写正式验收。
-- `migrate` 仅供 setup 或 main 显式拆列。保留旧状态、原证据及变体。已核实的旧结论用 `--review` 传[复核数据](checks.md#路径与冻结)中的表哈希和对应路径依据。缺依据的结论保持待办。
-- `invalidate` 在整包失效时重置该组合的平台列，已验路径退回待回归。局部变动时重复传 `--id` 列明受影响路径和相邻流程，只标待回归。旧结果和原因留在表后，保留原回执。
+- `update` 按[分工](interaction-paths.md#分工)写自己的字段。静态线索和动态证据分别追加，旧表仍用 `证据`，清除“需补采”附 `--receipt` 复查依据。精修放行把报告、决定或原因写在状态旁。变体写入附已核对的回执引用 `--receipt`。首次适配可加 `--init-variant Web --set Web·平台=平台已构建`。变体新增路径用 `--product-plan` 引用已确认方案。样本试跑不写正式验收。
+- `migrate` 仅供 setup 或 main 显式将旧表转为 Markdown 分块清单。保留旧状态、原证据及变体。已核实的旧结论用 `--review` 传[复核数据](checks.md#路径与冻结)中的表哈希和对应路径依据。未核实的旧证据保留原文，采集保持待办。仅在确认全表证据都是静态线索时加 `--static-only`。
+- `invalidate` 在整包失效时重置该组合的平台字段，已验路径退回待回归。局部变动时重复传 `--id` 列明受影响路径和相邻流程，只标待回归。旧结果和原因留在表后，保留原回执。

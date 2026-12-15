@@ -4,13 +4,14 @@ import difflib
 import re
 from contextlib import nullcontext
 
+import blocks
 from paths import COLUMNS, STATES, cells, cites, inspect_table, state
 from records import read_json, text
 from writing import assignments, locked, publish
 
 OWNED = {
-    "implement": {"交互路径", "前置条件", "批次", "实现", "可一键到达"},
-    "playtest": {"采集", "证据"},
+    "implement": {"静态线索", "交互路径", "前置条件", "批次", "实现", "可一键到达"},
+    "playtest": {"采集", "证据", "动态证据"},
     "ui-polish": {"精修"},
 }
 CHANGE_ROLES = {
@@ -65,6 +66,7 @@ def extend(lines, info, positions, header, args):
     n, cols = header
     if "状态" in cols:
         raise ValueError("extend only split tables")
+    listed = lines[n - 1].rstrip() == blocks.SECTION
     if args.init_variant:
         variant = safe(args.init_variant)
         pair = [variant + "·平台", variant + "·回归"]
@@ -75,16 +77,21 @@ def extend(lines, info, positions, header, args):
         ):
             raise ValueError("expected new variant and matching owner")
         cols = cols + pair
-        lines[n - 1] = render(cols, lines[n - 1])
-        lines[n] = render(cells(lines[n]) + ["---", "---"], lines[n])
-        for key, num in positions.items():
-            lines[num - 1] = render([*info["paths"][key]["cells"].values(), "—", "未验"], lines[num - 1])
+        if listed:
+            for item in info["paths"].values():
+                item["cells"].update(dict(zip(pair, ["—", "未验"])))
+        else:
+            lines[n - 1] = render(cols, lines[n - 1])
+            lines[n] = render(cells(lines[n]) + ["---", "---"], lines[n])
+            for key, num in positions.items():
+                lines[num - 1] = render([*info["paths"][key]["cells"].values(), "—", "未验"], lines[num - 1])
     if args.add:
         if (
             args.id in positions
             or args.actor not in ("implement", "main", "setup")
             or not text(args.id)
             or args.id != args.id.strip()
+            or " · " in args.id
         ):
             raise ValueError("expected new ID and table owner")
         initial = {
@@ -95,9 +102,20 @@ def extend(lines, info, positions, header, args):
             "精修": "待精修",
         }
         changes = assignments(args.set)
-        if not text(changes.get("交互路径")) or changes.keys() - {"交互路径", "前置条件", "批次"}:
-            raise ValueError("supply 交互路径 and optional 前置条件, 批次")
+        if not text(changes.get("交互路径")) or changes.keys() - (
+            {"交互路径", "前置条件", "批次", "静态线索"} & set(cols)
+        ):
+            raise ValueError("supply 交互路径 and optional 前置条件, 批次, 静态线索")
         initial.update({k: safe(v) for k, v in changes.items()})
+        if listed:
+            info["paths"][args.id] = {
+                "cells": {
+                    k: initial.get(k, "未验" if k.endswith("·回归") else "—")
+                    for k in cols
+                    if k in blocks.FIELDS or k.endswith(("·平台", "·回归"))
+                }
+            }
+            return
         end = max(positions.values(), default=n + 1)
         nl = "\r\n" if lines[n - 1].endswith("\r\n") else "\n"
         if not lines[end - 1].endswith("\n"):
@@ -141,10 +159,10 @@ def update(lines, info, positions, args):
                 raise ValueError("wrong role or missing --receipt for variant")
         elif name not in OWNED.get(args.actor, set()):
             raise ValueError(f"{args.actor} cannot update {name}")
-        elif name == "证据":
-            if not text(value):
+        elif name in ("证据", "动态证据", "静态线索"):
+            if not text(value) or value == "待采集":
                 raise ValueError("expected evidence")
-            if text(row[name]):
+            if text(row[name]) and row[name] != "待采集":
                 changes[name] = row[name] if cites(row[name], value) else row[name] + "、" + value
         elif name == "精修":
             status = state(value, STATES[name])
@@ -168,8 +186,12 @@ def update(lines, info, positions, args):
         ):
             raise ValueError("clearing 需补采 requires a recheck receipt")
     index = positions[args.id] - 1
-    lines[index] = patch(lines[index], row, changes)
-    if args.receipt and any(row[k] != v for k, v in changes.items()):
+    changed = any(row[k] != v for k, v in changes.items())
+    if "original" in item:
+        row.update(changes)
+    else:
+        lines[index] = patch(lines[index], row, changes)
+    if args.receipt and changed:
         plan = " " + safe(args.product_plan) if args.product_plan else ""
         return [f"{args.id} {args.actor} {'、'.join(changes)} {safe(args.receipt)}{plan}"]
     return []
@@ -179,14 +201,14 @@ def migrate(lines, info, positions, header, args):
     if args.actor not in ("setup", "main"):
         raise ValueError("migration requires setup or main")
     n, columns = header
-    if "状态" not in columns:
-        return []
     proof = read_json(args.review) if args.review else {}
     if args.review and (not isinstance(proof, dict) or proof.get("table_sha256") != info["table_sha256"]):
         raise ValueError("stale migration review")
     facts = proof.get("paths", {})
     if not isinstance(facts, dict) or facts.keys() - positions.keys():
         raise ValueError("unknown migration path")
+    if "状态" not in columns:
+        return facts
     # Retain historical fields, including unverified conclusions, for later review.
     rename = {"状态": "旧状态"}
     if any(
@@ -229,7 +251,7 @@ def migrate(lines, info, positions, header, args):
                 raise ValueError("preserve supplement in split columns first")
         values = list(row.values()) + [defaults.get(k, "—") for k in missing]
         lines[num - 1] = render(values, lines[num - 1])
-    return []
+    return facts
 
 
 def invalidate(lines, info, positions, args):
@@ -253,10 +275,11 @@ def invalidate(lines, info, positions, args):
         if args.id or state(row[regression], STATES["回归"]) in ("已回归", "已移除"):
             changes[regression] = "待回归"
         if any(row[k] != v for k, v in changes.items()):
-            history.append(
-                f"{key} {args.variant} {row[platform]} / {row[regression]} → {safe(args.reason)}"
-            )
-            lines[num - 1] = patch(lines[num - 1], row, changes)
+            history.append(f"{key} {args.variant} {row[platform]} / {row[regression]} → {safe(args.reason)}")
+            if "original" in info["paths"][key]:
+                row.update(changes)
+            else:
+                lines[num - 1] = patch(lines[num - 1], row, changes)
     return history
 
 
@@ -277,23 +300,46 @@ def edit(args):
         if len(headers) != 1 or info["structural"]:
             raise ValueError(f"expected one unambiguous path table: {info['structural']}")
         previous_issues = set(info["issues"])
+        listed = lines[headers[0][0] - 1].rstrip() == blocks.SECTION
+        nl = "\r\n" if "\r\n" in before else "\n"
+        if listed:
+            for item in info["paths"].values():
+                item["original"] = item["cells"].copy()
+        history = []
         if args.action == "migrate":
-            history = migrate(lines, info, positions, headers[0], args)
-        elif args.action == "invalidate":
-            history = invalidate(lines, info, positions, args)
+            facts = migrate(lines, info, positions, headers[0], args)
+            after = before
+            if not listed:
+                split = inspect_table("".join(lines))
+                if split["structural"] or split["paths"].keys() != positions.keys():
+                    raise ValueError("invalid intermediate table")
+                after = blocks.convert(
+                    lines,
+                    headers[0],
+                    positions,
+                    split,
+                    facts,
+                    args.table,
+                    args.static_only,
+                    nl,
+                )
         else:
-            if args.add or args.init_variant:
-                extend(lines, info, positions, headers[0], args)
-                positions = {}
-                info = inspect_table("".join(lines), positions=positions)
-            history = [] if args.add else update(lines, info, positions, args)
-        after = "".join(lines)
-        if history:
-            nl = "\r\n" if "\r\n" in before else "\n"
-            after += nl + nl + nl.join("- " + entry for entry in history) + nl
+            if args.action == "invalidate":
+                history = invalidate(lines, info, positions, args)
+            else:
+                if args.add or args.init_variant:
+                    extend(lines, info, positions, headers[0], args)
+                    if not listed:
+                        positions = {}
+                        info = inspect_table("".join(lines), positions=positions)
+                if not args.add:
+                    history = update(lines, info, positions, args)
+            after = blocks.rewrite(lines, info, positions, nl) if listed else "".join(lines)
+            if history:
+                after += nl + nl + nl.join("- " + entry for entry in history) + nl
         result = inspect_table(after)
         new_issues = set(result["issues"]) - previous_issues
-        if result["structural"] or new_issues or result["paths"].keys() != positions.keys():
+        if result["structural"] or new_issues or result["paths"].keys() != info["paths"].keys():
             raise ValueError(f"invalid result: {result['issues']}")
         changed = after != before
         if args.apply is not None and changed:

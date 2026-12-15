@@ -11,7 +11,7 @@ DEFAULT = Path(__file__).resolve().parents[1] / "skills/replica"
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(DEFAULT / "main/scripts"))
-from paths import COLUMNS, STATES, cells
+from paths import STATES, inspect_table
 
 
 def lint(root):
@@ -66,8 +66,10 @@ def lint(root):
 
     template = root / "main/references/interaction-paths.md"
     content = template.read_text() if template.is_file() else ""
-    if not any(cells(line) == COLUMNS for line in content.splitlines()):
-        yield f"{template}: expected {' | '.join(COLUMNS)}"
+    example = re.search(r"```markdown\n(.*?)\n```", content, re.DOTALL)
+    parsed = inspect_table(example.group(1) if example else "")
+    if not parsed["paths"] or parsed["issues"]:
+        yield f"{template}: invalid path example {parsed['issues']}"
     for field, states in STATES.items():
         for state in states:
             if state not in content:

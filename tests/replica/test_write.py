@@ -263,3 +263,65 @@ class Write(unittest.TestCase):
         link = self.root / "alias.md"
         link.symlink_to(self.table)
         self.call("paths", "migrate", link, "--actor", "main", code=2)
+
+    def test_list_updates_and_evidence(self):
+        from blocks import template
+
+        self.table.write_text(template("paths.md"))
+        args = ["update", "paths.md", "--actor", "implement", "--id", "A"]
+        self.change(*args, "--add", "--set", "交互路径=开局", "--set", "静态线索=Start")
+        self.change(*args, "--set", "实现=已实现")
+        self.assertIn("- [ ] 实现：已实现", self.table.read_text())
+        args[3] = "playtest"
+        self.call("paths", *args, "--set", "采集=已采集", code=2)
+        self.change(*args, "--set", "动态证据=E1", "--set", "采集=已采集")
+        self.change(*args, "--set", "动态证据=E2")
+        table = self.call("paths", "paths.md")
+        self.assertEqual(table["progress"]["采集"], 1)
+        self.assertEqual(table["paths"]["A"]["cells"]["动态证据"], "E1、E2")
+        self.assertIn("- [x] 采集：已采集", self.table.read_text())
+        self.table.write_text(self.table.read_text().replace("[x]", "[ ]"))
+        self.call("paths", "paths.md", code=1)
+
+    def test_list_migration_and_variant(self):
+        self.table.write_text(HEADER + A + "\n" + B + "\n\n备注\n")
+        self.change("migrate", "paths.md", "--actor", "main")
+        row = self.call("paths", "paths.md")["paths"]["A"]["cells"]
+        self.assertEqual((row["旧证据"], row["动态证据"], row["采集"]), ("E1", "—", "待采集"))
+        self.change(
+            "update",
+            "paths.md",
+            "--actor",
+            "platform-adapt",
+            "--id",
+            "A",
+            "--init-variant",
+            "Web",
+            "--set",
+            "Web·平台=平台已构建",
+            "--receipt",
+            "R",
+        )
+        self.change(
+            "invalidate",
+            "paths.md",
+            "--actor",
+            "build",
+            "--variant",
+            "Web",
+            "--reason",
+            "换包",
+        )
+        table = self.call("paths", "paths.md")
+        self.assertEqual(table["paths"]["A"]["cells"]["Web·平台"], "—")
+        self.assertIn("备注", self.table.read_text())
+        self.assertIn("换包", self.table.read_text())
+
+    def test_static_only(self):
+        args = ["migrate", "paths.md", "--actor", "setup", "--static-only"]
+        self.table.write_text(HEADER + A)
+        self.call("paths", *args, code=2)
+        self.table.write_text(HEADER + B.replace("—", "Start"))
+        self.change(*args)
+        row = self.call("paths", "paths.md")["paths"]["B"]["cells"]
+        self.assertEqual((row["静态线索"], row["动态证据"]), ("Start", "—"))

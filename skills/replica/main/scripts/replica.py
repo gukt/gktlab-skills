@@ -72,6 +72,7 @@ def parser():
             sub.add_argument("--id", action="append", help="affected paths only; omit for whole package")
         else:
             sub.add_argument("--review", type=Path)
+            sub.add_argument("--static-only", action="store_true", help="all old evidence is static")
     check = commands.add_parser("check-freeze", help="check declared baseline scope, never tag")
     check.add_argument("table", type=Path)
     check.add_argument("review", type=Path)

@@ -31,7 +31,10 @@ class LintTest(unittest.TestCase):
                 "build/agents/openai.yaml": ("$gktlab-replica-build", "$gktlab-replica"),
                 "survey/SKILL.md": ("name: gktlab-replica-survey", "name: gktlab-replica-build"),
                 "README.md": ("./compare/SKILL.md", "./main/SKILL.md"),
-                "main/references/interaction-paths.md": ("| 采集 | 实现 |", "| 采集 | 实现状态 |"),
+                "main/references/interaction-paths.md": (
+                    "- [ ] 实现：",
+                    "- [ ] 实现状态：",
+                ),
             }
             for name, (old, new) in changes.items():
                 path = group / name

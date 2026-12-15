@@ -3,6 +3,8 @@
 import hashlib
 import re
 
+import blocks
+from blocks import cites, state
 from records import text
 
 COLUMNS = ["ID", "交互路径", "前置条件", "采集", "实现", "可一键到达", "精修", "证据", "批次"]
@@ -35,6 +37,24 @@ def rows(content, issues, variants, headers=None):
     found = False
     fence = None
     lines = content.splitlines()
+    for start, end in blocks.section(lines):
+        if found:
+            issues.append("multiple path lists")
+        found = True
+        entries = blocks.parse(lines, start, end, issues)
+        cols = list(blocks.FIELDS)
+        for _, row in entries:
+            cols.extend(k for k in row if k not in cols)
+        if headers is not None:
+            headers.append((start + 1, cols))
+        for n, row in entries:
+            for name in cols:
+                if name.endswith(("·平台", "·回归")):
+                    pair = name[:-2] + ("回归" if name.endswith("平台") else "平台")
+                    if name not in row or pair not in row:
+                        issues.append(f"line {n}: incomplete variant {name}")
+            yield n, row
+    has_list = found
     for n, line in enumerate(lines, 1):
         if line.strip().startswith(("```", "~~~")):
             fence = None if fence == line.strip()[:3] else fence or line.strip()[:3]
@@ -47,6 +67,8 @@ def rows(content, issues, variants, headers=None):
         if n < len(lines) and "|" in lines[n] and all(re.fullmatch(":?-+:?", s) for s in cells(lines[n])):
             headings = None
             if "ID" in values and ("交互路径" in values or "状态" in values or "实现" in values):
+                if has_list:
+                    issues.append("mixed path formats")
                 found = True
                 headings = values
                 if headers is not None:
@@ -73,19 +95,15 @@ def rows(content, issues, variants, headers=None):
         issues.append("missing path table")
 
 
-def state(value, choices):
-    cleaned = value.replace("**", "").replace("`", "").strip()
-    for choice in choices:
-        if cleaned == choice or re.match(re.escape(choice) + r"[\s（(：:，,；;·\[<]", cleaned):
-            return choice
-    return None
-
-
 def old_status(value, choices):
     # Only map explicit status tokens. Leave mixed or conflicting narratives pending.
     pieces = re.split(r"[、,，;；/]|<br\s*/?>", value)
     found = {state(piece, choices) for piece in pieces} - {None}
     return next(iter(found)) if len(found) == 1 else None
+
+
+def evidence_of(row):
+    return row.get("动态证据", row.get("证据", row.get("证据与缺口", "")))
 
 
 def inspect_table(content, *, headers=None, positions=None):
@@ -123,8 +141,8 @@ def inspect_table(content, *, headers=None, positions=None):
         impl = values.get("实现") or old_status(status, STATES["实现"]) or "未实现"
         polish = values.get("精修") or old_status(status, ("已精修", "不做")) or "待精修"
         capture = values.get("采集") or "待采集"
-        evidence = row.get("证据", row.get("证据与缺口", ""))
-        if capture == "已采集" and not text(evidence):
+        evidence = evidence_of(row)
+        if capture == "已采集" and (not text(evidence) or evidence == "待采集"):
             local.append(f"{key}: missing 证据")
         console = values.get("可一键到达")
         if console == "不可达" and not text(row["可一键到达"].split("不可达", 1)[1].strip("（）()：: ")):
@@ -144,16 +162,15 @@ def inspect_table(content, *, headers=None, positions=None):
     return {
         "table_sha256": hashlib.sha256(content.encode()).hexdigest(),
         "paths": paths,
+        "progress": {
+            name: sum(state(p["cells"].get(name, ""), done) is not None for p in paths.values())
+            for name, done in blocks.DONE.items()
+        }
+        | {"总数": len(paths)},
         "structural": issues,
         "row_issues": row_issues,
         "issues": issues + variants + [v for group in row_issues.values() for v in group],
     }
-
-
-def cites(cell, reference):
-    # Match a full ID, link target or reason, not R1 inside R10 or folder/R1.md.
-    boundary = r"[\s`*\[\]()（）《》、，,；;：:。·<>]"
-    return bool(re.search(rf"(?:^|{boundary}){re.escape(reference)}(?=$|{boundary})", cell))
 
 
 def freeze(table, review):
@@ -206,8 +223,7 @@ def freeze(table, review):
                 if (
                     not text(ref)
                     or ("采集" in row and path["capture"] != "已采集")
-                    or ("证据" in row and not cites(row["证据"], ref))
-                    or ("证据" not in row and "证据与缺口" in row and not cites(row["证据与缺口"], ref))
+                    or not cites(evidence_of(row), ref)
                 ):
                     issues.append(f"{key}: playtest / required evidence")
             elif facts.get("capture_required") is not False:
