@@ -1,64 +1,49 @@
 # 证据与媒体
 
-- 原版证据：`artifacts/captures/<批次>/{screenshots,videos,clips,receipts}/`；Demo 截图录屏：`artifacts/demo-media/`；比较图：`artifacts/comparison/`。
-- 每批在 `artifacts/captures/<批次>/manifest.json` 登记媒体，文件路径相对批次目录。设备信息写入清单，不另建上层设备目录。已有批次沿用原路径。
-- 外部目录（如 Downloads）导出后立即移入项目，核对前后 SHA-256，保存“原路径 → 项目路径”映射；文档与图鉴只引用项目路径。
+原版放 `artifacts/captures/<批次>/{screenshots,videos,clips,receipts}/`。已有批次沿用原路径，设备写清单，不另建上层目录。Demo 放 `artifacts/demo-media/`，比较图放 `artifacts/comparison/`。
+
+从外部导出后立即移入项目，核对前后 SHA-256，保留路径映射。文档和图鉴只引用项目路径。
 
 ## 采集清单
 
-每个文件一条记录。四个必填字段如下。
+批次根 `manifest.json` 用 JSON 数组，每文件一条，按路径合并，保留原证据字段。
 
-| 字段 | 规则 |
-|---|---|
-| `file` | 批次内唯一的相对路径，使用正斜杠，禁止越界。支持 PNG、JPEG、WebP、MP4、MOV、WebM。 |
-| `source` | 原版真机用 `original-device`。原版参考图或录像的设备未核实时用 `original-reference`。项目真机、Web、编辑器分别用 `project-device`、`project-web`、`project-editor`。 |
-| `bytes` | 登记文件的实际字节数，正整数。 |
-| `sha256` | 登记文件的 SHA-256，64 位小写十六进制。 |
+- 必填 `file`（批次内唯一相对路径，正斜杠）、`bytes`、`sha256`、`source`。原版真机用 `original-device`，仅此计原版真机覆盖。设备未核实的原版参考用 `original-reference`。项目用 `project-device`、`project-web` 或 `project-editor`。
+- 采集方式写 `captureMethod`。用户供图按画面来源归类，保留 `limitations`。来源不明先核实。
+- 已知时填 `title`、`date`（YYYY-MM-DD）、`capturedAt`（带时区）、`platform`、`device`、`build`、`level`（正整数）、`state`、`scenes`（字符串数组）。确认开局棋盘才标 `initial-board`。裁剪或转码保留 `sourceFile`、`sourceSha256` 和处理回执。
 
-- 采集方式写 `captureMethod`，例如 `iPhone Mirroring`。用户提供的截图按画面来源分类，保留 `limitations`。来源无法判断时先核实，禁止猜测。
-- 已知时填写 `title`、`date`（YYYY-MM-DD）、`capturedAt`（带时区）、`platform`、`device`、`build`、`level`（正整数）、`state` 和 `scenes`（字符串数组）。仅确认是开局棋盘时标记 `initial-board`。只有原版真机证据可计真机覆盖。
-- 裁剪或转码时保留 `sourceFile`、`sourceSha256` 和处理回执。更新时按文件路径合并，保留已有证据字段。
-- 入库前运行 `python3 <playtest技能目录>/scripts/check_capture_manifest.py artifacts/captures/<批次>/manifest.json`。失败时修正来源、路径或文件，已接入图鉴时再核对读取结果。校验通过仍需视觉复核。
+入库前运行 `python3 <playtest技能目录>/scripts/check_capture_manifest.py artifacts/captures/<批次>/manifest.json`。按报错修正来源、路径、元数据或文件并复验，已接图鉴再核对读取结果。校验后仍须视觉复核。
 
 ## 每份证据能回答
 
-原版还是 Demo、App 版本、真实设备、采集方式、方向与视口、游戏状态与操作、文件位置、原片时间点、能支持什么结论、限制。字段见 [evidence.md](evidence.md)。
+按[证据字段](evidence.md#记录字段)记录，另附方向与视口。每条注明真实设备组、状态、操作、原片时间点及限制。
 
 ## 采集
 
-- 试玩前先录一小段，以“文件存在、可解析、时长合理”为保存成功，“录制进程已启动”不算。
-- 关键事件连续覆盖：操作前、输入、反馈、最终状态；快速变化的状态从原片选帧，不用迟到的截图冒充。
-- 同机制换图只在有信息增量时补采；首次出现的机制保留完整触发链，之后只记新增部分。
-- 录制中断先核查终态、已落盘原片与尾段，再决定是否重玩；文件可解析不代表尾段完整。
-- 排除断线占位、冻结画面、镜像提示，不登记为游戏场景；失败、中断和未观察部分如实记录，另一局、另一设备或 Demo 画面不能补作缺失原片。
+- 试玩前短录，确认落盘、可解析、时长合理。中断先查终态、原片和尾段完整性，再决定是否重玩。
+- 关键事件连续覆盖操作前、输入、反馈、终态。首次出现的机制保留完整触发链。快速变化从原片选帧，后续同机制只补新增信息。
+- 断线占位、冻结画面、镜像提示排除。记录失败、中断和未观察项，禁止用其他局次、设备或 Demo 补作缺失原片。
 
 ## 截图筛选
 
-- 一张截图对应交互路径表里的一个状态；同一状态只留最清晰的一张。
-- 不留空白帧、加载与过渡帧（专门记录过渡的除外）、相邻近似重复的局面。
-- 采完逐张过目，登记入库清单，写明每张对应的交互路径与状态；入库数以交互路径与状态为准，不以采到的张数为准。
+逐张过目，每个路径状态只留最清晰一张，在入库清单按路径与状态登记和计数。剔除空白、加载、近重复和过渡帧，专录过渡除外。
 
 ## 视频精简
 
-- 每段交付片只保留能说明因果的最短一段：头部在动作开始前至多留一小段，尾部在结果稳定后至多留一小段。
-- 先用 `gktlab-replica-playtest/scripts/suggest_trim.py` 得到候选起止点，再抽首尾附近的帧确认，才裁剪；`--crop` 排除镜像窗口边框。
-- 保留原片、起止点、输出片段与跳剪映射；不用倍速或插帧片段测量原版动作时间。
-- 裁完抽首尾帧核对：头尾不应有明显静止段；动效的关键帧不应被裁掉。
-- 精简片清单为空或没有映射，视为这一步没做。
+1. 用 `gktlab-replica-playtest/scripts/suggest_trim.py` 取候选，`--crop` 排除镜像边框。抽帧核对首尾再裁。
+2. 留能说明因果的最短片段，动作前和结果稳定后仅留短余量。裁后复查首尾无明显静止、关键帧完整。
+3. 保留原片、起止点、输出片和跳剪映射。清单空或缺映射算未做。测量原版动作时间禁用倍速或插帧片。
 
 ## 裁剪与采样
 
-- 交付与图鉴媒体去掉镜像 App 的标题栏、按钮、边框、阴影；原件单独留存，不被裁剪图覆盖。
-- 每种源尺寸分别校准裁剪坐标，记录原点、源宽高、裁剪后尺寸、是否缩放及重采样方式；窗口或方向变化后重新核对，不默默缩放。
-- 裁剪回执关联原件与输出的 SHA-256；色彩规则见 `gktlab-replica-compare` 的 [pixel-compare.md](../../compare/references/pixel-compare.md)。
-- 压缩录像抽帧存成 PNG 也要保留编码损失说明，不称原生无损截图。
+交付和图鉴去镜像标题栏、按钮、边框及阴影。保留原件，回执关联原件与输出 SHA-256。每种源尺寸单独校准，记原点、源宽高、裁后尺寸、缩放与重采样方式。窗口或方向变化重查。
+
+遵守[色彩规则](../../compare/references/pixel-compare.md)。压缩录像抽帧即使存成 PNG 也须注明编码损失，不能作为原生无损截图。
 
 ## Demo 媒体回执
 
-- 保存时生成：MIME、字节数、SHA、源文件名与采集时间、游戏状态、运行时时钟状态；录屏另记起止状态。
-- 构建溯源记录实际服务的 index 与所引用 bundle 的 SHA，外置资产另列清单。
-- 回执完整后原子发布；保存失败就报告失败，不悄悄回退。
-- 资产指纹标明采样范围与模式；服务端磁盘指纹不证明浏览器缓存或已加载资源一致，没验证就写进限制。
-- 拿不到的字段标“不可得”。
+保存时记 MIME、字节数、SHA、源文件名、采集时间、游戏状态和运行时时钟状态。录像另记起止状态。缺值写“不可得”。回执完整才原子发布，失败直报，不静默回退。
 
-需要文件探测报告时运行 `gktlab-replica-playtest/scripts/media_manifest.py`，输出到 `receipts/media-probe.json`。它记录 SHA-256、大小和 ffprobe 元数据，不能覆盖批次清单。元数据成功只说明可解析，仍须实际观看关键内容。
+记实际服务的 index 与引用 bundle 的 SHA，外置资产另列清单。资产指纹注明采样范围和模式。浏览器缓存及已加载资源单独核对，未验写入限制。
+
+按需用 `gktlab-replica-playtest/scripts/media_manifest.py` 将 SHA-256、大小、ffprobe 元数据写入 `receipts/media-probe.json`，禁止覆盖批次清单。可解析仍须观看关键内容。

@@ -5,38 +5,14 @@ description: 原版试玩与证据采集：在真机或模拟器上按默认深�
 
 # 试玩与证据
 
-目标：用尽量少而关键的证据，覆盖典型界面、动效、引导和串联交互路径。试玩只覆盖代表样本，有代码依据的未实测项标 `derived-from-code`，其余保留待查。
+默认独立会话，与 implement 分开，只通过[路径表](../main/references/interaction-paths.md#分工)交接。用少量关键证据覆盖代表样本。
 
-默认在独立会话里运行，不与 `gktlab-replica-implement` 共用会话。交接只靠交互路径表，不靠聊天记忆。操作期间独占所用设备，交接后释放。
-
-沿用项目 `GLOSSARY.md`。首次确认新机制时，按实机行为补项目用语。见[术语维护](../main/references/glossary/README.md)。
-
-**输入**：原版版本、可用入口和参考范围。先走可见入口，收到解锁清单再补条件分支。按[交互路径表分工](../main/references/interaction-paths.md#分工)处理采集列的“待采集”和实现、精修列的“需补采”。
-入库前按[采集清单](../main/references/media.md#采集清单)填写批次 `manifest.json`，运行 [check_capture_manifest.py](scripts/check_capture_manifest.py) 校验。
-
-**产出**：`artifacts/captures/<批次>/{screenshots,videos,clips,receipts}/`、洞察笔记、交互路径表的采集列和证据列。
-
-## 做法
-
-1. 定采集边界，设备组按真实来源命名。共享真机先取得占用（有 `gktlab-shared-iphone` 之类的占用技能就用，没有就自行协调）；开始操作前读 [save-and-network.md](references/save-and-network.md)。
-2. 先录一小段，确认能保存和解码。
-3. 试玩分深度与广度：**深度**按 ADR 的试玩深度推进（默认第 20 关；没有关卡就取等价的进度节点或时长），达到即首轮结束，缺口出现再回补；**广度**从首页出发遍历所有可见入口，见 [coverage-and-flows.md](references/coverage-and-flows.md)。
-4. 按交互路径表采集：每个状态一张关键截图；引导、过渡、粒子用后台录制。每条证据带来源、状态、操作、时间点。规则见 [media.md](../main/references/media.md)。
-5. 采完做一轮筛选与精简：截图去冗余，视频裁头尾（先跑 `scripts/suggest_trim.py` 取候选再核对），精简片带起止点与映射。
-6. 交互路径与边界覆盖：[coverage-and-flows.md](references/coverage-and-flows.md)，分别登记已走交互路径、单页证据、缺口。
-7. 洞察边玩边记。有关卡时查[关卡](../implement/references/levels.md)，需要加速推关才读[求解](../implement/references/solver.md)。
-8. 按[缺口交接](../main/references/interaction-paths.md#缺口交接)回填动态内容的触发条件和结果。已有[图鉴](../implement/references/gallery.md)按需更新。
-9. **补采**：对“待采集”和“需补采”单独开批。只补缺失内容，筛选入库后追加证据。覆盖完整才标“已采集”。保留实现和精修进度。按[批次与交接](../main/references/interaction-paths.md#批次与交接)通知请求方复查。
-10. 收尾按 [save-and-network.md](references/save-and-network.md)。
-
-## 边界
-
-- 默认保持设备配置、存档与远端状态；重置、重装、改网络只按 save-and-network.md 中本次授权执行。
-- 跳关、测试存档、调试开关的证据单独标注。
-
-## 完成判据
-
-- 参考范围内的界面、动效、引导、串联交互路径分别核对证据；通关数、单页数、交互路径覆盖分开报告，缺口列明。
-- 录像可解析，丢失片段如实报告。
-- 每条证据有设备组、状态、操作、时间点和限制。
-- 截图已筛选，精简片有起止点与映射。
+1. 核对原版版本、入口和参考范围，按真实来源命名设备组。先读[存档与网络](references/save-and-network.md)。操作期间独占设备，优先用 `gktlab-shared-iphone` 等占用技能，否则自行协调。
+   默认保留设备配置、存档和远端状态，重置、重装、改网络须有本次授权。
+2. 短录验证落盘和解码。从首页[遍历可见入口和边界](references/coverage-and-flows.md)，收到解锁清单再补条件分支。按 ADR 推进，默认到第 20 关，无关卡时取等价进度或时长，达到即结束首轮深度试玩，按缺口回补。
+3. 按[媒体规则](../main/references/media.md)采集。每状态一张关键图，引导、过渡、粒子后台录制。跳关、测试存档和调试开关另标。
+4. 边玩边记洞察，新机制按实机表现补 [GLOSSARY.md](../main/references/glossary/README.md)。有关卡查[关卡](../implement/references/levels.md)，加速才读[求解](../implement/references/solver.md)。
+5. 筛图，录像用 [suggest_trim.py](scripts/suggest_trim.py) 取候选，核对后裁剪并留映射。入库前用 [check_capture_manifest.py](scripts/check_capture_manifest.py) 校验批次清单。
+6. “待采集”和“需补采”单独开批，只补缺项，保留实现和精修进度。追加证据，覆盖完整才标“已采集”。回填[动态触发条件和结果](../main/references/interaction-paths.md#缺口交接)，按需更新已有[图鉴](../implement/references/gallery.md)。
+7. 按参考范围分别核对界面、动效、引导、串联路径的证据。分报通关数、单页数、已走路径和缺口。录像须可解析，列出丢失片段。未实测项有代码依据标 `derived-from-code`，其余待查。
+8. 按存档与网络规则收尾，[交接](../main/references/interaction-paths.md#批次与交接)后释放设备，通知请求方复查。

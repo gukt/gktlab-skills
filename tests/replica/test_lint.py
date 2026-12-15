@@ -1,0 +1,51 @@
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class LintTest(unittest.TestCase):
+    def lint(self, folder):
+        return subprocess.run(
+            [sys.executable, "-B", ROOT / "scripts/lint-skills.py", folder],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+
+    def test_repository(self):
+        result = self.lint(ROOT / "skills/replica")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_detect_drift(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            group = Path(tmp) / "replica"
+            shutil.copytree(ROOT / "skills/replica", group)
+            changes = {
+                "main/SKILL.md": ("# 复刻编排", "# 复刻编排\n[x](references/media.md#missing)"),
+                "setup/agents/openai.yaml": ("false", "true"),
+                "build/agents/openai.yaml": ("$gktlab-replica-build", "$gktlab-replica"),
+                "survey/SKILL.md": ("name: gktlab-replica-survey", "name: gktlab-replica-build"),
+                "README.md": ("./compare/SKILL.md", "./main/SKILL.md"),
+                "main/references/interaction-paths.md": ("| 采集 | 实现 |", "| 采集 | 实现状态 |"),
+            }
+            for name, (old, new) in changes.items():
+                path = group / name
+                path.write_text(path.read_text().replace(old, new))
+            (group / "playtest/scripts/suggest_trim.py").unlink()
+            result = self.lint(group)
+            self.assertEqual(result.returncode, 1)
+            for word in [
+                "missing",
+                "allow_implicit_invocation",
+                "default_prompt",
+                "duplicate",
+                "compare/SKILL.md",
+                "suggest_trim.py",
+                "实现",
+            ]:
+                self.assertIn(word, result.stdout)

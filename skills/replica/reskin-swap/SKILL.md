@@ -5,24 +5,8 @@ description: 通过皮肤配置替换已批准的素材和文案，检查引用�
 
 # 素材替换
 
-**输入**：`gktlab-replica-reskin-produce` 的已批准素材与台账；[已冻结的基准](../main/references/interaction-paths.md#冻结)和目标产品配置。
-**产出**：皮肤配置、更新后的台账、回归记录、仍含原版内容的清单。
-
-## 做法
-
-1. 核对目标产品的实际引用。未接入的内容登记待查，不能算已替换。
-2. 通过皮肤配置替换，保留 Baseline 原件。立即按[组合回归](../main/references/interaction-paths.md#组合回归)作废旧包的验收结果。
-3. 台账标 `superseded` 并写 `replaced_by`。确认没有引用后，写 `retired_reason`，将退场素材移入 `art/retired/`。保留 `data/extracted/` 原件。
-4. 用 `gktlab-replica-build` 构建新包。等待其他分支合包时可延后构建，相关检查保持待验。
-5. 在新包上用 `gktlab-replica-compare` 做结构和文本比对，再查包体与内存。回执写明组合、构建指纹、路径和缺口。交付包变化后重验。
-6. 按需更新[图鉴](../implement/references/gallery.md)，过[发布闸门](../main/references/release-gate.md)。列出仍含原版内容的变体。
-
-## 边界
-
-- 被产品裁剪的素材按配置排除，不从共用工程直接删除。
-
-## 完成判据
-
-- 新包检查有对应回执。未构建时只报告替换进度。
-- 被替换素材有 `replaced_by`，已退场的不再被引用。
-- 仍含原版内容的变体已列出并过闸门。
+1. 核验[冻结基准](../main/references/interaction-paths.md#冻结)，对照 reskin-produce 台账核对目标产品配置与实际引用。未接入记待查，不算已替换。
+2. 通过皮肤配置接入已批准素材与文案，立即[作废旧包验收](../main/references/interaction-paths.md#组合回归)。裁剪项仅按配置排除，保留共用工程、Baseline 和 `data/extracted/` 原件。
+3. 被替换项标 `superseded`，填 `replaced_by`。确认零引用再写 `retired_reason`，移入 `art/retired/`。
+4. 用 `gktlab-replica-build` 构建。等合包可延后，检查保持待验，只报替换进度。新包用 `gktlab-replica-compare` 比结构和文本，再查包体与内存。回执记组合、构建指纹、路径和缺口。换包重验。
+5. 按需更新[图鉴](../implement/references/gallery.md)。列出仍含原版内容的变体和条目，过[发布闸门](../main/references/release-gate.md)。

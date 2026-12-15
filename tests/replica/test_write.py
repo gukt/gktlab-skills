@@ -1,0 +1,265 @@
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from test_paths import HEADER, OLD, A, B
+
+CLI = Path(__file__).resolve().parents[2] / "skills/replica/main/scripts/replica.py"
+
+
+class Write(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.table = self.root / "paths.md"
+
+    def call(self, *args, code=0):
+        result = subprocess.run(
+            [sys.executable, CLI, *args], cwd=self.root, text=True, capture_output=True, check=False
+        )
+        self.assertEqual(result.returncode, code, result.stderr + result.stdout)
+        return json.loads(result.stdout if code != 2 else result.stderr)
+
+    def change(self, *args):
+        old = self.table.read_bytes()
+        preview = self.call("paths", *args)
+        self.assertEqual(old, self.table.read_bytes())
+        return self.call("paths", *args, "--apply", preview["table_sha256"])
+
+    def test_setup(self):
+        self.assertEqual(
+            self.call("setup", "inspect", ".")["git_check_ignore"], ["未建仓，跳过 Git 忽略检查"]
+        )
+        args = [".", "--name", "蓝星", "--summary", "种花", "--acceptance", "样本 A"]
+        plan = self.call("setup", "plan", *args)
+        self.assertEqual(list(self.root.iterdir()), [])
+        self.call("setup", "apply", *args, "--plan", plan["plan_sha256"])
+        files = {str(p.relative_to(self.root)) for p in self.root.rglob("*") if p.is_file()}
+        self.assertEqual(
+            files,
+            {
+                "README.md",
+                ".gitignore",
+                "GLOSSARY.md",
+                "docs/adr/0001-scope.md",
+                "docs/replica/interaction-paths.md",
+            },
+        )
+        self.assertIn("蓝星", (self.root / "GLOSSARY.md").read_text())
+        self.assertIn("样本 A", (self.root / "docs/adr/0001-scope.md").read_text())
+        self.assertFalse(self.call("setup", "plan", *args)["create"])
+
+    def test_setup_reuse(self):
+        (self.root / "docs/adr").mkdir(parents=True)
+        (self.root / "docs/adr/0003-old.md").write_text("other")
+        (self.root / ".gitignore").write_text("!data/")
+        self.table.write_text(OLD)
+        args = [".", "--name", "G", "--summary", "S", "--path", "paths=paths.md"]
+        plan = self.call("setup", "plan", *args)
+        self.call("setup", "apply", *args, "--plan", plan["plan_sha256"])
+        self.assertTrue((self.root / "docs/adr/0004-scope.md").exists())
+        self.assertEqual(self.table.read_text(), OLD)
+        self.assertEqual((self.root / ".gitignore").read_text(), "!data/")
+        self.assertIn("paths.md", (self.root / "README.md").read_text())
+        self.assertFalse((self.root / "docs/replica").exists())
+
+    def test_setup_stale_and_escape(self):
+        args = [".", "--name", "G", "--summary", "S"]
+        plan = self.call("setup", "plan", *args)
+        self.table.write_text("mine")
+        (self.root / "README.md").write_text("changed")
+        self.call("setup", "apply", *args, "--plan", plan["plan_sha256"], code=2)
+        self.assertFalse((self.root / "GLOSSARY.md").exists())
+        self.call("setup", "plan", *args, "--path", "paths=../bad", code=2)
+        (self.root / "docs").symlink_to(self.root)
+        self.call("setup", "plan", *args, code=2)
+
+    def test_update(self):
+        old = ("intro\n" + HEADER + A + "\n" + B + "\n\nend").replace("\n", "\r\n").encode()
+        self.table.write_bytes(old)
+        args = ["update", "paths.md", "--actor", "playtest", "--id", "A", "--set", "证据=E2"]
+        self.change(*args)
+        self.assertEqual(self.table.read_bytes(), old.replace(b"E1", "E1、E2".encode()))
+        self.assertFalse(self.change(*args)["changed"])
+        self.call("paths", *args, "--set", "实现=未实现", code=2)
+        self.call("paths", *args[:-1], "证据=bad\n| fake |", code=2)
+
+    def test_migrate(self):
+        self.table.write_text(OLD)
+        args = ["migrate", "paths.md", "--actor", "setup"]
+        self.change(*args)
+        paths = self.call("paths", "paths.md")["paths"]
+        self.assertEqual(paths["A"]["implementation"], "基准验收")
+        self.assertEqual(paths["A"]["cells"]["微信"], "已回归")
+        self.assertEqual(paths["A"]["polish"], "待精修")
+        self.assertIn("已精修", self.table.read_text())
+        self.assertEqual(paths["B"]["capture"], "待采集")
+        self.assertFalse(self.change(*args)["changed"])
+
+    def test_invalidate(self):
+        content = HEADER.replace("批次 |", "批次 | V·平台 | V·回归 |").replace("---|\n", "---|---|---|\n")
+        self.table.write_text(content + A + " 真机已验证 | 已回归 R1 |\n" + B + " — | 未验 |")
+        self.change("invalidate", "paths.md", "--actor", "build", "--variant", "V", "--reason", "换包")
+        data = self.call("paths", "paths.md")["paths"]
+        self.assertEqual(data["A"]["cells"]["V·平台"], "—")
+        self.assertEqual(data["A"]["cells"]["V·回归"], "待回归")
+        self.assertEqual(data["B"]["cells"]["V·回归"], "未验")
+        self.assertIn("换包", self.table.read_text())
+        self.assertIn("已回归 R1", self.table.read_text())
+
+    def test_concurrent_updates_and_stale_preview(self):
+        self.table.write_text(HEADER + A)
+        sha = self.call("paths", "paths.md")["table_sha256"]
+        args = ["paths", "update", "paths.md", "--actor", "playtest", "--id", "A", "--apply", sha, "--set"]
+        workers = [
+            subprocess.Popen(
+                [sys.executable, CLI, *args, "证据=" + v],
+                cwd=self.root,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
+            for v in ("E2", "E3")
+        ]
+        outputs = [w.communicate(timeout=10) for w in workers]
+        self.assertEqual(sorted(w.returncode for w in workers), [0, 2], outputs)
+        self.assertEqual(sum(s in self.table.read_text() for s in ("E2", "E3")), 1)
+        self.assertEqual(list(self.root.iterdir()), [self.table])
+
+    def test_reviewer_and_drafts(self):
+        self.table.write_text(OLD)
+        draft = self.call("paths", "paths.md", "--draft", "A", "B")
+        self.assertFalse(draft["scope_complete"])
+        self.assertIsNone(draft["paths"]["A"]["capture_required"])
+        draft["paths"] = {"A": {"capture_verified": "E1", "report": "R1"}, "B": {"skip_decision": "D1"}}
+        (self.root / "proof.json").write_text(json.dumps(draft))
+        self.change("migrate", "paths.md", "--actor", "main", "--review", "proof.json")
+        rows = self.call("paths", "paths.md")["paths"]
+        self.assertEqual(rows["A"]["capture"], "已采集")
+        self.assertEqual(rows["A"]["polish"], "已通过")
+        self.assertEqual(rows["B"]["polish"], "已跳过")
+
+    def test_add_and_variant(self):
+        self.table.write_text(HEADER + A)
+        self.change(
+            "update", "paths.md", "--id", "B", "--actor", "implement", "--add", "--set", "交互路径=开局"
+        )
+        self.change(
+            "update",
+            "paths.md",
+            "--id",
+            "A",
+            "--actor",
+            "platform-adapt",
+            "--set",
+            "Web·平台=平台已构建",
+            "--receipt",
+            "layout1",
+            "--init-variant",
+            "Web",
+        )
+        self.call(
+            "paths",
+            "update",
+            "paths.md",
+            "--id",
+            "A",
+            "--actor",
+            "platform-polish",
+            "--set",
+            "Web·回归=已回归",
+            "--receipt",
+            "run1",
+            code=2,
+        )
+        row = self.call("paths", "paths.md")["paths"]["A"]["cells"]
+        self.assertEqual(self.call("paths", "paths.md")["paths"]["B"]["capture"], "待采集")
+        self.assertEqual(row["Web·回归"], "未验")
+        self.assertEqual(row["Web·平台"], "平台已构建")
+
+    def test_supplement_survives_migration(self):
+        self.table.write_text(OLD.replace("基准验收", "基准验收（需补采 录像）"))
+        self.change("migrate", "paths.md", "--actor", "setup")
+        self.assertTrue(self.call("paths", "paths.md")["paths"]["A"]["supplement"])
+
+    def test_skip_needs_decision(self):
+        self.table.write_text(HEADER + A)
+        self.call(
+            "paths",
+            "update",
+            "paths.md",
+            "--actor",
+            "ui-polish",
+            "--id",
+            "A",
+            "--set",
+            "精修=已跳过",
+            code=2,
+        )
+
+    def test_setup_with_terms(self):
+        (self.root / "docs/adr").mkdir(parents=True)
+        (self.root / "docs/adr/README.md").write_text("index")
+        args = [".", "--summary", "简介", "--term", "求解器"]
+        plan = self.call("setup", "plan", *args)
+        self.assertIn("README.md", plan["create"])
+        self.assertIn("求解器", plan["create"]["GLOSSARY.md"])
+        self.assertNotIn("关卡工作台", plan["create"]["GLOSSARY.md"])
+
+    def test_partial_invalidation(self):
+        header = HEADER.replace("批次 |", "批次 | Web·平台 | Web·回归 |").replace(
+            "---|\n", "---|---|---|\n"
+        )
+        self.table.write_text(header + A + " 真机已验证 | 已回归 |\n" + B + " 平台已构建 | 已移除 |")
+        args = [
+            "invalidate",
+            "paths.md",
+            "--actor",
+            "implement",
+            "--variant",
+            "Web",
+            "--id",
+            "A",
+            "--reason",
+            "改布局",
+        ]
+        self.change(*args)
+        paths = self.call("paths", "paths.md")["paths"]
+        self.assertEqual(paths["A"]["cells"]["Web·平台"], "真机已验证")
+        self.assertEqual(paths["A"]["cells"]["Web·回归"], "待回归")
+        self.assertEqual(paths["B"]["cells"]["Web·回归"], "已移除")
+        self.assertFalse(self.change(*args)["changed"])
+
+    def test_no_unrelated_blockers(self):
+        self.table.write_text(HEADER + A + "\n" + B.replace("待采集", "未知"))
+        self.change("update", "paths.md", "--actor", "playtest", "--id", "A", "--set", "证据=E2")
+        self.assertIn("未知", self.table.read_text())
+
+    def test_old_evidence_never_overwritten(self):
+        self.table.write_text(HEADER + A.replace("E1", r"图\|说明 E1"))
+        self.change("update", "paths.md", "--actor", "playtest", "--id", "A", "--set", "证据=E2")
+        self.assertIn(r"图\|说明 E1、E2", self.table.read_text())
+
+    def test_invalid_status(self):
+        self.table.write_text(HEADER + A)
+        self.call(
+            "paths", "update", "paths.md", "--actor", "ui-polish", "--id", "A", "--set", "精修=不做", code=2
+        )
+
+    def test_preserve_local_exceptions(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        (self.root / ".gitignore").write_text("/data/*\n!/data/open\n")
+        plan = self.call("setup", "plan", ".", "--summary", "G")
+        self.assertTrue(any("/data/" in line for line in plan["git_check_ignore"]))
+        self.call("setup", "apply", ".", "--summary", "G", "--plan", plan["plan_sha256"])
+        self.assertEqual((self.root / ".gitignore").read_text(), "/data/*\n!/data/open\n")
+
+    def test_absolute_table_path(self):
+        self.table.write_text(OLD)
+        self.change("migrate", self.table, "--actor", "main")
+        link = self.root / "alias.md"
+        link.symlink_to(self.table)
+        self.call("paths", "migrate", link, "--actor", "main", code=2)

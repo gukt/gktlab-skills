@@ -29,3 +29,40 @@
 
 - **[gktlab-replica-reskin-produce](./reskin-produce/SKILL.md)** — 盘点待替换的素材和文案，制作候选版本并记录审批结果。
 - **[gktlab-replica-reskin-swap](./reskin-swap/SKILL.md)** — 将已批准的素材和文案接入工程，检查旧引用和界面结构。
+
+## 检查
+
+项目数据用[只读检查](main/references/checks.md)，变更用[初始化与路径写入](main/references/writes.md)。维护技能时在仓库根目录运行以下命令（Python 3.10+，仅用标准库）。
+
+```sh
+python3 -B scripts/lint-skills.py
+python3 -B -m unittest discover -s tests/replica
+```
+
+## 流程图
+
+下图为完整流程。单项任务在所点步骤交接后停止。图中技能名省略 `gktlab-replica-` 前缀。
+实线表示执行顺序，虚线表示有条件的依赖。菱形是检查点。
+
+```mermaid
+flowchart TD
+    setup --> survey
+    survey[勘察与工具选型] --> inventory[全量盘点与提取]
+    survey -->|版本与入口明确后并行| playtest
+    inventory -->|按类交接| implement[implement 共享依赖与样本验证]
+    implement -->|同类样本通过| expand[按路径扩展]
+    playtest -.-> ui-polish
+    expand --> ui-polish
+    ui-polish --> freeze{baseline-freeze}
+    ui-polish -.-> platform-adapt
+    freeze -.-> iaa-design
+    iaa-design --> iaa-implement
+    freeze -.-> reskin-produce
+    iaa-design -.-> reskin-produce
+    reskin-produce --> reskin-swap
+    platform-adapt --> build
+    iaa-implement --> build
+    reskin-swap --> build
+    build --> platform-polish
+    platform-polish --> regression{variant-regression}
+```

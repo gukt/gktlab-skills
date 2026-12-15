@@ -5,25 +5,9 @@ description: IAA 工程改造：只按已确认的产品文档，通过产品配
 
 # IAA 改造
 
-**输入**：状态为“已确认”的 `docs/product/<产品>.md`、交互路径表、平台接口约定。平台层未就绪时可先用占位接口。
-**产出**：产品配置（profile）、改造后的变体构建、回归记录。
+核验 [Baseline 冻结](../main/references/interaction-paths.md#冻结)。`docs/product/<产品>.md` 未标“已确认”或仍有“待定”就停，回 iaa-design。
 
-## 做法
-
-0. **前置条件**：先核验 Baseline 已冻结（见[冻结条件](../main/references/interaction-paths.md#冻结)）。文档不是“已确认”，或仍有“待定”项，停下，回到 `gktlab-replica-iaa-design`。
-1. 建产品配置，用配置开关功能、资源、服务；不分叉工程，不复制 Baseline。
-2. 按差异对照表逐行执行。不在文档里的裁剪一律不做。
-3. 移除项按设计文档所列检查，并补查资源与代码依赖。
-4. 广告点位按点位表接入，经平台适配层的接口（适配层未就绪就先接占位接口并标“待平台接入”）；验证成功、失败、取消、重复回调、断线恢复；模拟与真实环境分开标注。
-5. 改动后按[组合回归](../main/references/interaction-paths.md#组合回归)标记受影响的路径，旧包失效后用 `gktlab-replica-build` 构建。
-6. 在目标包上用 `gktlab-replica-compare` 逐条核对产品文档。记录路径、构建指纹、移除项检查和缺口。占位接口保留“待平台接入”。
-7. 核对包体、启动峰值、反复进出和帧耗时，见 [perf.md](../main/references/perf.md)。原版内容过[发布闸门](../main/references/release-gate.md)。
-
-## 边界
-
-- 不改 Baseline 本身。
-
-## 完成判据
-
-- 文档每一行有对应改动与回归结果，或明确标未做并写原因。
-- 报告受影响的共用流程和本分支结果。待接入项在真实接入后补验。
+1. 在同一工程用产品配置（profile）开关功能、资源和服务，不复制或修改 Baseline。逐行执行差异表，只做表内裁剪。移除项按方案检查，补查代码和资源依赖。
+2. 按点位表经平台适配层接入广告。验成功、失败、取消、重复回调和断线恢复，分记模拟与真实环境。平台未就绪可占位，保留“待平台接入”至真实补验。
+3. 按[组合回归](../main/references/interaction-paths.md#组合回归)标记受影响路径。旧包失效用 `gktlab-replica-build` 重建。目标包用 `gktlab-replica-compare` 逐行核验改动，记路径、构建指纹、移除项、结果和缺口。未做写原因。
+4. 查[包体、启动峰值、反复进出和帧耗时](../main/references/perf.md)。原版内容过[发布闸门](../main/references/release-gate.md)。报告本分支结果及受影响的共用流程。

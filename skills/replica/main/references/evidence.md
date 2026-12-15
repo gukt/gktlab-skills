@@ -2,23 +2,28 @@
 
 ## 等级
 
-`observed` 实机观察到 · `code-verified` 读到方法体、配置或资源 · `derived-from-code` 仅由代码或数据推导、无实机参照（要单独标记并登记待抽查）· `inferred` 推断 · `unverified` 未验证。
-
-方法结论附方法体，参数结论附配置或资源。类名和 API 名只作线索。实际启用的分支和运行结果另记 `observed`。
+| 等级 | 依据 |
+|---|---|
+| `observed` | 实机观察，单独记录实际启用分支和运行结果 |
+| `code-verified` | 方法附方法体，参数附配置或资源。类名、API 名仅作线索 |
+| `derived-from-code` | 仅由代码或数据推导，无实机参照。单列待抽查 |
+| `inferred` / `unverified` | 推断 / 未验证 |
 
 ## 验证只证明自己的范围
 
-- 构建通过只证明能构建，不证明画面与玩法正确。
-- 规则测试或求解通关只证明该模型下可解，不证明原版或 Demo 实机可通关。
-- 数据已导入只证明数据在，不证明玩法已支持。
-- 截图一致只证明该状态外观一致，不证明交互、动效、过渡正确。
-- Web 通过只证明 Web，不证明小游戏与真机表现、性能。
-- 预设状态、跳关、模拟广告或内购只证明注入或模拟分支，不证明自然推进或真实交易，并要单独标注。
+| 已验证 | 另验 |
+|---|---|
+| 构建成功 | 画面、玩法 |
+| 规则测试或求解通过（限该模型） | 原版与 Demo 实机通关 |
+| 数据导入 | 机制支持 |
+| 同态截图一致 | 交互、动效、过渡 |
+| Web 通过 | 小游戏及真机表现、性能 |
+| 预设、跳关、模拟广告或内购（单独标注对应分支） | 自然推进、真实交易 |
 
-缺口留在清单里，不猜测补齐。只有明确批准保留的差异才标为“有意差异”。
+缺口留清单，不猜测补齐。仅明确批准保留的差异标“有意差异”。
 
 ## 记录字段
 
-`source`（original / demo / derived）· `app_version` · `device_group`（按真实来源，Mac 宽屏不是 iPhone）· `capture_method` · `state` · `action` · `file` · `source_time_s` · `claim` · `grade` · `limitations`
+[records evidence](checks.md#记录) 核对 JSON。记录 `source`（original / demo / derived）、`app_version`、真实 `device_group`、`capture_method`、`state`、`action`、`file`、`source_time_s`、`claim`、`grade`、`limitations`。
 
-镜像窗口采样与录屏帧率不等于手机原生分辨率或引擎时钟，不能据此声称取得了原始动效参数。
+Mac 宽屏不作 iPhone。镜像采样和录像帧率不能代替原生分辨率、引擎时钟或原始动效参数。
