@@ -2,7 +2,9 @@
 
 图鉴是本机 Web 应用，集中展示项目的素材、关卡、实机记录等内容。代码留在各项目。
 
-需要检索时再建。已有图鉴按本次范围增量更新。
+全量提取启动后、进入 gktlab-replica-implement 前，按[图鉴选择](../../main/references/flow.md#图鉴选择)询问用户是否并行开发图鉴。沿用已有决定。用户同意后另开会话开发或更新图鉴，与提取、实现并行。
+
+先读盘点清单，接入首批可用资源。随着提取和采集推进，逐批增量同步。尚未恢复的页面、场景和引用关系标为待验证，后续补齐。已有图鉴复用代码和稳定条目 ID。
 
 接入证据目录，遵循 [gallery-schema.md](gallery-schema.md) 和 [gallery-ui.md](gallery-ui.md)。用户要求关卡页时另附 [level-gallery.md](level-gallery.md)。
 

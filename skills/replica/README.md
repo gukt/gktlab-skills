@@ -51,11 +51,15 @@ flowchart TD
     inventory -->|清单与已知缺口齐备| extract[全量提取]
     survey -->|确认原版版本与入口| choice{现在并行试玩？}
     choice -.->|用户同意| playtest["gktlab-replica-playtest"]
+    extract -->|提取启动后| gallery-choice{现在并行开发图鉴？}
+    gallery-choice -.->|用户同意| gallery[本机图鉴开发与增量接入]
+    extract -.->|逐批同步资源| gallery
+    playtest -.->|逐批同步证据| gallery
     extract -->|按资源类别交接| implement["gktlab-replica-implement<br/>共享依赖与样本验证"]
     implement -->|该类别的资源样本通过验证| expand[按路径扩展]
     playtest -.-> ui-polish["gktlab-replica-ui-polish"]
     expand --> ui-polish
-    ui-polish --> freeze{baseline-freeze}
+    ui-polish --> freeze{基线冻结}
     ui-polish -.-> platform-adapt["gktlab-replica-platform-adapt"]
     freeze -.-> iaa-design["gktlab-replica-iaa-design"]
     iaa-design --> iaa-implement["gktlab-replica-iaa-implement"]
