@@ -32,7 +32,7 @@ description: 初始化 Replica 项目，接续已有项目，或只读检查项�
 | 文件 | 写什么 |
 | --- | --- |
 | `README.md` | 项目目标，链接到术语表、范围决策和交互路径表。有可运行入口后再补启动命令。 |
-| `.gitignore` | 按[目录约定](../main/references/artifacts.md)忽略本地数据和产物，保留用户指定的例外。 |
+| `.gitignore` | 按[目录约定](../main/references/artifacts.md#目录约定)忽略本地数据和产物，保留用户指定的例外。 |
 | `GLOSSARY.md` | 按[术语约定](../main/references/glossary/README.md)填入游戏名、玩法简介和默认术语。 |
 | `docs/adr/0001-scope.md` | 记录上一步的决定和待定项。 |
 | `docs/replica/interaction-paths.md` | 按[初始表头](../main/references/interaction-paths.md#初始表头)建表。旧表按[接续规则](../main/references/interaction-paths.md#接续旧表)处理。没有依据时只写表头。 |

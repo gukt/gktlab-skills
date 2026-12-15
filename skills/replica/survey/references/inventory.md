@@ -12,4 +12,4 @@
 
 派生产物存入 `data/extracted/`。按来源文件和对象 ID 建索引，能从页面查依赖，也能从共享资源查受影响页面。
 
-在 [manifest](../../main/references/artifacts.md#manifestjson) 按类核对已发现、成功、失败和跳过数量。单列未读文件和未知总量。记录远程配置、资源加载入口和本地缓存来源。缺口按[交接规则](../../main/references/interaction-paths.md#缺口交接)处理。
+按[产物清单](../../main/references/artifacts.md#产物清单)的要求，在 `data/manifest.json` 中按类核对已发现、成功、失败和跳过数量。单列未读文件和未知总量。记录远程配置、资源加载入口和本地缓存来源。缺口按[交接规则](../../main/references/interaction-paths.md#缺口交接)处理。

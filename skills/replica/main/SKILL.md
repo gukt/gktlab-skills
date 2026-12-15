@@ -13,4 +13,4 @@ description: 游戏复刻总入口。按交互路径调度各技能，跟踪验�
 - 各技能开始和结束时简报进度、缺口和下一步。单独调用只报结果。每次最多 8 行。
 - 阶段结束时附运行入口、验收结果、未覆盖项和待定发布范围。
 
-按需查阅：[术语](references/glossary/README.md) · [证据](references/evidence.md) · [产物](references/artifacts.md) · [图鉴](../implement/references/gallery.md) · [性能](references/perf.md) · [发布闸门](references/release-gate.md)
+按需查阅：[术语](references/glossary/README.md) · [证据](references/evidence.md) · [产物管理规范](references/artifacts.md) · [图鉴](../implement/references/gallery.md) · [性能](references/perf.md) · [发布闸门](references/release-gate.md)

@@ -14,7 +14,7 @@ description: 检查已基准验收的 Baseline 页面和动效，修复差异并
 
 ## 先检查，再按需修复
 
-1. 核对 `docs/replica/gaps.md` 和已有报告。[指纹](../main/references/artifacts.md#退场与复用)、设备和状态匹配且满足精修判据的证据直接复用。只补查未覆盖项和受影响项。
+1. 核对 `docs/replica/gaps.md` 和已有报告。按[产物复用规则](../main/references/artifacts.md#产物复用)核对证据。指纹、设备和状态均匹配，且证据满足精修判据时，直接复用。只补查未覆盖项和受影响项。
 2. 用 `gktlab-replica-compare` 比较同设备、同状态的无损 PNG。按[动效验收](references/source-animation.md)核对参数与播放效果。
 3. 核对入口、操作反馈、返回和异常分支。
 4. 沿用项目精修容差。多页同类差异按[缺口交接](../main/references/interaction-paths.md#缺口交接)修共享项并复查。缺判据时只确认有争议的项。

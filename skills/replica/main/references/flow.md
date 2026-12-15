@@ -50,7 +50,7 @@ flowchart TD
 图中的 `build` 汇合本次选中的分支。只做平台适配时，无需等 IAA 或换皮。
 内部试跑可以提前做。发布变体要核对冻结版本、目标平台和最终的产品与皮肤配置。
 
-1. 用 `build` 核对构建指纹。完全匹配才复用，否则重新构建。
+1. 用 `build` 按[产物复用规则](artifacts.md#产物复用)核对构建指纹和产物 SHA。两者均与上次回执一致才复用，否则重新构建。
 2. 用 `platform-adapt` 的布局检查验收该包。先做能在本地完成的回归，再用 `platform-polish` 做真机验收。只能在设备验证的项在此补齐。
 3. 主入口执行 `variant-regression`，按[组合回归](interaction-paths.md#组合回归)汇总回执。提审和发布遵守[发布闸门](release-gate.md)。
 

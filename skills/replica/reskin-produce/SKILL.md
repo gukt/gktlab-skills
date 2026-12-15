@@ -29,7 +29,7 @@ id: stable-id
 kind: image | text | audio | font | anim
 path: ...
 origin: original | generated | derived | handmade | provided   # provided = 用户提供
-status: candidate | active | superseded | deleted   # 同 artifacts.md；被替换用 replaced_by 表达
+status: candidate | active | superseded | deleted
 replaced_by: null
 used_in: []            # 脚本扫描得出，未被引用即“未使用”
 retired_reason: ""
@@ -37,7 +37,7 @@ license_note: ""
 generation: {prompt: ..., model: ..., seed: ...}   # origin=generated 时
 ```
 
-寿命见 [artifacts.md](../main/references/artifacts.md)。本技能建条目并写 `candidate` / `active`；`gktlab-replica-reskin-swap` 在替换与退场时写 `superseded`、`replaced_by`、`retired_reason` 并移入 `art/retired/`。
+素材按[产物生命周期](../main/references/artifacts.md#生命周期)管理。本技能建条目并写 `candidate` / `active`。`gktlab-replica-reskin-swap` 在替换与退场时写 `superseded`、`replaced_by`、`retired_reason` 并移入 `art/retired/`。
 
 ## 边界
 
