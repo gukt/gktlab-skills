@@ -297,8 +297,8 @@ class Write(unittest.TestCase):
         plan = self.call("setup", "plan", ".", "--summary", "G")
         self.call("setup", "apply", ".", "--summary", "G", "--plan", plan["plan_sha256"])
         ignored = [
-            "gallery/.cache/catalog.json",
-            "data/captures/batch-01/manifest.json",
+            ".cache/gallery/catalog.json",
+            "data/captures/iphone13/manifest.json",
             "prototypes/page/output/build/index.html",
             "prototypes/page/.work/log.txt",
             "prototypes/page/node_modules/pkg/index.js",

@@ -1,6 +1,6 @@
 # 工程接入
 
-复用[全量提取](../../survey/references/inventory.md#全量提取)的成果。缺输入时按[工具选择](../../survey/references/tools.md)补相关项。保留来源 ID 到工程对象的映射。
+复用[全量提取](../../survey/references/inventory.md#全量提取)的成果。缺输入时按[工具选择](../../survey/references/tools.md)补相关项。保留来源 ID 到工程对象的映射。工程接入时，可重建的中间数据必须按[缓存规则](../../main/references/artifacts.md#可重建中间数据)放在项目根目录 `.cache/` 下。
 
 ## 恢复验证
 

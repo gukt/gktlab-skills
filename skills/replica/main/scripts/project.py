@@ -26,7 +26,7 @@ GLOSSARY = REFERENCES / "glossary"
 README_LINKS = ("glossary", "scope", "paths", "toolchain")
 IGNORE = (
     "/data/\n/artifacts/\n/.work/\n/.cache/\n/.locks/\n"
-    "/gallery/.cache/\n/gallery/dist/\n/gallery/node_modules/\n"
+    "/gallery/dist/\n/gallery/node_modules/\n"
     "/prototypes/*/output/\n/prototypes/*/.work/\n/prototypes/*/node_modules/\n"
     "/prototypes/*/game/[Ll]ibrary/\n/prototypes/*/game/[Tt]emp/\n"
     "/prototypes/*/game/[Oo]bj/\n/prototypes/*/game/[Ll]ogs/\n"

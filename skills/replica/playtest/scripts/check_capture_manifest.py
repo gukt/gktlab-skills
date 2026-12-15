@@ -17,6 +17,8 @@ MEDIA = {".png", ".jpg", ".jpeg", ".webp", ".mp4", ".mov", ".webm"}
 
 
 def check_metadata(row):
+    if "batch" in row and (not isinstance(row["batch"], str) or not row["batch"].strip()):
+        raise ValueError("expected a nonempty batch ID")
     scenes = row.get("scenes")
     if scenes is not None and (not isinstance(scenes, list) or any(not isinstance(s, str) for s in scenes)):
         raise ValueError("scenes must be an array of strings")
@@ -73,7 +75,7 @@ def check(manifest):
                 or "\\" in name
                 or ".." in Path(name).parts
             ):
-                raise ValueError("expected a batch-relative file")
+                raise ValueError("expected a device-relative file")
             path = (root / name).resolve()
             if not path.is_relative_to(root) or not path.is_file() or path.suffix.lower() not in MEDIA:
                 raise ValueError(f"missing, external or unsupported file: {name}")

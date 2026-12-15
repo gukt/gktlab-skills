@@ -1,18 +1,19 @@
 # 证据与媒体
 
-原版实机和用户提供的原版参考放 `data/captures/<批次>/{screenshots,videos,clips,receipts}/`。来源、设备和采集方式写入清单，不加 playtest 层。接续先核对现有批次。旧项目未经迁移沿用原址，避免拆批。迁移前确认已停录，整批移动，核对文件哈希并同步采集脚本、图鉴和文档引用。正式工程 Demo 放 `artifacts/demo-media/`，比较图放 `artifacts/comparison/`。[独立原型](prototypes.md)的媒体、比较和回执集中到 `prototypes/<名称>/output/`，沿用本页的清单格式与验证规则，图鉴直接引用原型位置。
+原版实机和用户提供的原版参考放 `data/captures/<设备>/{screenshots,videos,clips,receipts}/`。来源、设备和采集方式写入清单，不加 playtest 层。同一设备跨日期、跨批次复用同一目录，如 `iphone13/`。同型号多台设备用稳定后缀区分。设备不明的参考资料单独归档，保留来源限制。旧项目未经迁移沿用原址，避免拆批。迁移前确认已停录，按设备合并清单，保留批次和回执。先排查同名文件，禁止覆盖。核对迁移前后哈希并同步采集脚本、图鉴和文档引用。正式工程 Demo 放 `artifacts/demo-media/`，比较图放 `artifacts/comparison/`。[独立原型](prototypes.md)的媒体、比较和回执集中到 `prototypes/<名称>/output/`，沿用本页的清单格式与验证规则，图鉴直接引用原型位置。
 
 从外部导出后立即移入项目，核对前后 SHA-256，保留路径映射。文档和图鉴只引用项目路径。
 
 ## 采集清单
 
-批次根 `manifest.json` 用 JSON 数组，每文件一条，按路径合并，保留原证据字段。
+设备目录根 `manifest.json` 用 JSON 数组，每文件一条，按路径合并，保留原证据字段。
 
-- 必填 `file`（批次内唯一相对路径，正斜杠）、`bytes`、`sha256`、`source`。原版真机用 `original-device`，仅此计原版真机覆盖。设备未核实的原版参考用 `original-reference`。项目用 `project-device`、`project-web` 或 `project-editor`。
+- 必填 `file`（设备目录内唯一相对路径，正斜杠）、`bytes`、`sha256`、`source`。原版真机用 `original-device`，仅此计原版真机覆盖。设备未核实的原版参考用 `original-reference`。项目用 `project-device`、`project-web` 或 `project-editor`。
 - 采集方式写 `captureMethod`。用户供图按画面来源归类，保留 `limitations`。来源不明先核实。
-- 已知时填 `title`、`date`（YYYY-MM-DD）、`capturedAt`（带时区）、`platform`、`device`、`build`、`level`（正整数）、`state`、`scenes`（字符串数组）。确认开局棋盘才标 `initial-board`。裁剪或转码保留 `sourceFile`、`sourceSha256` 和处理回执。
+- 新采集逐条记录 `device`、`date`（YYYY-MM-DD）和 `batch`（稳定的批次 ID）。切片沿用原片的设备、日期和批次。旧记录或外部参考缺信息时保留已知字段并注明限制。
+- 已知时填 `title`、`capturedAt`（带时区）、`platform`、`build`、`level`（正整数）、`state`、`scenes`（字符串数组）。确认开局棋盘才标 `initial-board`。裁剪或转码保留 `sourceFile`、`sourceSha256` 和处理回执。
 
-入库前运行 `python3 <playtest技能目录>/scripts/check_capture_manifest.py <实际批次目录>/manifest.json`。按报错修正来源、路径、元数据或文件并复验，已接图鉴再核对读取结果。校验后仍须视觉复核。
+入库前运行 `python3 <playtest技能目录>/scripts/check_capture_manifest.py <实际设备目录>/manifest.json`。按报错修正来源、路径、元数据或文件并复验，已接图鉴再核对读取结果。校验后仍须视觉复核。
 
 ## 每份证据能回答
 
@@ -46,4 +47,4 @@
 
 记实际服务的 index 与引用 bundle 的 SHA，外置资产另列清单。资产指纹注明采样范围和模式。浏览器缓存及已加载资源单独核对，未验写入限制。
 
-按需用 `gktlab-replica-playtest/scripts/media_manifest.py` 将 SHA-256、大小、ffprobe 元数据写入 `receipts/media-probe.json`，禁止覆盖批次清单。可解析仍须观看关键内容。
+按需用 `gktlab-replica-playtest/scripts/media_manifest.py` 将 SHA-256、大小、ffprobe 元数据写入 `receipts/<批次>.json`，禁止覆盖设备清单。可解析仍须观看关键内容。

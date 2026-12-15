@@ -47,6 +47,12 @@ class Captures(unittest.TestCase):
                 ]
             )
 
+    def test_batch_metadata(self):
+        self.verify([dict(self.row, batch="2026-12-12-01", device="iPhone 13", date="2026-12-12")])
+        for invalid in (" ", None, 1):
+            with self.assertRaisesRegex(ValueError, "batch ID"):
+                self.verify([dict(self.row, batch=invalid)])
+
     def test_duplicate_source(self):
         self.manifest.write_text('[{"source":"demo","source":"original-device"}]')
         with self.assertRaisesRegex(ValueError, "duplicate"):
