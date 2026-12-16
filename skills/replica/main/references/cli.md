@@ -1,6 +1,6 @@
 # Replica 命令行工具
 
-`$R` 指向 [replica.py](../scripts/replica.py)，Python 3.10+。输出 JSON，退出码 0 通过、1 有差异、2 输入或读取失败。JSON 可传 `-` 读标准输入，路径相对当前目录。沿用现有数据，可临时转换输入。旧格式不兼容时按原规则核对，不迁移项目。
+Python 3.10+。`$R` 为 [replica.py](../scripts/replica.py) 的绝对路径。输出 JSON，退出码 0 通过、1 有差异、2 输入或读取失败。JSON 可传 `-` 读标准输入，路径相对当前目录。沿用现有数据，可临时转换输入。旧格式不兼容时按原规则核对，不迁移项目。
 
 只读命令可直接运行。写入命令先预览，再按计划哈希应用。命令校验范围见[校验规则](validation.md)。
 
@@ -66,7 +66,7 @@ python3 "$R" check-freeze interaction-paths.csv review.json
 
 ## 写入前提
 
-写入使用 POSIX 文件锁。`$R` 为 [replica.py](../scripts/replica.py) 绝对路径，`$T` 为项目的 `interaction-paths.csv`。按[路径表](interaction-paths.md)核实角色、报告、缺口与授权。仅在已确认范围内按预览参数应用，快照过期先重读、合并。
+写入使用 POSIX 文件锁。`$T` 指向项目的 `interaction-paths.csv`。按[路径表](interaction-paths.md)核实角色、报告、缺口与授权。仅在已确认范围内按预览参数应用，快照过期先重读、合并。
 
 ## 初始化
 

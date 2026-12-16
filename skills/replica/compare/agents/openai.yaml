@@ -1,6 +1,6 @@
 interface:
   display_name: "[gktlab] Replica Compare"
-  short_description: "在相同状态下对比两个版本，出三栏对比报告"
-  default_prompt: "使用 $gktlab-replica-compare，同态对齐后比较并输出原版、修复后、修复前三栏对比。"
+  short_description: "对齐状态后比较画面与交互，按对象输出两栏或三栏报告"
+  default_prompt: "使用 $gktlab-replica-compare，对齐状态。修复对比列原版、修复后、修复前，变体对比列参考、当前。"
 policy:
   allow_implicit_invocation: false

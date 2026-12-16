@@ -40,14 +40,14 @@ data/captures/
 
 设备目录根 `manifest.json` 用 JSON 数组，每文件一条，按路径合并，保留原证据字段。
 
-- 必填 `file`（设备目录内唯一相对路径，正斜杠）、`bytes`、`sha256`、`source`。原版真机用 `original-device`，仅此计原版真机覆盖。设备未核实的原版参考用 `original-reference`。项目用 `project-device`、`project-web` 或 `project-editor`。
+- 必填 `file`（设备目录内唯一相对路径，正斜杠）、`bytes`、`sha256`、`source`。原版真机用 `original-device`，仅此计原版真机覆盖。模拟器和设备未核实的原版参考用 `original-reference`。模拟器在 `captureMethod` 和 `limitations` 中注明。项目用 `project-device`、`project-web` 或 `project-editor`。
 - 采集方式写 `captureMethod`。用户供图按画面来源归类，保留 `limitations`。来源不明先核实。
 - 新采集逐条记录 `device`、`date`（YYYY-MM-DD）和 `batch`（稳定的批次 ID）。切片沿用原片的设备、日期和批次。旧记录或外部参考缺信息时保留已知字段并注明限制。
 - 已知时填 `title`、`capturedAt`（带时区）、`platform`、`build`、`level`（正整数）、`state`、`scenes`（字符串数组）。确认开局棋盘才标 `initial-board`。裁剪或转码保留 `sourceFile`、`sourceSha256` 和处理回执。
 
 入库前运行 `python3 <playtest技能目录>/scripts/check_capture_manifest.py <实际设备目录>/manifest.json`。按报错修正来源、路径、元数据或文件并复验，已接图鉴再核对读取结果。校验后仍须视觉复核。
 
-## 每份证据能回答
+## 证据范围
 
 按[证据字段](evidence.md#记录字段)记录，另附方向与视口。每条注明真实设备组、状态、操作、原片时间点及限制。
 

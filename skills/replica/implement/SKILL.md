@@ -1,17 +1,17 @@
 ---
 name: gktlab-replica-implement
-description: 按约定范围实现 Baseline，逐条验收玩法、关卡、界面和动效。提供调试控制台，按需维护图鉴。不操作真机。点名使用。
+description: 实现复刻基线、调试控制台，逐条验收玩法、关卡和界面，按需更新图鉴。点名使用，不操作真机或模拟器。
 ---
 
 # 复刻工程
 
-按[项目工具选型](../survey/references/tool-selection.md#项目记录)复用工程接入工具，首次选用、换版或验证结果变化时更新记录。新增或调整脚本按[项目工具](../main/references/project-tools.md)分组登记。
+复用[已验证工具](../survey/references/tool-selection.md#项目记录)，首次选用、换版或结果变化时更新记录。新增或调整脚本按[项目工具](../main/references/project-tools.md)分组登记。
 
-按范围 ADR 和已定引擎在 `game/` 实现 Baseline。独立恢复验证样本放入 [prototypes](../main/references/prototypes.md)，只接入该原型需要的资源。沿用本次素材授权，补录 ADR，缺授权再问。沿用 [GLOSSARY.md](../main/references/glossary/README.md)，首次引入关卡工具只补已启用能力。
+按范围 ADR 和已定引擎在 `game/` 实现基线。素材授权补记 ADR，缺授权再问。[原型](../main/references/prototypes.md)只接所需资源。[术语表](../main/references/glossary/README.md)只补已启用的关卡工具。
 
-1. 复用工程和 survey 盘点、依赖索引。单项只补相关依赖。[行为与入口分析](references/reverse-engineering.md)可与提取并行，留代码证据，新入口追加到[CSV 路径表](../main/references/interaction-paths.md#分工)。
-2. 先接共享项，[代表样本通过](references/asset-integration.md#恢复验证)再按路径扩展。按需读[动效](references/animation-and-vfx.md)、[道具](references/boosters.md)，沿用[图鉴选择](../main/references/workflow.md#图鉴选择)，已有图鉴随资源与证据增量更新。需要首次创建时按该选择询问，不重复询问。
-3. 实机证据随到随用，先做代码和配置明确的部分。**不操作真机或模拟器**。缺实测在缺口列注明“需补采”交试玩。代码推导标 `derived-from-code`，其余标 `unverified`，记入 `docs/replica/risks.md`。
+1. 复用工程和 survey 盘点、依赖索引。单项只补相关依赖。[行为与入口分析](references/reverse-engineering.md)可与提取并行，留代码证据，新入口追加到[交互路径表](../main/references/interaction-paths.md#分工)。
+2. 先接共享项，[代表样本通过](references/asset-integration.md#恢复验证)再按路径扩展。按需读[动效](references/animation-and-vfx.md)和[道具](references/boosters.md)。已有图鉴随资源和证据更新，首次创建遵循[图鉴选择](../main/references/workflow.md#并行选择)。
+3. 先实现代码和配置明确的部分，收到实机证据再核对。**不操作真机或模拟器**。缺实测在缺口列注明“需补采”交试玩。代码推导标 `derived-from-code`，其余标 `unverified`，记入 `docs/replica/risks.md`。
 
 ## 单条验收
 

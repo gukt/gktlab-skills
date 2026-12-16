@@ -78,5 +78,5 @@ flowchart TD
     iaa-implement --> build
     reskin-swap --> build
     build --> platform-polish["gktlab-replica-platform-polish"]
-    platform-polish --> regression{variant-regression}
+    platform-polish --> regression{组合回归}
 ```
