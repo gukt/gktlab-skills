@@ -18,6 +18,6 @@
 对齐有两层，分开判断。
 
 1. **代码对齐，必须 100%**：当前验收范围内的每条规则，都读到了原版方法体或配置，工程里的实现与它逐条一致。清单里没有“未扫描”和“未解释”的项。
-2. **实机核对，尽量覆盖**：`gktlab-replica-playtest` 采到实机证据的规则，要与实机行为一致。没有实机证据的规则，标 `derived-from-code`，写进 `docs/replica/risks.md`，等有机会再抽查。
+2. **实机核对，尽量覆盖**：`gktlab-replica-playtest` 采到实机证据的规则，要与实机行为一致。未实测的运行结果按[证据等级](../../main/references/evidence.md#等级)标 `derived-from-code`，写进 `docs/replica/risks.md`，等有机会再抽查。
 
 已确认的偏差记入 `docs/replica/gaps.md`，修复后复查。未解决时对应项保留未通过。

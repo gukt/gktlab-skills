@@ -6,7 +6,7 @@ import subprocess
 from pathlib import PurePosixPath
 
 from interaction_paths import freeze, inspect_table
-from record_validation import text, unique_object
+from record_validation import unique_object
 
 
 def git(*args):
@@ -39,15 +39,9 @@ def verify(args):
     table = inspect_table(read(args.snapshot), csv_file=args.snapshot.lower().endswith(".csv"))
     review = json.loads(read(args.review), object_pairs_hook=unique_object)
     result = freeze(table, review)
-    ids = review.get("evidence_ids")
-    if not isinstance(ids, list) or not all(map(text, ids)):
-        raise ValueError("expected frozen evidence_ids")
-    for key, facts in review["paths"].items() if isinstance(review.get("paths"), dict) else ():
-        if (
-            isinstance(facts, dict)
-            and facts.get("capture_required")
-            and facts.get("capture_verified") not in ids
-        ):
-            result["issues"].append(f"{key}: missing frozen evidence ID")
+    if result["outside_scope"] and "excluded" not in review:
+        result["issues"].append("unreviewed paths outside baseline scope")
+    if "evidence_ids" not in review:
+        result["issues"].append("missing frozen evidence_ids")
     result.update(commit=commit, eligible=not result["issues"])
     return result

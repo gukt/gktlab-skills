@@ -315,7 +315,10 @@ class Write(unittest.TestCase):
         ]
         result = subprocess.run(
             ["git", "check-ignore", "--no-index", "--", *ignored, *tracked],
-            cwd=self.root, capture_output=True, text=True, check=False,
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(set(result.stdout.splitlines()), set(ignored))
@@ -437,8 +440,9 @@ class Write(unittest.TestCase):
         self.call("setup", "inspect", ".")
         self.call("paths", "inspect", self.table)
         self.assertEqual(snapshot(), before)
-        self.change("invalidate", str(self.table), "--actor", "build", "--variant", "Web",
-                    "--reason", "替换构建")
+        self.change(
+            "invalidate", str(self.table), "--actor", "build", "--variant", "Web", "--reason", "替换构建"
+        )
         row = self.call("paths", self.table)["paths"]["A"]["cells"]
         self.assertEqual(row["Web·平台"], "—")
         self.assertEqual(row["Web·回归"], "待回归")
@@ -473,11 +477,23 @@ class Write(unittest.TestCase):
             "platform": "真机已验证",
         }
         file = self.root / "receipt.json"
-        plan = {"variant": spec["variant"], "legacy_column": "V",
-                "paths": {"A": {"checks": ["布局"], "platform": "真机已验证", "ads": False}}}
+        plan = {
+            "variant": spec["variant"],
+            "legacy_column": "V",
+            "paths": {"A": {"checks": ["布局"], "platform": "真机已验证", "ads": False}},
+        }
         target = self.root / "scope.json"
         target.write_text(json.dumps(plan))
-        args += ["--receipt", "receipt.json", "--spec", "spec.json", "--artifact", "dist", "--scope", "scope.json"]
+        args += [
+            "--receipt",
+            "receipt.json",
+            "--spec",
+            "spec.json",
+            "--artifact",
+            "dist",
+            "--scope",
+            "scope.json",
+        ]
         receipt.update(gaps=[])
         file.write_text(json.dumps(receipt))
         self.call("paths", *args, code=2)
@@ -493,20 +509,24 @@ class Write(unittest.TestCase):
             file.write_text(json.dumps(receipt | bad))
             self.call("paths", *args, code=2)
         file.write_text(json.dumps(receipt))
-        for bad in [{"variant": dict(spec["variant"], platform="ios")}, {"legacy_column":"X"}, {"paths":{}}]:
+        for bad in [
+            {"variant": dict(spec["variant"], platform="ios")},
+            {"legacy_column": "X"},
+            {"paths": {}},
+        ]:
             target.write_text(json.dumps(plan | bad))
             self.call("paths", *args, code=2)
         # A canonical column cannot be remapped to a different build.
         wrong = "baseline-ios-default"
         self.table.write_text(self.table.read_text().replace("V·", wrong + "·"))
         target.write_text(json.dumps(plan | {"legacy_column": wrong}))
-        file.write_text(json.dumps(receipt | {"column":wrong}))
+        file.write_text(json.dumps(receipt | {"column": wrong}))
         self.call("paths", *(v.replace("V·", wrong + "·") for v in args), code=2)
         self.table.write_text(header + A + " 真机已验证 | 未验 |")
         plan["paths"]["A"]["ads"] = True
         target.write_text(json.dumps(plan))
         for mode in ["mock", "placeholder"]:
-            file.write_text(json.dumps(receipt | {"ads":mode}))
+            file.write_text(json.dumps(receipt | {"ads": mode}))
             self.call("paths", *args, code=2)
         receipt["ads"] = "real"
         file.write_text(json.dumps(receipt))
@@ -519,7 +539,7 @@ class Write(unittest.TestCase):
         receipt.update(result="已移除", decision="ADR1")
         file.write_text(json.dumps(receipt))
         self.call("paths", *args, code=2)
-        plan["paths"]["A"] = {"decision":"ADR1", "checks":["入口", "返回", "奖励", "存档"]}
+        plan["paths"]["A"] = {"decision": "ADR1", "checks": ["入口", "返回", "奖励", "存档"]}
         target.write_text(json.dumps(plan))
         receipt.update(checks=dict.fromkeys(["入口", "返回", "奖励", "存档"], True))
         file.write_text(json.dumps(receipt))
@@ -555,8 +575,16 @@ class Write(unittest.TestCase):
         self.change(*edit, "--set", "直达=是", "--set", "实现=基准验收")
         self.change(*edit[:-1], "playtest", "--set", "采集=已采集", "--set", "动态证据=E1")
         self.change(*edit[:-1], "ui-polish", "--set", "精修=已通过 R1")
-        self.change(*edit[:-1], "platform-adapt", "--init-variant", "Web", "--set",
-                    "Web·平台=平台已构建", "--receipt", "R")
+        self.change(
+            *edit[:-1],
+            "platform-adapt",
+            "--init-variant",
+            "Web",
+            "--set",
+            "Web·平台=平台已构建",
+            "--receipt",
+            "R",
+        )
         self.change("invalidate", "paths.csv", "--actor", "build", "--variant", "Web", "--reason", "换包")
         table = self.call("paths", "paths.csv")
         row = table["paths"]["A"]["cells"]
@@ -565,6 +593,7 @@ class Write(unittest.TestCase):
         self.assertIn("换包", row["维护记录"])
         self.assertIn("直达", self.table.read_text().splitlines()[0])
         from test_paths import scope
+
         (self.root / "proof.json").write_text(json.dumps(scope(table)))
         self.assertTrue(self.call("check-freeze", "paths.csv", "proof.json")["eligible"])
 
@@ -572,7 +601,7 @@ class Write(unittest.TestCase):
         import interaction_path_csv
 
         self.table = self.root / "paths.csv"
-        source = '\ufeff' + ','.join(interaction_path_csv.FIELDS) + ',备注,缺口\r\n'
+        source = "\ufeff" + ",".join(interaction_path_csv.FIELDS) + ",备注,缺口\r\n"
         row = 'A,开局,—,1,待采集,未实现,否,待精修,—,—,"一,二\r\n三",需补采录像\r\n'
         self.table.write_bytes((source + row).encode())
         self.change("update", "paths.csv", "--actor", "implement", "--id", "A", "--set", "实现=已实现")
@@ -584,6 +613,7 @@ class Write(unittest.TestCase):
 
     def test_csv_shared_requests(self):
         import interaction_path_csv as csv
+
         self.table = self.root / "paths.csv"
         self.table.write_text(csv.write([]))
         args = ["update", self.table, "--id", "A", "--actor"]
@@ -609,19 +639,133 @@ class Write(unittest.TestCase):
         self.table.write_text(HEADER + A)
         review = scope(inspect_table(HEADER + A))
         review["evidence_ids"] = ["E1"]
-        (self.root/"review.json").write_text(json.dumps(review))
+        (self.root / "review.json").write_text(json.dumps(review))
         git("add", ".")
         git("-c", "user.name=test", "-c", "user.email=test@example.org", "commit", "-qm", "fixture")
         commit = git("rev-parse", "HEAD")
-        (self.root/"adr.md").write_text(f"baseline-v1 {commit}")
+        (self.root / "adr.md").write_text(f"baseline-v1 {commit}")
         args = ["verify-baseline", "adr.md", "baseline-v1", commit, "paths.md", "review.json"]
         self.call(*args, code=2)
         git("tag", "baseline-v1")
         self.table.write_text("changed")
         self.assertTrue(self.call(*args)["eligible"])
-        (self.root/"adr.md").write_text("baseline-v10 " + commit)
+        (self.root / "adr.md").write_text("baseline-v10 " + commit)
         self.call(*args, code=2)
         git("add", "paths.md")
         git("-c", "user.name=test", "-c", "user.email=test@example.org", "commit", "-qm", "other")
         git("tag", "-f", "baseline-v1")
         self.call(*args, code=2)
+
+    def test_stack_ignore_rules(self):
+        for engine, expected in [("unity", "[Ll]ibrary"), ("cocos", "temp"), ("web", "dist")]:
+            plan = self.call("setup", "plan", ".", "--engine", engine, "--summary", "G")
+            self.assertIn(f"/game/{expected}/", plan["create"][".gitignore"])
+            self.assertNotIn("/game/assets/", plan["create"][".gitignore"])
+        (self.root / "game").mkdir()
+        (self.root / "game/package.json").write_text("{}")
+        plan = self.call("setup", "plan", ".", "--summary", "G")
+        self.assertIn("/game/node_modules/", plan["create"][".gitignore"])
+        (self.root / ".gitignore").write_text("mine")
+        plan = self.call("setup", "plan", ".", "--engine", "cocos")
+        self.assertNotIn(".gitignore", plan["create"])
+        self.assertIn("/game/temp/", plan["ignore_suggestions"])
+
+    def test_csv_lifecycle(self):
+        from test_paths import scope
+
+        setup = [".", "--summary", "临时样本"]
+        token = self.call("setup", "plan", *setup)["plan_sha256"]
+        self.call("setup", "apply", *setup, "--plan", token)
+        self.table = self.root / "docs/replica/interaction-paths.csv"
+        args = ["update", self.table, "--id", "A", "--actor"]
+        self.change(*args, "implement", "--add", "--set", "交互路径=首页 → 开局")
+        self.change(*args, "implement", "--set", "实现=已实现", "--set", "缺口=需补采 录像")
+        self.change(*args, "playtest", "--set", "动态证据=E1", "--set", "采集=已采集")
+        self.change(*args, "implement", "--set", "实现=基准验收", "--set", "直达=是")
+        self.change(*args, "ui-polish", "--set", "精修=已通过 R1")
+
+        def review(code):
+            facts = scope(self.call("paths", self.table))
+            (self.root / "review.json").write_text(json.dumps(facts))
+            return self.call("check-freeze", self.table, "review.json", code=code)
+
+        self.assertFalse(review(1)["eligible"])
+        self.change(*args, "implement", "--set", "缺口=—", "--receipt", "run")
+        self.assertTrue(review(0)["eligible"])
+        self.change(
+            *args,
+            "platform-adapt",
+            "--init-variant",
+            "baseline-web-default",
+            "--set",
+            "baseline-web-default·平台=平台已构建",
+            "--receipt",
+            "layout",
+        )
+        for name in ("src", "assets", "config.json", "build.py", "dist"):
+            (self.root / name).write_text(name)
+        import re
+
+        examples = {
+            section.splitlines()[0]: json.loads(match[1])
+            for section in (CLI.parent.parent / "references/cli.md").read_text().split("\n## ")[1:]
+            if (match := re.search(r"```json\n(.*?)```", section, re.DOTALL))
+        }
+        (self.root / "spec.json").write_text(json.dumps(examples["复用"]))
+        (self.root / "scope.json").write_text(json.dumps(examples["组合回归范围"]))
+        receipt = examples["组合回归写入"]
+        receipt["build"] = self.call("identity", "spec.json", "dist")
+        (self.root / "result.json").write_text(json.dumps(receipt))
+        regression = [
+            *args,
+            "main",
+            "--set",
+            "baseline-web-default·回归=已回归",
+            "--receipt",
+            "result.json",
+            "--scope",
+            "scope.json",
+            "--spec",
+            "spec.json",
+            "--artifact",
+            "dist",
+        ]
+        self.change(*regression)
+        (self.root / "dist").write_text("new")
+        self.call("paths", *regression, code=2)
+        self.change(
+            "invalidate",
+            self.table,
+            "--actor",
+            "build",
+            "--variant",
+            "baseline-web-default",
+            "--reason",
+            "换包",
+        )
+        row = self.call("paths", self.table)["paths"]["A"]["cells"]
+        self.assertEqual(row["baseline-web-default·回归"], "待回归")
+        self.assertEqual(row["baseline-web-default·平台"], "—")
+
+    def test_main_can_prepare_without_claiming_results(self):
+        self.table.write_text(HEADER + A + "\n" + B)
+        args = ["update", self.table, "--actor", "main", "--id", "A", "--init-variant", "iaa-web-blue"]
+        self.change(*args)
+        for row in self.call("paths", self.table)["paths"].values():
+            self.assertEqual(row["cells"]["iaa-web-blue·平台"], "—")
+            self.assertEqual(row["cells"]["iaa-web-blue·回归"], "未验")
+        self.change(
+            "invalidate",
+            self.table,
+            "--actor",
+            "iaa-implement",
+            "--id",
+            "A",
+            "--variant",
+            "iaa-web-blue",
+            "--reason",
+            "更新入口",
+        )
+        paths = self.call("paths", self.table)["paths"]
+        self.assertEqual(paths["A"]["cells"]["iaa-web-blue·回归"], "待回归")
+        self.assertEqual(paths["B"]["cells"]["iaa-web-blue·回归"], "未验")

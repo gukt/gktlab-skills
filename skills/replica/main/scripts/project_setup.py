@@ -99,9 +99,34 @@ def glossary(terms):
     return content
 
 
-def git_review(root, files):
+STACK_OUTPUTS = {
+    "unity": ("[Ll]ibrary", "[Tt]emp", "[Oo]bj", "[Ll]ogs", "[Uu]ser[Ss]ettings"),
+    "cocos": ("library", "temp", "local", "build", "node_modules"),
+    "web": ("dist", "node_modules"),
+}
+
+
+def ignore_rules(root, engine):
+    game = root / "game"
+    if not engine:
+        if (game / "ProjectSettings/ProjectVersion.txt").is_file():
+            engine = "unity"
+        elif (game / "project.json").is_file() and (game / "assets").is_dir():
+            engine = "cocos"
+        elif (game / "package.json").is_file():
+            # A package.json alone does not identify the engine or its build directory.
+            return IGNORE + "/game/node_modules/\n"
+    rules = IGNORE.splitlines()
+    for name in STACK_OUTPUTS.get(engine, ()):
+        rules.extend((f"/game/{name}/", f"/prototypes/*/game/{name}/"))
+    return "\n".join(dict.fromkeys(rules)) + "\n"
+
+
+def git_review(root, files, rules):
     samples = [str(files[k].relative_to(root)) for k in files if k != "ignore"]
-    samples.extend(name.strip("/") + "/sample" for name in IGNORE.splitlines())
+    for pattern in rules.splitlines():
+        name = re.sub(r"\[([A-Z])[a-z]\]", r"\1", pattern.strip("/").replace("*", "sample"))
+        samples.append(name + "/sample")
     try:
         if not any((folder / ".git").exists() for folder in (root, *root.parents)):
             return ["未建仓，跳过 Git 忽略检查"]
@@ -129,10 +154,11 @@ def plan(root, args):
     def link(key):
         return quote(os.path.relpath(files[key], files["readme"].parent), safe="/.-_")
 
+    rules = ignore_rules(root, args.engine)
     docs = {
         "readme": f"# {name}\n\n{args.goal or '项目目标待定，按范围决策补齐。'}\n\n"
         f"[术语表]({link('glossary')}) · [范围决策]({link('scope')}) · [交互路径表]({link('paths')}) · [工具选型]({link('toolchain')})\n",
-        "ignore": IGNORE,
+        "ignore": rules,
         "paths": interaction_path_csv.guide(quote(files["paths"].with_suffix(".csv").name)),
         "path_data": interaction_path_csv.write([]),
         "toolchain": (REFERENCES / "toolchain.md").read_text(),
@@ -196,7 +222,10 @@ def plan(root, args):
         required.append("--summary")
     token = hashlib.sha256(canonical([str(root), existing, create])).hexdigest()
     return {
-        "git_check_ignore": git_review(root, files),
+        "git_check_ignore": git_review(root, files, rules),
+        "ignore_suggestions": sorted(set(rules.splitlines()) - set(files["ignore"].read_text().splitlines()))
+        if files["ignore"].exists()
+        else [],
         "create": create,
         "reuse": list(existing),
         "review": notes,
@@ -231,5 +260,7 @@ def setup(args):
             "created": created,
             "reuse": result["reuse"],
             "review": result["review"],
-            "git_check_ignore": git_review(root, discover(root, assignments(args.path))),
+            "git_check_ignore": git_review(
+                root, discover(root, assignments(args.path)), ignore_rules(root, args.engine)
+            ),
         }

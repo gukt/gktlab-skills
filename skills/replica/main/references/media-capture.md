@@ -34,7 +34,7 @@ data/captures/
 
 原版交 playtest。复刻端由执行首次验收或精修的一方在本地 Web、Editor 或桌面构建采集无损截图和录像。目标平台模拟器与开发者工具交 platform-adapt，真机交 platform-polish。均记录构建身份和同状态条件，按实际来源分报。
 
-正式工程的验证截图和录像随回执按[组合和执行 ID](project-layout.md#正式工程产物)分别进 checks 与 comparison，比较图随报告保存。[独立原型](prototypes.md)的媒体、比较和回执集中到 `prototypes/<名称>/output/`，沿用本页的清单格式与验证规则，图鉴直接引用原型位置。
+按[组合和执行 ID](project-layout.md#正式工程产物)归档。正式工程的验证截图和录像随回执进 checks，比较图随报告进 comparison。[独立原型](prototypes.md)的媒体、比较和回执集中到 `prototypes/<名称>/output/`，沿用本页的清单格式与验证规则，图鉴直接引用原型位置。
 
 从外部导出后立即移入项目，核对前后 SHA-256，保留路径映射。文档和图鉴只引用项目路径。
 

@@ -55,6 +55,7 @@ python3 "$R" check-freeze interaction-paths.csv review.json
 ```json
 {
   "table_sha256": "<本次表 SHA>", "adr": "0001-scope.md",
+  "excluded": {}, "evidence_ids": ["E1"],
   "scope_complete": true, "mechanics": true, "console": true,
   "levels_playable": true, "level_counts": true,
   "paths": {
@@ -71,6 +72,8 @@ python3 "$R" check-freeze interaction-paths.csv review.json
 写入使用 POSIX 文件锁。`$T` 指向项目的 `interaction-paths.csv`。按[路径表](interaction-paths.md)核实角色、报告、缺口与授权。仅在已确认范围内按预览参数应用，快照过期先重读、合并。
 
 ## 初始化
+
+引擎已定可传 `--engine unity|cocos|web` 选择 game 下的忽略规则。未指定按现有工程标记判断。已有 .gitignore 只列 `ignore_suggestions`，核对实际目录、现行规则与 Git 例外后再处理。
 
 ```sh
 python3 "$R" setup inspect .
@@ -105,7 +108,8 @@ python3 "$R" paths invalidate "$T" --actor build --variant baseline-web-default 
 | 证据 | 分别追加静态线索和动态证据，旧表沿用 `证据` |
 | 补采 | CSV 首次自动建列。用 `--set "缺口=需补采 录像；需补采 截图"` 列全自己的请求，`--set 缺口=—` 清自己的项。保留其他人和未署名的旧项。旧表在实现或精修状态后[逐项标注](interaction-paths.md#接续旧表)。替换或清除缺口附 `--receipt` |
 | 精修放行 | 状态旁附报告、决定或原因 |
-| 平台适配 | 用 `--receipt` 引用已核对的回执。单条放行且布局验过后，首次用 `python3 "$R" paths update "$T" --actor platform-adapt --id A --init-variant baseline-web-default --set baseline-web-default·平台=平台已构建 --receipt layout.json` |
+| 预建组合 | 主入口可先用 `python3 "$R" paths update "$T" --actor main --id A --init-variant baseline-web-default` 为全表加列。A 为已有路径，保留平台和回归初值 |
+| 平台适配 | 用 `--receipt` 引用已核对的回执。单条放行且布局验过后，已建列时只去掉 `--init-variant baseline-web-default`。未建列时用 `python3 "$R" paths update "$T" --actor platform-adapt --id A --init-variant baseline-web-default --set baseline-web-default·平台=平台已构建 --receipt layout.json` |
 | 变体新增路径 | 用 `--product-plan` 引用已确认方案 |
 
 ### migrate

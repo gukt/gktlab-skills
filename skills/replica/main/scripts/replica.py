@@ -38,6 +38,7 @@ def parser():
     project = commands.add_parser("setup", help="inspect, plan, or create missing files")
     project.add_argument("mode", choices=["inspect", "plan", "apply"])
     project.add_argument("root", type=Path)
+    project.add_argument("--engine", choices=("unity", "cocos", "web"))
     project.add_argument("--term", action="append", default=[], help="enabled level glossary term")
     project.add_argument("--path", action="append", default=[], help="role=relative-path")
     for field in (
@@ -64,7 +65,7 @@ def parser():
         sub.add_argument("--apply", metavar="PLAN_SHA256", help="without this argument only preview")
         if name == "update":
             sub.add_argument("--id", required=True)
-            sub.add_argument("--set", action="append", required=True)
+            sub.add_argument("--set", action="append", default=[])
             sub.add_argument("--receipt")
             sub.add_argument("--scope", type=Path, help="target variant and required checks per path")
             sub.add_argument("--spec", type=Path, help="current build spec for regression")
@@ -79,10 +80,15 @@ def parser():
         else:
             sub.add_argument("--review", type=Path)
             sub.add_argument("--static-only", action="store_true", help="all old evidence is static")
-    check = commands.add_parser("check-freeze", help="ready: implementation and UI only; eligible: declared scope checks passed; never tags")
+    check = commands.add_parser(
+        "check-freeze",
+        help="ready: implementation and UI only; eligible: declared scope checks passed; never tags",
+    )
     check.add_argument("table", type=Path)
     check.add_argument("review", type=Path)
-    baseline = commands.add_parser("verify-baseline", help="read snapshot and review from a pinned local Git tag")
+    baseline = commands.add_parser(
+        "verify-baseline", help="read snapshot and review from a pinned local Git tag"
+    )
     baseline.add_argument("adr", type=Path)
     for field in ("tag", "commit", "snapshot", "review"):
         baseline.add_argument(field)
@@ -92,11 +98,18 @@ def parser():
 def run(args):
     if args.command == "verify-baseline":
         from baseline import verify
+
         return verify(args)
     if args.command == "draft-artifact":
-        return {"path": args.path, "tier": "不可得", "status": "不可得", "produced_by": "不可得",
-                "inputs": [{"path":str(p), "sha256":digest(p, output=False)} for p in args.input],
-                "superseded_by":"不可得", "used_by":"不可得"}
+        return {
+            "path": args.path,
+            "tier": "不可得",
+            "status": "不可得",
+            "produced_by": "不可得",
+            "inputs": [{"path": str(p), "sha256": digest(p, output=False)} for p in args.input],
+            "superseded_by": "不可得",
+            "used_by": "不可得",
+        }
     if args.command == "setup":
         return setup(args)
     if args.command == "paths" and args.action != "inspect":
@@ -116,7 +129,9 @@ def run(args):
     if args.command in ("identity", "reuse"):
         current = identity(read_json(args.spec), args.spec.parent, args.artifact)
         return current if args.command == "identity" else compare(read_json(args.previous), current)
-    table = inspect_table(args.table.read_bytes().decode("utf-8"), csv_file=args.table.suffix.lower() == ".csv")
+    table = inspect_table(
+        args.table.read_bytes().decode("utf-8"), csv_file=args.table.suffix.lower() == ".csv"
+    )
     if args.command == "check-freeze":
         return freeze(table, read_json(args.review))
     if args.draft:
@@ -126,6 +141,8 @@ def run(args):
             "table_sha256": table["table_sha256"],
             "adr": None,
             "scope_complete": False,
+            "excluded": {key: None for key in table["paths"] if key not in args.draft},
+            "evidence_ids": [],
             "mechanics": None,
             "console": None,
             "levels_playable": None,

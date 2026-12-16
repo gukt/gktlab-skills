@@ -75,7 +75,10 @@ def extend(lines, info, positions, header, args, listed):
         if (
             args.actor not in ("main", "platform-adapt")
             or set(pair) & set(cols)
-            or not set(pair) & assignments(args.set).keys()
+            or args.id not in positions
+            or args.add
+            or (args.set and not set(pair) & assignments(args.set).keys())
+            or (not args.set and args.actor != "main")
         ):
             raise ValueError("expected new variant and matching owner")
         cols = cols + pair
@@ -210,10 +213,10 @@ def update_requests(old, value, actor, receipt):
     requested = [prefix + item for item in new]
     if set(own) - set(requested) and not text(receipt):
         raise ValueError("removing a request requires --receipt")
+    if not requested and not own and entries:
+        raise ValueError("no matching request, review legacy notes manually")
     if own == requested:
         return old
-    if not requested and not own:
-        raise ValueError("no matching request, review legacy notes manually")
     return "；".join([item for item in entries if item not in own] + requested) or "—"
 
 
@@ -431,7 +434,7 @@ def edit(args):
                     if not listed:
                         positions = {}
                         info = inspect_table("".join(lines), positions=positions)
-                if not args.add:
+                if not args.add and (args.set or not args.init_variant):
                     history = update(lines, info, positions, args)
             if csv_file:
                 for key, entry in history:

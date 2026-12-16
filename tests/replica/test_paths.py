@@ -158,3 +158,20 @@ class Paths(unittest.TestCase):
         plan = scope(table)
         plan["paths"]["A"]["console_verified"] = "run"
         self.assertTrue(freeze(table, plan)["eligible"])
+
+    def test_scope_exclusions(self):
+        table = inspect_table(HEADER + A + "\n" + B)
+        plan = scope(table)
+        self.assertEqual(freeze(table, plan)["outside_scope"], ["B"])
+        plan["excluded"] = {}
+        self.assertFalse(freeze(table, plan)["eligible"])
+        plan["excluded"] = {"B":"ADR1 仅验样本 A"}
+        self.assertTrue(freeze(table, plan)["eligible"])
+        plan["excluded"]["B"] = "待查"
+        self.assertFalse(freeze(table, plan)["eligible"])
+
+    def test_review_evidence_set(self):
+        table = inspect_table(HEADER + A)
+        for ids in ([], ["E10"], None, [""]):
+            self.assertFalse(freeze(table, scope(table) | {"evidence_ids": ids})["eligible"])
+        self.assertTrue(freeze(table, scope(table) | {"evidence_ids": ["E1"]})["eligible"])

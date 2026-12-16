@@ -1,6 +1,6 @@
 # 关卡数据与验收
 
-游戏没有关卡就跳过。原始数据来自 [level-extraction.md](level-extraction.md)。按 ADR 约定的参考范围和授权取得数据。数据只用于研究。
+游戏没有关卡就跳过。原始数据来自 [level-extraction.md](../../survey/references/level-extraction.md)。按 ADR 约定的参考范围和授权取得数据。数据只用于研究。
 
 **产出**：`artifacts/levels/` 下的 original、solved、difficulty、replay、drafts。机制清单补上候选代表关。
 

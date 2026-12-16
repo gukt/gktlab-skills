@@ -114,7 +114,11 @@ def inspect_table(content, *, headers=None, positions=None, csv_file=False):
     paths = {}
     row_issues = {}
     variants = []
-    source = interaction_path_csv.read(content, issues, headers) if csv_file else rows(content, issues, variants, headers)
+    source = (
+        interaction_path_csv.read(content, issues, headers)
+        if csv_file
+        else rows(content, issues, variants, headers)
+    )
     for n, row in source:
         key = row["ID"]
         if not text(key) or key in paths:
@@ -161,7 +165,9 @@ def inspect_table(content, *, headers=None, positions=None, csv_file=False):
             "capture": capture,
             "polish": polish if polish in STATES["精修"] else "待精修",
             "legacy_polish": polish if polish in ("已精修", "不做") else None,
-            "supplement": any("需补采" in row.get(col, "") for col in ("采集", "实现", "精修", "状态", "缺口")),
+            "supplement": any(
+                "需补采" in row.get(col, "") for col in ("采集", "实现", "精修", "状态", "缺口")
+            ),
             "console": console,
             "cells": row,
         }
@@ -189,6 +195,19 @@ def freeze(table, review):
     if not isinstance(scope, dict) or not scope:
         issues.append("missing baseline path scope")
         scope = {}
+    outside = sorted(table["paths"].keys() - scope.keys())
+    if "excluded" in review:
+        excluded = review["excluded"]
+        if (
+            not isinstance(excluded, dict)
+            or sorted(excluded) != outside
+            or not all(map(text, excluded.values()))
+        ):
+            issues.append("review all excluded paths against the scope ADR")
+    ids = review.get("evidence_ids", [])
+    if not isinstance(ids, list) or not all(map(text, ids)):
+        issues.append("invalid evidence_ids")
+        ids = []
     if not text(review.get("adr")):
         issues.append("missing scope ADR")
     for field in ("scope_complete", "mechanics", "console"):
@@ -228,6 +247,7 @@ def freeze(table, review):
                 ref = facts.get("capture_verified")
                 if (
                     not text(ref)
+                    or ("evidence_ids" in review and ref not in ids)
                     or ("采集" in row and path["capture"] != "已采集")
                     or not cites(evidence_of(row), ref)
                 ):
@@ -238,4 +258,10 @@ def freeze(table, review):
                 path["console"] != "是" and not text(facts.get("console_verified"))
             ):
                 issues.append(f"{key}: implement / console coverage or review 不可达")
-    return {"eligible": not issues, "scope": list(scope), "ready": ready, "issues": issues}
+    return {
+        "eligible": not issues,
+        "scope": list(scope),
+        "outside_scope": outside,
+        "ready": ready,
+        "issues": issues,
+    }
