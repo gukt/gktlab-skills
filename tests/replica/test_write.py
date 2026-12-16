@@ -496,6 +496,13 @@ class Write(unittest.TestCase):
         for bad in [{"variant": dict(spec["variant"], platform="ios")}, {"legacy_column":"X"}, {"paths":{}}]:
             target.write_text(json.dumps(plan | bad))
             self.call("paths", *args, code=2)
+        # A canonical column cannot be remapped to a different build.
+        wrong = "baseline-ios-default"
+        self.table.write_text(self.table.read_text().replace("V·", wrong + "·"))
+        target.write_text(json.dumps(plan | {"legacy_column": wrong}))
+        file.write_text(json.dumps(receipt | {"column":wrong}))
+        self.call("paths", *(v.replace("V·", wrong + "·") for v in args), code=2)
+        self.table.write_text(header + A + " 真机已验证 | 未验 |")
         plan["paths"]["A"]["ads"] = True
         target.write_text(json.dumps(plan))
         for mode in ["mock", "placeholder"]:

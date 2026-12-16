@@ -5,7 +5,7 @@ description: 按皮肤配置替换已批准的素材与文案，核对引用、�
 
 # 素材替换
 
-1. 核验[冻结基线](../main/references/interaction-paths.md#冻结)，对照 reskin-produce 台账核对目标产品配置与实际引用。未接入记待查，不算已替换。
+1. 核验[冻结基线](../main/references/interaction-paths.md#冻结)，标签、快照或证据缺失时停止本分支。对照 reskin-produce 台账核对目标产品配置与实际引用。未接入记待查，不算已替换。
 2. 通过皮肤配置接入已批准素材与文案，立即[作废旧包验收](../main/references/interaction-paths.md#组合回归)。裁剪项仅按配置排除，保留共用工程、Baseline 和 `data/extracted/` 原件。
 3. 被替换项标 `superseded`，填 `replaced_by`。确认零引用再写 `retired_reason`，移入 `art/retired/`。
 4. 用 `gktlab-replica-build` 构建。等合包可延后，检查保持待验，只报替换进度。新包用 `gktlab-replica-compare` 比结构和文本，再查包体与内存。回执记组合、构建指纹、路径和缺口。换包重验。
