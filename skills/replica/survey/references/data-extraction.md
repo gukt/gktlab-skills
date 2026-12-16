@@ -2,7 +2,7 @@
 
 ## 全量提取
 
-[盘点清单](data-inventory.md)覆盖本次范围且已知缺口登记完毕后，再按清单提取全部可恢复内容，包括[关卡](../../implement/references/level-extraction.md)。已有可用源文件直接索引。按资源类别交接。图片、音频、配置等分别核对，每个类别核对完即可交接，不等试玩、页面实现或目标构建。
+[盘点清单](data-inventory.md)覆盖本次范围且已知缺口登记完毕后，再按清单提取全部可恢复内容，包括[关卡](../../implement/references/level-extraction.md)。已有可用源文件直接索引。以 `data/manifest.json` 的类别为准，在 `data/extracted/README.md` 或已有索引逐类链接产物、对象与依赖索引、工具实测、[缺口](../../main/references/interaction-paths.md#缺口交接)。图片、音频、配置等分别核对，每个类别核对完即可交接，不等试玩、页面实现或目标构建。
 
 按[提取目录结构](#提取目录结构)保存原版提取结果。按来源文件和对象 ID 建索引，能从页面查依赖，也能从共享资源查受影响页面。
 

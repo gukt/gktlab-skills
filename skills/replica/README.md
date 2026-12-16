@@ -51,14 +51,16 @@ python3 -B -m unittest discover -s tests/replica
 
 ## 流程图
 
-单项任务交接后停止。虚线表示有条件的依赖。
+按[工作流程](main/references/workflow.md)选择分支，单项交接后停。虚线表示条件依赖。最终构建仅汇合选中的分支。
 
 ```mermaid
 flowchart TD
     setup["gktlab-replica-setup"] --> survey["gktlab-replica-survey<br/>勘察与工具选型"]
-    survey --> inventory[全量盘点]
-    inventory -->|清单与已知缺口齐备| extract[全量提取]
-    survey -->|确认原版版本与入口| choice{现在并行试玩？}
+    survey -->|只读检查| stop[报告后停止]
+    survey -->|仅盘点或完整勘察| inventory[全量盘点]
+    inventory -->|仅盘点| stop
+    inventory -->|完整勘察且清单与缺口齐备| extract[全量提取]
+    survey -->|非只读且版本与入口已确认| choice{现在并行试玩？}
     choice -.->|用户同意| playtest["gktlab-replica-playtest"]
     extract -->|提取启动后| gallery-choice{现在并行开发图鉴？}
     gallery-choice -.->|用户同意| gallery[本机图鉴开发与增量接入]
@@ -66,18 +68,20 @@ flowchart TD
     playtest -.->|逐批同步证据| gallery
     extract -->|按资源类别交接| implement["gktlab-replica-implement<br/>共享依赖与样本验证"]
     implement -->|该类别的资源样本通过验证| expand[按路径扩展]
-    playtest -.-> ui-polish["gktlab-replica-ui-polish"]
-    expand --> ui-polish
-    ui-polish --> freeze{基线冻结}
+    playtest -.->|仅交接证据| expand
+    expand -->|单条基准验收| ui-polish["gktlab-replica-ui-polish"]
+    ui-polish -->|全范围放行并复核| freeze{基线冻结}
     ui-polish -.->|单条放行| platform-adapt["gktlab-replica-platform-adapt"]
     freeze -.-> iaa-design["gktlab-replica-iaa-design"]
     iaa-design -->|用户确认方案| iaa-implement["gktlab-replica-iaa-implement"]
     freeze -.-> reskin-produce["gktlab-replica-reskin-produce"]
     iaa-design -.->|同时换皮时先确认方案| reskin-produce
     reskin-produce -->|素材获批| reskin-swap["gktlab-replica-reskin-swap"]
-    platform-adapt --> build["gktlab-replica-build"]
+    platform-adapt --> trial[适配构建与布局验证]
+    trial --> build["gktlab-replica-build<br/>交付构建或复用"]
     iaa-implement --> build
     reskin-swap --> build
-    build --> platform-polish["gktlab-replica-platform-polish"]
+    build --> layout["gktlab-replica-platform-adapt<br/>交付包布局复核"]
+    layout --> platform-polish["gktlab-replica-platform-polish"]
     platform-polish --> regression{组合回归}
 ```

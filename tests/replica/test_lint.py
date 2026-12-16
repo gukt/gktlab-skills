@@ -52,3 +52,10 @@ class LintTest(unittest.TestCase):
                 "实现",
             ]:
                 self.assertIn(word, result.stdout)
+
+    def test_delivery_flow(self):
+        diagram = (ROOT / "skills/replica/README.md").read_text().split("```mermaid")[-1]
+        for edge in ("build --> layout", "layout --> platform-polish", "expand -->|单条基准验收|",
+                     "inventory -->|仅盘点|", "survey -->|只读检查|"):
+            self.assertIn(edge, diagram)
+        self.assertNotIn("build --> platform-polish", diagram)

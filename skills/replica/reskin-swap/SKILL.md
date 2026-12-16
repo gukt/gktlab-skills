@@ -10,3 +10,5 @@ description: 按皮肤配置替换已批准的素材与文案，核对引用、�
 3. 被替换项标 `superseded`，填 `replaced_by`。确认零引用再写 `retired_reason`，移入 `art/retired/`。
 4. 用 `gktlab-replica-build` 构建。等合包可延后，检查保持待验，只报替换进度。新包用 `gktlab-replica-compare` 比结构和文本，再查包体与内存。回执记组合、构建指纹、路径和缺口。换包重验。
 5. 按需更新[图鉴](../implement/references/gallery.md)。列出仍含原版内容的变体和条目，按[内容风险](../main/references/release-gate.md#内容风险)处理。
+
+界面、素材尺寸或文案变化时，标记受影响路径及相邻流程待回归，交 platform-adapt [复核交付包布局](../main/references/workflow.md#验证交付版本)。

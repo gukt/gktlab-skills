@@ -11,6 +11,6 @@ description: 游戏复刻总入口。按交互路径调度各技能，跟踪验�
 - 沿用已定授权、范围和引擎。只读任务仅报告差异。其余任务缺记录补写，缺决定再问，缺材料先做独立项。
 - 基线只供内部验证，不裁剪、不发布。产品、平台和皮肤共用工程。
 - 新增、移动或退役脚本按[项目工具规范](references/project-tools.md)查重、登记并复查依赖。
-- 各技能起止简报进度、缺口和下一步，每次最多 8 行。单独调用也按[阶段收尾](references/workflow.md#阶段收尾)交接。
+- 各技能起止简报进度、缺口和下一步，每次简报最多 8 行，详细结果链接到项目记录。单独调用也按[阶段收尾](references/workflow.md#阶段收尾)交接。
 
 [术语](references/glossary/README.md) · [证据](references/evidence.md) · [项目目录](references/project-layout.md) · [产物管理](references/artifacts.md) · [技术原型](references/prototypes.md) · [校验规则](references/validation.md) · [CLI](references/cli.md) · [图鉴](../implement/references/gallery.md) · [性能](references/performance.md) · [发布门禁](references/release-gate.md)

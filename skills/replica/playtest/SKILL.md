@@ -7,7 +7,7 @@ description: 在真机或模拟器试玩原版，采集截图与录像，按路�
 
 按[工具链记录](../survey/references/tool-selection.md#项目记录)复用和登记工具。
 
-默认与 implement 分会话，只通过[交互路径表](../main/references/interaction-paths.md#分工)交接关键证据。保留原片和来源记录。
+默认与 implement 分会话，只通过[交互路径表](../main/references/interaction-paths.md#分工)交接关键证据。空表或新入口按[首批交接](../main/references/interaction-paths.md#批次与交接)补 ID。保留原片和来源记录。
 
 ## 开始前
 

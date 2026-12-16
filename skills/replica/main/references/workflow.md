@@ -1,6 +1,6 @@
 # 工作流程
 
-[gktlab-replica](../SKILL.md) 按[流程图](../../README.md#流程图)调度。同一工程的构建与检查串行，`gktlab-replica-build`、`gktlab-replica-compare` 随时可单独调用。
+[gktlab-replica](../SKILL.md) 按本页调度，[流程图](../../README.md#流程图)供导航。同一工程的构建与检查串行，`gktlab-replica-build`、`gktlab-replica-compare` 随时可单独调用。
 
 ## 建立基线
 
@@ -16,7 +16,7 @@
 
 ## 并行选择
 
-只读检查跳过本节。主入口和单项勘察共用决定。每项只问一次，沿用已有答复。同意后另开会话，暂缓或未答复时只推进原任务。
+只读检查跳过本节。仅盘点可询问试玩，交接清单后停止，不进入提取。主入口和单项勘察共用决定。每项只问一次，沿用已有答复。同意后另开会话，暂缓或未答复时只推进原任务。
 
 | 时机 | 询问 | 同意后 |
 |---|---|---|
@@ -35,7 +35,7 @@
 ## 验证交付版本
 
 1. 发布变体核对冻结版本、目标平台和最终产品、皮肤配置。所选分支汇合后由 [gktlab-replica-build](../../build/SKILL.md) 核对指纹和产物 SHA，均匹配才复用，否则重建。
-2. gktlab-replica-platform-adapt 验该包布局，本地可做的回归先做，gktlab-replica-platform-polish 真机验收并补齐设备专属项。
+2. gktlab-replica-platform-adapt 复核交付包布局。组合、指纹、产物 SHA、环境与覆盖一致才复用已有结论。变化后重验。本地可做的回归先做，gktlab-replica-platform-polish 真机验收并补齐设备专属项。
 3. 主入口按[组合回归](interaction-paths.md#组合回归)核对各分支回执，逐条更新路径表。按[发布门禁](release-gate.md)分别核对内容风险和对外操作授权。
 
 ## 阶段收尾
