@@ -14,15 +14,29 @@ from probe_media import digest
 
 SOURCES = {"original-device", "original-reference", "project-device", "project-web", "project-editor"}
 MEDIA = {".png", ".jpg", ".jpeg", ".webp", ".mp4", ".mov", ".webm"}
+REQUIRED = ("device", "date", "batch", "captureMethod")
+SIMULATOR = re.compile(r"模拟器|模擬器|(?<![a-z])(?:simulator|emulator|simctl|avd)(?![a-z])", re.I)
+
+
+def check_source(row):
+    method = row.get("captureMethod", "")
+    simulated = SIMULATOR.search(method) or SIMULATOR.search(row.get("device", ""))
+    if simulated and row["source"] in {"original-device", "project-device"}:
+        raise ValueError("simulator/emulator cannot count as device evidence")
+    if simulated and row["source"] == "original-reference":
+        if not SIMULATOR.search(method) or not SIMULATOR.search(str(row.get("limitations", ""))):
+            raise ValueError("identify simulator in captureMethod and limitations")
 
 
 def check_metadata(row):
-    if "batch" in row and (not isinstance(row["batch"], str) or not row["batch"].strip()):
-        raise ValueError("expected a nonempty batch ID")
+    for key in REQUIRED:
+        if key in row and (not isinstance(row[key], str) or not row[key].strip()):
+            raise ValueError(f"expected a nonempty {key}" + (" ID" if key == "batch" else ""))
+    check_source(row)
     scenes = row.get("scenes")
     if scenes is not None and (not isinstance(scenes, list) or any(not isinstance(s, str) for s in scenes)):
         raise ValueError("scenes must be an array of strings")
-    if row.get("date") is not None:
+    if "date" in row:
         try:
             if date.fromisoformat(row["date"]).isoformat() != row["date"]:
                 raise ValueError
@@ -54,11 +68,25 @@ def unique_fields(pairs):
     return record
 
 
-def check(manifest):
-    root = manifest.parent.resolve()
+def read_rows(manifest):
     rows = json.loads(manifest.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
     if not isinstance(rows, list) or not rows:
         raise ValueError("expected a nonempty array of capture records")
+    return rows
+
+
+def check(manifest, *, previous=None, audit=False):
+    root = manifest.parent.resolve()
+    legacy = {}
+    if previous is not None:
+        if audit or manifest.samefile(previous):
+            raise ValueError("use a separate pre-capture manifest with --previous")
+        for old in read_rows(previous):
+            if not isinstance(old, dict) or not isinstance(old.get("file"), str) or old["file"] in legacy:
+                raise ValueError("invalid or duplicate file in previous manifest")
+            legacy[old["file"]] = old
+    rows = read_rows(manifest)
+    warnings = {}
     seen = set()
     errors = []
     registered = {}
@@ -99,6 +127,13 @@ def check(manifest):
             ):
                 raise ValueError(f"invalid level: {name}")
             check_metadata(row)
+            missing = tuple(key for key in REQUIRED if key not in row)
+            if missing:
+                old = legacy.get(name)
+                unchanged = old is not None and old == row
+                if not audit and not unchanged:
+                    raise ValueError("missing " + ", ".join(missing))
+                warnings.setdefault(missing, []).append(number)
             registered[name] = row["sha256"]
             if row.get("sourceFile") and row.get("sourceSha256"):
                 derived.append((number, row["sourceFile"], row["sourceSha256"]))
@@ -107,6 +142,14 @@ def check(manifest):
     for number, source, sha in derived:
         if source in registered and registered[source] != sha.lower():
             errors.append(f"row {number}: sourceSha256 differs from {source}")
+    for missing, numbers in warnings.items():
+        sample = ", ".join(map(str, numbers[:5]))
+        label = "record" if len(numbers) == 1 else "records"
+        print(
+            f"{manifest}: warning: {len(numbers)} {label} missing {', '.join(missing)} "
+            f"(rows {sample}{', ...' if len(numbers) > 5 else ''})",
+            file=sys.stderr,
+        )
     if errors:
         raise ValueError("\n".join(errors))
     return len(rows)
@@ -115,10 +158,17 @@ def check(manifest):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifests", type=Path, nargs="+")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--previous", type=Path, help="warn on missing metadata only for unchanged old rows")
+    mode.add_argument("--audit", action="store_true", help="inventory only; warn on missing metadata")
+    args = parser.parse_args()
+    if args.previous and len(args.manifests) != 1:
+        parser.error("--previous requires exactly one current manifest")
     failed = False
-    for manifest in parser.parse_args().manifests:
+    for manifest in args.manifests:
         try:
-            print(f"{manifest}: {check(manifest)} records OK")
+            count = check(manifest, previous=args.previous, audit=args.audit)
+            print(f"{manifest}: {count} records checked" + (" (audit only)" if args.audit else ""))
         except (OSError, ValueError, RuntimeError) as error:
             print(f"{manifest}: {error}", file=sys.stderr)
             failed = True

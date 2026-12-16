@@ -45,7 +45,19 @@ data/captures/
 - 新采集逐条记录 `device`、`date`（YYYY-MM-DD）和 `batch`（稳定的批次 ID）。切片沿用原片的设备、日期和批次。旧记录或外部参考缺信息时保留已知字段并注明限制。
 - 已知时填 `title`、`capturedAt`（带时区）、`platform`、`build`、`level`（正整数）、`state`、`scenes`（字符串数组）。确认开局棋盘才标 `initial-board`。裁剪或转码保留 `sourceFile`、`sourceSha256` 和处理回执。
 
-入库前运行 `python3 <playtest技能目录>/scripts/check_capture_manifest.py <实际设备目录>/manifest.json`。按报错修正来源、路径、元数据或文件并复验，已接图鉴再核对读取结果。校验后仍须视觉复核。
+## 清单校验
+
+在 playtest 技能目录运行 [check_capture_manifest.py](../../playtest/scripts/check_capture_manifest.py)。`$M` 为设备清单绝对路径，`$OLD` 为采集前保存的独立清单快照。
+
+| 用途 | 命令 |
+|---|---|
+| 新清单入库 | `python3 scripts/check_capture_manifest.py "$M"` |
+| 含旧记录的续采 | `python3 scripts/check_capture_manifest.py --previous "$OLD" "$M"` |
+| 只读盘点历史资料 | `python3 scripts/check_capture_manifest.py --audit "$M"` |
+
+新建或改动的记录须有 `device`、`date`、`batch` 和 `captureMethod`。续采按文件路径匹配快照，仅内容未变的旧记录缺字段时警告。没有快照时可从采集前的版本恢复，禁止用当前清单冒充旧快照。来源不详的外部参考保留已知信息和限制，不编造元数据。
+
+`--audit` 对缺字段只警告，不能用作入库验收。所有模式都核对文件、大小、SHA-256 和来源冲突。脚本可识别常见模拟器标记，仍须人工核对设备来源、画面和连续性。修正后复验，已接图鉴再核对读取结果。
 
 ## 证据范围
 

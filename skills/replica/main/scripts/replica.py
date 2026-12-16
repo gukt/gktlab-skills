@@ -75,7 +75,7 @@ def parser():
         else:
             sub.add_argument("--review", type=Path)
             sub.add_argument("--static-only", action="store_true", help="all old evidence is static")
-    check = commands.add_parser("check-freeze", help="check declared baseline scope, never tag")
+    check = commands.add_parser("check-freeze", help="ready: implementation and UI only; eligible: declared scope checks passed; never tags")
     check.add_argument("table", type=Path)
     check.add_argument("review", type=Path)
     return cli

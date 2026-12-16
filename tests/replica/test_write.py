@@ -421,6 +421,30 @@ class Write(unittest.TestCase):
         self.call("paths", *args, "精修=精修中（需补采 录像）", code=2)
         self.change(*args, "精修=精修中（需补采 录像）", "--receipt", "recheck")
 
+    def test_resume_csv_read_only_then_invalidate_regression(self):
+        self.table = self.root / "docs/replica/interaction-paths.csv"
+        self.table.parent.mkdir(parents=True)
+        self.table.with_suffix(".md").write_text("[清单](interaction-paths.csv)")
+        self.table.write_text(
+            "ID,交互路径,前置条件,批次,采集,实现,直达,精修,静态线索,动态证据,缺口,Web·平台,Web·回归\n"
+            "A,首页,首次,1,已采集,基准验收,是,已通过 R1,Start,E1,—,真机已验证,已回归\n"
+        )
+
+        def snapshot():
+            return {p: p.read_bytes() if p.is_file() else None for p in self.root.rglob("*")}
+
+        before = snapshot()
+        self.call("setup", "inspect", ".")
+        self.call("paths", "inspect", self.table)
+        self.assertEqual(snapshot(), before)
+        self.change("invalidate", str(self.table), "--actor", "build", "--variant", "Web",
+                    "--reason", "替换构建")
+        row = self.call("paths", self.table)["paths"]["A"]["cells"]
+        self.assertEqual(row["Web·平台"], "—")
+        self.assertEqual(row["Web·回归"], "待回归")
+        self.assertEqual(row["动态证据"], "E1")
+        self.assertEqual(row["精修"], "已通过 R1")
+
     def test_regression_receipt(self):
         header = HEADER.replace("批次 |", "批次 | V·平台 | V·回归 |").replace("---|\n", "---|---|---|\n")
         self.table.write_text(header + A + " — | 未验 |")

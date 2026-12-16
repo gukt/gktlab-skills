@@ -36,7 +36,7 @@
 
 1. 发布变体核对冻结版本、目标平台和最终产品、皮肤配置。所选分支汇合后由 [gktlab-replica-build](../../build/SKILL.md) 核对指纹和产物 SHA，均匹配才复用，否则重建。
 2. gktlab-replica-platform-adapt 验该包布局，本地可做的回归先做，gktlab-replica-platform-polish 真机验收并补齐设备专属项。
-3. 主入口按[组合回归](interaction-paths.md#组合回归)核对各分支回执，逐条更新路径表。提审和发布遵守[发布门禁](release-gate.md)。
+3. 主入口按[组合回归](interaction-paths.md#组合回归)核对各分支回执，逐条更新路径表。按[发布门禁](release-gate.md)分别核对内容风险和对外操作授权。
 
 ## 阶段收尾
 

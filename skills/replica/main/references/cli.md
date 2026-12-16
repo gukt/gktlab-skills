@@ -62,7 +62,7 @@ python3 "$R" check-freeze interaction-paths.csv review.json
 }
 ```
 
-按[冻结校验规则](validation.md#路径与冻结)填写复核数据。
+按[冻结校验规则](validation.md#路径与冻结)填写复核数据。`ready` 只看实现与精修，范围校验看 `eligible`。
 
 ## 写入前提
 

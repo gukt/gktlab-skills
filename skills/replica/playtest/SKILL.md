@@ -5,7 +5,7 @@ description: 在真机或模拟器试玩原版，采集截图与录像，按路�
 
 # 试玩与证据
 
-按[工具链记录](../survey/references/tool-selection.md#项目记录)复用工具并更新实测结果。新增或调整脚本按[项目工具](../main/references/project-tools.md)分组登记。
+按[工具链记录](../survey/references/tool-selection.md#项目记录)复用和登记工具。
 
 默认与 implement 分会话，只通过[交互路径表](../main/references/interaction-paths.md#分工)交接关键证据。保留原片和来源记录。
 
@@ -18,9 +18,9 @@ description: 在真机或模拟器试玩原版，采集截图与录像，按路�
 ## 试玩与采集
 
 1. 短录验证落盘和解码。从首页[遍历入口和边界](references/test-coverage.md)，收到解锁清单再补条件分支。首轮按 ADR 推进，默认到第 20 关。无关卡时取等价进度或时长。达标后只补缺口。
-2. 按[设备](../main/references/media-capture.md#采集目录与设备命名)写入 `data/captures/<设备>/`。续采先确认设备目录、已有批次与清单位置。每状态一张关键图，引导、过渡、粒子后台录制。跳关、测试存档和调试开关另标。
+2. 按[设备](../main/references/media-capture.md#采集目录与设备命名)写入 `data/captures/<设备>/`。续采先确认设备和批次，更新前保留清单快照。每状态一张关键图，引导、过渡、粒子后台录制。跳关、测试存档和调试开关另标。
 3. 记录玩法观察，按实测补充 [GLOSSARY.md](../main/references/glossary/README.md)。有关卡查[关卡](../implement/references/level-data.md)，加速才读[求解](../implement/references/level-solver.md)。
-4. 筛图，录像用 [suggest_trim.py](scripts/suggest_trim.py) 取候选，核对后裁剪并留映射。入库前用 [check_capture_manifest.py](scripts/check_capture_manifest.py) 校验设备清单。
+4. 筛图，录像用 [suggest_trim.py](scripts/suggest_trim.py) 取候选，核对后裁剪并留映射。入库前按[清单校验](../main/references/media-capture.md#清单校验)检查新增和改动记录。
 
 ## 交接
 

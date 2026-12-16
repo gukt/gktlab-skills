@@ -5,7 +5,7 @@ description: 实现复刻基线、调试控制台，逐条验收玩法、关卡�
 
 # 复刻工程
 
-按[工具链记录](../survey/references/tool-selection.md#项目记录)复用工具并更新实测结果。新增或调整脚本按[项目工具](../main/references/project-tools.md)分组登记。
+按[工具链记录](../survey/references/tool-selection.md#项目记录)复用和登记工具。
 
 按范围 ADR 和已定引擎在 `game/` 实现基线。素材授权补记 ADR，缺授权再问。[原型](../main/references/prototypes.md)只接所需资源。[术语表](../main/references/glossary/README.md)只补已启用的关卡工具。
 

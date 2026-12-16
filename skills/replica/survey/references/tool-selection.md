@@ -13,6 +13,8 @@
 
 ## 项目记录
 
+新增、调整或退役脚本时，按[项目工具规范](../../main/references/project-tools.md)登记并核对依赖。
+
 沿用 `docs/replica/toolchain.md` 或已有等价文件。缺失时用初始化工具或[模板](../../main/references/toolchain.md)补建。只读检查仅报告缺项。
 
 - 首次选型记录候选、理由和待验证项。原版与目标引擎分列，目标引擎引用范围 ADR。

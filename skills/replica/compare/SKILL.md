@@ -5,7 +5,7 @@ description: 按路径对比界面与交互，按皮肤选择像素或结构比�
 
 # 比较验收
 
-按[工具链记录](../survey/references/tool-selection.md#项目记录)复用工具并更新实测结果。
+按[工具链记录](../survey/references/tool-selection.md#项目记录)复用和登记工具。
 
 按路径 ID 对齐原版、Baseline 或变体的版本、设备或视口、方向、关卡、操作进度、道具、加速、产品和平台配置。未对齐只描述差异。标准与平台布局分别验，互不放宽。模拟器与真机分开。
 

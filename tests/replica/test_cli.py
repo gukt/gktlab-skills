@@ -40,6 +40,23 @@ class Command(unittest.TestCase):
         path.write_text(HEADER + A + "\n")
         self.assertFalse(self.invoke(*args, code=1)["eligible"])
 
+    def test_capture_gap_after_ui_approval_blocks_freeze(self):
+        path = self.folder / "paths.csv"
+        header = "ID,交互路径,前置条件,批次,采集,实现,直达,精修,静态线索,动态证据,缺口\n"
+        row = "A,首页,首次,1,已采集,基准验收,是,已通过 R1,Start,E1,"
+        path.write_text(header + row + "需补采 录像\n")
+        review = self.folder / "review.json"
+        review.write_text(json.dumps(scope(self.invoke("paths", "inspect", path))))
+        args = ("check-freeze", path, review)
+        blocked = self.invoke(*args, code=1)
+        self.assertEqual(blocked["ready"], ["A"])
+        self.assertFalse(blocked["eligible"])
+        self.assertIn("需补采", str(blocked["issues"]))
+        path.write_text(header + row + "—\n")
+        self.assertIn("table_sha256", str(self.invoke(*args, code=1)["issues"]))
+        review.write_text(json.dumps(scope(self.invoke("paths", path))))
+        self.assertTrue(self.invoke(*args)["eligible"])
+
     def test_spec_and_reuse(self):
         (self.folder / "spec.json").write_text(
             json.dumps(
