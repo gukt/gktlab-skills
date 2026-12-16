@@ -90,8 +90,8 @@ def lint(root):
 
     template = root / "main/references/interaction-paths.md"
     content = template.read_text() if template.is_file() else ""
-    example = re.search(r"```csv\n(.*?)\n```", content, re.DOTALL)
-    parsed = inspect_table(example.group(1) if example else "", csv_file=True)
+    example = re.search(r"```tsv\n(.*?)\n```", content, re.DOTALL)
+    parsed = inspect_table(example.group(1) if example else "", delimiter="\t")
     if not parsed["paths"] or parsed["issues"]:
         yield f"{template}: invalid path example {parsed['issues']}"
     for field, states in STATES.items():

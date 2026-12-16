@@ -20,7 +20,7 @@
 │  ├─ replica/                  # 复刻实施进度与验收记录
 │  │  ├─ toolchain.md           # 工具选型、版本、实测范围与替代方案
 │  │  ├─ interaction-paths.md   # 交互路径定义、维护规则与清单入口
-│  │  ├─ interaction-paths.csv  # 路径、前置条件、证据与各阶段进度
+│  │  ├─ interaction-paths.tsv  # 路径、前置条件、证据与各阶段进度
 │  │  ├─ gaps.md                # 已确认的复刻差异、影响及修复状态
 │  │  └─ risks.md               # 未验证假设、未知行为及潜在影响
 │  ├─ product/                  # 产品需求、功能取舍与商业化方案
@@ -64,7 +64,7 @@
 
 | 时机 | 创建或复用 |
 |---|---|
-| [项目初始化](../../setup/SKILL.md) | 根目录的 README、.gitignore、GLOSSARY，范围 ADR、交互路径说明与 CSV、工具选型记录。旧表按[接续规则](interaction-paths.md#接续旧表)处理。 |
+| [项目初始化](../../setup/SKILL.md) | 根目录的 README、.gitignore、GLOSSARY，范围 ADR、交互路径说明与 TSV、工具选型记录。旧表按[接续规则](interaction-paths.md#接续旧表)处理。 |
 | 用户同意首次开发[图鉴](workflow.md#并行选择) | 创建 `gallery/`，索引和封面按需进 `.cache/gallery/`。 |
 | 出现协作或导航需求 | 项目有专属约定时补 AGENTS.md，需统一命令时补 justfile，文档需分组导航时补 docs/README.md。首次建工具组时补[两级索引](project-tools.md#两级登记)。 |
 | 发现差异或风险 | 已确认的偏差记入 gaps.md，尚待验证的行为记入 risks.md。验证后更新结论，确认有偏差时链接对应差异。 |

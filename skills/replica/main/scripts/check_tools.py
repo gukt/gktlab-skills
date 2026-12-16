@@ -3,6 +3,7 @@
 
 import argparse
 import ast
+import csv
 import json
 import os
 import re
@@ -89,6 +90,47 @@ def entries(doc, columns, issues):
         issues.append(f"{doc} 缺少表头 {' | '.join(columns)}")
 
 
+TOOL_COLUMNS = ["工具", "状态", "用途", "命令", "输入", "输出", "使用者", "退出条件"]
+
+
+def tool_entries(doc, issues):
+    table = doc.with_name("tools.tsv")
+    if not doc.is_file() or doc.is_symlink():
+        issues.append(f"缺少登记文件 {doc}")
+        return
+    body = doc.read_text()
+    linked = bool(re.search(r"\]\((?:\./)?tools\.tsv\)", body))
+    if not linked and not table.exists() and not table.is_symlink():
+        yield from entries(doc, TOOL_COLUMNS, issues)
+        return
+    if not linked:
+        issues.append(f"{doc} 缺少 tools.tsv 链接")
+    if any([v.strip() for v in line.strip("|").split("|")] == TOOL_COLUMNS
+           for line in body.splitlines() if line.startswith("|")):
+        issues.append(f"{doc} 同时存在 Markdown 和 TSV 登记表")
+    if not table.is_file() or table.is_symlink():
+        issues.append(f"缺少登记文件 {table}")
+        return
+    try:
+        with table.open(encoding="utf-8-sig", newline="") as stream:
+            rows = csv.reader(stream, delimiter="\t", strict=True)
+            header = next(rows, None)
+            if header not in (TOOL_COLUMNS, TOOL_COLUMNS + ["分类"]):
+                issues.append(f"{table} 表头应为 {' | '.join(TOOL_COLUMNS)}")
+                return
+            for cells in rows:
+                if len(cells) != len(header) or not all(c.strip() for c in cells) or cells[1] not in STATES:
+                    issues.append(f"{table}:{rows.line_num} 登记字段或状态无效")
+                    continue
+                path = Path(cells[0])
+                if path.is_absolute() or ".." in path.parts:
+                    issues.append(f"{table}:{rows.line_num} 请用目录内相对路径")
+                    continue
+                yield table.parent / path, cells[1], cells[7]
+    except (csv.Error, UnicodeDecodeError) as error:
+        issues.append(f"{table} TSV 读取失败 {error}")
+
+
 def inspect(project):
     project = project.resolve()
     base = project / "tools"
@@ -100,6 +142,12 @@ def inspect(project):
     if not base.exists():
         return {"tools": {}, "issues": [], "review": []}
     sources = {p for p in files(base) if p.suffix in SOURCE or (not p.suffix and os.access(p, os.X_OK))}
+    root_doc = base / "README.md"
+    if (base / "tools.tsv").exists() or (
+        root_doc.is_file() and not root_doc.is_symlink()
+        and re.search(r"\]\((?:\./)?tools\.tsv\)", root_doc.read_text())
+    ):
+        groups.add(root_doc)
     for doc, _, _ in entries(base / "README.md", ["工具组", "用途", "状态", "退出条件"], issues):
         if (
             doc.name != "README.md"
@@ -110,9 +158,11 @@ def inspect(project):
             issues.append(f"无效或重复的工具组 {doc}")
             continue
         groups.add(doc)
-        for script, status, reason in entries(
-            doc, ["工具", "状态", "用途", "命令", "输入", "输出", "使用者", "退出条件"], issues
-        ):
+    for doc in sorted(groups):
+        for script, status, reason in tool_entries(doc, issues):
+            if doc == root_doc and script.parent != base:
+                issues.append(f"根目录登记表仅收录直属工具 {script}")
+                continue
             if script in known:
                 issues.append(f"重复登记 {script}")
             known[script] = {"status": status, "exit": reason, "references": [], "dependencies": []}
@@ -122,13 +172,14 @@ def inspect(project):
         issues.append(f"登记入口缺失 {p.relative_to(project)}")
     targets = {p.relative_to(project).as_posix(): p for p in known}
     for p in files(project, {"data", "artifacts"}):
-        if p.suffix not in TEXT or p.stat().st_size > 2**21:
+        inventory = p.name == "tools.tsv" and p.with_name("README.md") in groups
+        if (not inventory and p.suffix not in TEXT) or p.stat().st_size > 2**21:
             continue
         rel = p.relative_to(project).as_posix()
         if rel.startswith("docs/migration/"):
             continue
         body = p.read_text(errors="replace")
-        if p.suffix == ".md" and (
+        if inventory or p.suffix == ".md" and (
             p.is_relative_to(base) or rel.startswith("docs/") or p == project / "README.md"
         ):
             for path in set(re.findall(r"(?<![\w/-])tools/[\w./-]+", body)):
@@ -139,7 +190,7 @@ def inspect(project):
                     and not (project / name).is_file()
                 ):
                     issues.append(f"{rel} 命令引用缺失 {name}")
-        if p in groups or p == base / "README.md":
+        if inventory or p in groups or p == base / "README.md":
             continue
         refs = {q for name, q in targets.items() if name in body}
         if p.is_relative_to(base):

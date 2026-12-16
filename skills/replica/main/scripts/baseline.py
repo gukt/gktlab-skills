@@ -5,6 +5,7 @@ import re
 import subprocess
 from pathlib import PurePosixPath
 
+from interaction_path_csv import delimiter
 from interaction_paths import freeze, inspect_table
 from record_validation import unique_object
 
@@ -36,7 +37,7 @@ def verify(args):
             raise ValueError("expected repository-relative snapshot or review")
         return git("cat-file", "blob", f"{commit}:{path}")
 
-    table = inspect_table(read(args.snapshot), csv_file=args.snapshot.lower().endswith(".csv"))
+    table = inspect_table(read(args.snapshot), delimiter=delimiter(PurePosixPath(args.snapshot)))
     review = json.loads(read(args.review), object_pairs_hook=unique_object)
     result = freeze(table, review)
     if result["outside_scope"] and "excluded" not in review:

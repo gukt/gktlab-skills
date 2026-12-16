@@ -226,7 +226,7 @@ def update(lines, info, positions, args):
     item = info["paths"][args.id]
     row = item["cells"]
     changes = assignments(args.set)
-    if args.table.suffix.lower() == ".csv" and "直达" in changes:
+    if interaction_path_csv.delimiter(args.table) and "直达" in changes:
         if "可一键到达" in changes:
             raise ValueError("duplicate 直达")
         changes["可一键到达"] = changes.pop("直达")
@@ -235,7 +235,7 @@ def update(lines, info, positions, args):
     receipt_sha = None
     for name, value in changes.items():
         safe(value)
-        if args.table.suffix.lower() == ".csv" and name == "缺口":
+        if interaction_path_csv.delimiter(args.table) and name == "缺口":
             changes[name] = update_requests(row.setdefault(name, "—"), value, args.actor, args.receipt)
             continue
         if name not in row:
@@ -397,13 +397,13 @@ def edit(args):
         lines = before.splitlines(keepends=True)
         headers = []
         positions = {}
-        csv_file = path.suffix.lower() == ".csv"
-        info = inspect_table(before, headers=headers, positions=positions, csv_file=csv_file)
+        delimiter = interaction_path_csv.delimiter(path)
+        info = inspect_table(before, headers=headers, positions=positions, delimiter=delimiter)
         sha = info["table_sha256"]
         if len(headers) != 1 or info["structural"]:
             raise ValueError(f"expected one unambiguous path table: {info['structural']}")
         previous_issues = set(info["issues"])
-        listed = csv_file or lines[headers[0][0] - 1].rstrip() == legacy_path_blocks.SECTION
+        listed = bool(delimiter) or lines[headers[0][0] - 1].rstrip() == legacy_path_blocks.SECTION
         nl = "\r\n" if "\r\n" in before else "\n"
         if listed:
             for item in info["paths"].values():
@@ -436,18 +436,18 @@ def edit(args):
                         info = inspect_table("".join(lines), positions=positions)
                 if not args.add and (args.set or not args.init_variant):
                     history = update(lines, info, positions, args)
-            if csv_file:
+            if delimiter:
                 for key, entry in history:
                     row = info["paths"][key]["cells"]
                     old = row.get("维护记录", "—")
                     if entry not in old.split("；"):
                         row["维护记录"] = old + "；" + entry if text(old) else entry
-                after = interaction_path_csv.rewrite(before, info, headers[0][1], nl)
+                after = interaction_path_csv.rewrite(before, info, headers[0][1], nl, delimiter)
             else:
                 after = legacy_path_blocks.rewrite(lines, info, positions, nl) if listed else "".join(lines)
                 if history:
                     after += nl + nl + nl.join("- " + entry for _, entry in history) + nl
-        result = inspect_table(after, csv_file=csv_file)
+        result = inspect_table(after, delimiter=delimiter)
         new_issues = set(result["issues"]) - previous_issues
         if result["structural"] or new_issues or result["paths"].keys() != info["paths"].keys():
             raise ValueError(f"invalid result: {result['issues']}")

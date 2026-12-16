@@ -79,9 +79,13 @@ def discover(root, overrides):
                 path = checked(root, f"docs/adr/{max(ids, default=0) + 1:04d}-scope.md")
         files[key] = path
     guide = files["paths"]
-    data = checked(root, guide.with_suffix(".csv").relative_to(root))
-    if not guide.exists() or data.exists() or f"]({quote(data.name)})" in guide.read_text():
-        files["path_data"] = data
+    content = guide.read_text() if guide.exists() else ""
+    candidates = [checked(root, guide.with_suffix(ext).relative_to(root)) for ext in (".tsv", ".csv")]
+    tables = [p for p in candidates if p.exists() or f"]({quote(p.name)})" in content]
+    if len(tables) > 1:
+        raise ValueError("ambiguous path tables: both TSV and CSV found")
+    if tables or not guide.exists():
+        files["path_data"] = tables[0] if tables else candidates[0]
     for p in files.values():
         if any(p in other.parents for other in files.values()):
             raise ValueError("overlapping project paths")
@@ -160,12 +164,13 @@ def plan(root, args):
         return quote(os.path.relpath(files[key], files["readme"].parent), safe="/.-_")
 
     rules = ignore_rules(root, args.engine)
+    path_data = files.get("path_data", files["paths"].with_suffix(".tsv"))
     docs = {
         "readme": f"# {name}\n\n{args.goal or '项目目标待定，按范围决策补齐。'}\n\n"
         f"[术语表]({link('glossary')}) · [范围决策]({link('scope')}) · [交互路径表]({link('paths')}) · [工具选型]({link('toolchain')})\n",
         "ignore": rules,
-        "paths": interaction_path_csv.guide(quote(files["paths"].with_suffix(".csv").name)),
-        "path_data": interaction_path_csv.write([]),
+        "paths": interaction_path_csv.guide(quote(path_data.name)),
+        "path_data": interaction_path_csv.write([], sep=interaction_path_csv.delimiter(path_data)),
         "toolchain": (REFERENCES / "toolchain.md").read_text(),
         "scope": "# 项目范围\n\n"
         + "".join(
@@ -197,9 +202,9 @@ def plan(root, args):
         content = data.decode("utf-8")
         if key == "paths" and "path_data" in files:
             if f"]({quote(files['path_data'].name)})" not in content:
-                notes.append("核对路径说明与 CSV，保留原数据并确认唯一清单")
+                notes.append("核对路径说明与数据表，保留原数据并确认唯一清单")
         elif key in ("paths", "path_data"):
-            table = inspect_table(content, csv_file=key == "path_data")
+            table = inspect_table(content, delimiter=interaction_path_csv.delimiter(path))
             notes.extend(table["issues"])
             if any(row["legacy"] for row in table["paths"].values()):
                 notes.append("旧表，保留原列，按接续规则核对")

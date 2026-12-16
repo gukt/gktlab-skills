@@ -40,7 +40,7 @@
 
 [项目工具](main/references/project-tools.md)按用途分组，按阶段复核退出条件。
 
-[交互路径清单](main/references/interaction-paths.md)默认编辑 CSV，旧表原地维护。按需查阅 [CLI](main/references/cli.md) 和[校验规则](main/references/validation.md)。
+[交互路径清单](main/references/interaction-paths.md)默认编辑 TSV，旧表原地维护。按需查阅 [CLI](main/references/cli.md) 和[校验规则](main/references/validation.md)。
 
 维护技能时在仓库根目录运行以下命令（Python 3.10+，仅用标准库）。
 

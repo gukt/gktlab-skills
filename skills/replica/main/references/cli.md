@@ -46,11 +46,11 @@ python3 "$R" reuse spec.json dist previous.json
 ## 路径与冻结
 
 ```sh
-python3 "$R" paths inspect interaction-paths.csv
-python3 "$R" check-freeze interaction-paths.csv review.json
+python3 "$R" paths inspect interaction-paths.tsv
+python3 "$R" check-freeze interaction-paths.tsv review.json
 ```
 
-传入 CSV 数据文件。兼容旧 Markdown 表格和分块。为兼容旧接口，`cells` 和 `progress` 中的“可一键到达”对应 CSV 的“直达”，旧表无依据的采集、精修暂按待办。加 `--draft A B` 生成范围草稿。按 ADR 和报告填写，表变更须重查并更新 `table_sha256`。
+传入 TSV 数据文件。兼容旧 CSV、Markdown 表格和分块。为兼容旧接口，`cells` 和 `progress` 中的“可一键到达”对应 TSV 的“直达”，旧表无依据的采集、精修暂按待办。加 `--draft A B` 生成范围草稿。按 ADR 和报告填写，表变更须重查并更新 `table_sha256`。
 
 ```json
 {
@@ -69,7 +69,7 @@ python3 "$R" check-freeze interaction-paths.csv review.json
 
 ## 写入前提
 
-写入使用 POSIX 文件锁。`$T` 指向项目的 `interaction-paths.csv`。按[路径表](interaction-paths.md)核实角色、报告、缺口与授权。仅在已确认范围内按预览参数应用，快照过期先重读、合并。
+写入使用 POSIX 文件锁。`$T` 指向项目的 `interaction-paths.tsv`。按[路径表](interaction-paths.md)核实角色、报告、缺口与授权。仅在已确认范围内按预览参数应用，快照过期先重读、合并。
 
 ## 初始化
 
@@ -83,13 +83,13 @@ python3 "$R" setup apply . --name 蓝星 --summary 种花 --acceptance '样本 A
 
 在已有根目录运行。只查用 `inspect`。复核 `plan` 的新增和复用项，取 `plan_sha256` 作 `$PLAN`。`apply` 只逐个原子创建缺失文件，不建仓、改旧文件或迁移旧表。中断后重查。
 
-- 先确认现有路径。脚本在常用文档目录查找同名文件和编号范围决策。非标准位置、等价文档或自定义编号用 `--path scope=docs/adr/03-range.md` 等逐项指定。`paths` 指向说明文档，新建时配套生成同目录同名 CSV。键为 `readme`、`ignore`、`glossary`、`scope`、`paths`、`toolchain`。工具选型默认在 `docs/replica/toolchain.md`，已有等价记录可用 `--path toolchain=实际路径` 复用。
+- 先确认现有路径。脚本在常用文档目录查找同名文件和编号范围决策。非标准位置、等价文档或自定义编号用 `--path scope=docs/adr/03-range.md` 等逐项指定。`paths` 指向说明文档，新建时配套生成同目录同名 TSV。键为 `readme`、`ignore`、`glossary`、`scope`、`paths`、`toolchain`。工具选型默认在 `docs/replica/toolchain.md`，已有等价记录可用 `--path toolchain=实际路径` 复用。
 - 按[初始化规则](../../setup/SKILL.md)提供 `--goal`、`--reference`、`--implementation`、`--acceptance`、`--release`、`--context`（平台、授权与技术选择）。新建词表需提供玩法简介，已启用的关卡能力逐项传 `--term 求解器` 等。
 - 核对 `review` 和 `git_check_ignore`。同义词、已有文档缺项和跟踪例外按项目约定处理。完成后复查，预期 `create` 为空。
 
 ## 写入路径表
 
-单会话可直接编辑 CSV。并行按[写入分工](interaction-paths.md#分工)串行写，项目文档无需依赖全局工具。
+单会话可直接编辑 TSV。并行按[写入分工](interaction-paths.md#分工)串行写，项目文档无需依赖全局工具。
 
 默认预览。计划绑定文件路径、原文和结果。核对后取 `plan_sha256` 作 `$SHA`，原命令追加 `--apply "$SHA"`。单表串行写。多表、歧义或非标准结构保留现场，按原规则核对。
 
@@ -106,7 +106,7 @@ python3 "$R" paths invalidate "$T" --actor build --variant baseline-web-default 
 | 场景 | 写入要求 |
 |---|---|
 | 证据 | 分别追加静态线索和动态证据，旧表沿用 `证据` |
-| 补采 | CSV 首次自动建列。用 `--set "缺口=需补采 录像；需补采 截图"` 列全自己的请求，`--set 缺口=—` 清自己的项。保留其他人和未署名的旧项。旧表在实现或精修状态后[逐项标注](interaction-paths.md#接续旧表)。替换或清除缺口附 `--receipt` |
+| 补采 | TSV 首次自动建列。用 `--set "缺口=需补采 录像；需补采 截图"` 列全自己的请求，`--set 缺口=—` 清自己的项。保留其他人和未署名的旧项。旧表在实现或精修状态后[逐项标注](interaction-paths.md#接续旧表)。替换或清除缺口附 `--receipt` |
 | 精修放行 | 状态旁附报告、决定或原因 |
 | 预建组合 | 主入口可先用 `python3 "$R" paths update "$T" --actor main --id A --init-variant baseline-web-default` 为全表加列。A 为已有路径，保留平台和回归初值 |
 | 平台适配 | 用 `--receipt` 引用已核对的回执。单条放行且布局验过后，已建列时只去掉 `--init-variant baseline-web-default`。未建列时用 `python3 "$R" paths update "$T" --actor platform-adapt --id A --init-variant baseline-web-default --set baseline-web-default·平台=平台已构建 --receipt layout.json` |
@@ -114,17 +114,17 @@ python3 "$R" paths invalidate "$T" --actor build --variant baseline-web-default 
 
 ### migrate
 
-仅将旧 Markdown 表格转为分块。转 CSV 按[接续旧表](interaction-paths.md#接续旧表)逐项处理。
+仅将旧 Markdown 表格转为分块。转 TSV 按[接续旧表](interaction-paths.md#接续旧表)逐项处理。
 
 保留原状态、证据和变体。已核实的结论用 `--review` 传入[表哈希和路径依据](#路径与冻结)。未核实的证据保留原文，采集保持待办。全表确实只有静态线索时才加 `--static-only`。
 
 ### invalidate
 
-整包失效时重置该组合的平台字段，已验路径退回“待回归”。局部变动重复传 `--id`，只将受影响路径和相邻流程标“待回归”。保留原回执，旧结果和原因写入 CSV 维护记录列或旧表末尾。
+整包失效时重置该组合的平台字段，已验路径退回“待回归”。局部变动重复传 `--id`，只将受影响路径和相邻流程标“待回归”。保留原回执，旧结果和原因写入 TSV 维护记录列或旧表末尾。
 
 ## 验证已冻结基线
 
-在项目根目录运行 `python3 "$R" verify-baseline docs/adr/0001-scope.md "$TAG" "$COMMIT" docs/replica/interaction-paths.csv docs/replica/review.json`。末两项为标签内的项目相对路径。命令核对 ADR 同行的标签与完整提交号，读取标签中的快照和复核记录，重跑冻结检查，核对必采引用是否在 `evidence_ids` 数组中。核实证据内容及本次目标范围后才能使用。旧项目用原有等价记录逐项复核。
+在项目根目录运行 `python3 "$R" verify-baseline docs/adr/0001-scope.md "$TAG" "$COMMIT" docs/replica/interaction-paths.tsv docs/replica/review.json`。末两项为标签内的项目相对路径。命令核对 ADR 同行的标签与完整提交号，读取标签中的快照和复核记录，重跑冻结检查，核对必采引用是否在 `evidence_ids` 数组中。核实证据内容及本次目标范围后才能使用。旧项目用原有等价记录逐项复核。
 
 ## 组合回归范围
 

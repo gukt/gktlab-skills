@@ -24,7 +24,7 @@ description: 初始化 Replica 项目，接续已有项目，或只读检查项�
 
 1. 需要独立建仓且位于工作树外时才运行 `git init`。用 `setup plan` 核对[初始化文件](../main/references/project-layout.md#创建时机)，`setup apply` 只建缺项。保留原路径、编号、用户内容和 Git 例外，不自动搬迁。
 2. README 写项目目标，链接术语表、范围 ADR、路径说明和[工具链记录](../main/references/toolchain.md)。已有启动入口再写命令。ADR 记决定和待定项，工具选型只填有依据的结论。
-3. 按[术语约定](../main/references/glossary/README.md)补游戏名、玩法、通用及已启用词条。[旧表](../main/references/interaction-paths.md#接续旧表)保留格式、ID、进度和证据，不另建 CSV。新表用 Markdown 相对链接同名 CSV，无依据只建表头。
+3. 按[术语约定](../main/references/glossary/README.md)补游戏名、玩法、通用及已启用词条。[旧表](../main/references/interaction-paths.md#接续旧表)保留格式、ID、进度和证据，不另建 TSV。新表用 Markdown 相对链接同名 TSV，无依据只建表头。
 4. 首次建组才建[工具索引](../main/references/project-tools.md)，已有工具核对两级 README。其他目录按需建。
 5. Git 项目用 `git check-ignore -v --no-index` 抽查文档、[本地输入与产物](../main/references/project-layout.md#管理规则)和跟踪例外。按已定引擎核对 `--engine` 的缓存建议，保留跟踪例外。忽略 `.cache/gallery/`，保留图鉴源码。[原型](../main/references/prototypes.md)保留源码和任务记录，按需忽略产物与缓存。
 6. 同输入重跑应无变化。向各会话简报新增、复用、待定项及首批路径或待勘察项。单独调用到此停，全流程交回主入口。

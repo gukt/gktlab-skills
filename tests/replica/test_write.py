@@ -40,8 +40,8 @@ class Write(unittest.TestCase):
             doc = path.read_text()
             for token in (".agents/", "replica.py", "python3", "--apply", "sha256"):
                 self.assertNotIn(token, doc)
-        self.assertIn("](interaction-paths.csv)", fresh.read_text())
-        self.call("paths", str(fresh.with_suffix(".csv")))
+        self.assertIn("](interaction-paths.tsv)", fresh.read_text())
+        self.call("paths", str(fresh.with_suffix(".tsv")))
         self.call("paths", self.table.name)
 
     def test_setup(self):
@@ -61,7 +61,7 @@ class Write(unittest.TestCase):
                 "GLOSSARY.md",
                 "docs/adr/0001-scope.md",
                 "docs/replica/interaction-paths.md",
-                "docs/replica/interaction-paths.csv",
+                "docs/replica/interaction-paths.tsv",
                 "docs/replica/toolchain.md",
             },
         )
@@ -79,7 +79,7 @@ class Write(unittest.TestCase):
         self.call("setup", "apply", *args, "--plan", plan["plan_sha256"])
         self.assertTrue((self.root / "docs/adr/0004-scope.md").exists())
         self.assertEqual(self.table.read_text(), OLD)
-        self.assertFalse(self.table.with_suffix(".csv").exists())
+        self.assertFalse(self.table.with_suffix(".tsv").exists())
         self.assertEqual((self.root / ".gitignore").read_text(), "!data/")
         self.assertIn("paths.md", (self.root / "README.md").read_text())
         self.assertFalse((self.root / "docs/replica/interaction-paths.md").exists())
@@ -574,12 +574,37 @@ class Write(unittest.TestCase):
         self.assertIn("R1", self.table.read_text())
         self.assertIn("R2", self.table.read_text())
 
-    def test_csv_edits(self):
+    def test_tsv_round_trip(self):
+        import interaction_path_csv as table
+
+        row = {"ID": "A", "交互路径": '首页, "开始"\t操作\n下一行'}
+        content = table.write([row])
+        self.assertEqual(content.splitlines()[0], "\t".join(table.FIELDS))
+        issues = []
+        parsed = list(table.read(content, issues, None, "\t"))
+        self.assertEqual(issues, [])
+        self.assertEqual(parsed[0][1]["交互路径"], row["交互路径"])
+
+    def test_setup_reuses_csv_without_creating_tsv(self):
+        path = self.root / "docs/replica/interaction-paths.csv"
+        path.parent.mkdir(parents=True)
+        import interaction_path_csv as table
+
+        path.write_text(table.write([], sep=","))
+        args = [".", "--summary", "样本"]
+        plan = self.call("setup", "plan", *args)
+        self.call("setup", "apply", *args, "--plan", plan["plan_sha256"])
+        self.assertIn("](interaction-paths.csv)", path.with_suffix(".md").read_text())
+        self.assertFalse(path.with_suffix(".tsv").exists())
+        path.with_suffix(".tsv").write_text(table.write([]))
+        self.call("setup", "inspect", ".", code=2)
+
+    def test_tsv_edits(self):
         import interaction_path_csv
 
-        self.table = self.root / "paths.csv"
+        self.table = self.root / "paths.tsv"
         self.table.write_text(interaction_path_csv.write([]))
-        edit = ["update", "paths.csv", "--id", "A", "--actor", "implement"]
+        edit = ["update", "paths.tsv", "--id", "A", "--actor", "implement"]
         self.change(*edit, "--add", "--set", '交互路径=首页, "开始"')
         self.change(*edit, "--set", "直达=是", "--set", "实现=基准验收")
         self.change(*edit[:-1], "playtest", "--set", "采集=已采集", "--set", "动态证据=E1")
@@ -594,8 +619,8 @@ class Write(unittest.TestCase):
             "--receipt",
             "R",
         )
-        self.change("invalidate", "paths.csv", "--actor", "build", "--variant", "Web", "--reason", "换包")
-        table = self.call("paths", "paths.csv")
+        self.change("invalidate", "paths.tsv", "--actor", "build", "--variant", "Web", "--reason", "换包")
+        table = self.call("paths", "paths.tsv")
         row = table["paths"]["A"]["cells"]
         self.assertEqual(row["交互路径"], '首页, "开始"')
         self.assertEqual(row["可一键到达"], "是")
@@ -604,7 +629,7 @@ class Write(unittest.TestCase):
         from test_paths import scope
 
         (self.root / "proof.json").write_text(json.dumps(scope(table)))
-        self.assertTrue(self.call("check-freeze", "paths.csv", "proof.json")["eligible"])
+        self.assertTrue(self.call("check-freeze", "paths.tsv", "proof.json")["eligible"])
 
     def test_csv_preserves_extra_fields(self):
         import interaction_path_csv
@@ -620,10 +645,10 @@ class Write(unittest.TestCase):
             self.table.write_text(bad)
             self.call("paths", "paths.csv", code=1)
 
-    def test_csv_shared_requests(self):
+    def test_tsv_shared_requests(self):
         import interaction_path_csv as csv
 
-        self.table = self.root / "paths.csv"
+        self.table = self.root / "paths.tsv"
         self.table.write_text(csv.write([]))
         args = ["update", self.table, "--id", "A", "--actor"]
         self.change(*args, "implement", "--add", "--set", "交互路径=开局")
@@ -679,13 +704,13 @@ class Write(unittest.TestCase):
         self.assertNotIn(".gitignore", plan["create"])
         self.assertIn("/game/temp/", plan["ignore_suggestions"])
 
-    def test_csv_lifecycle(self):
+    def test_tsv_lifecycle(self):
         from test_paths import scope
 
         setup = [".", "--summary", "临时样本"]
         token = self.call("setup", "plan", *setup)["plan_sha256"]
         self.call("setup", "apply", *setup, "--plan", token)
-        self.table = self.root / "docs/replica/interaction-paths.csv"
+        self.table = self.root / "docs/replica/interaction-paths.tsv"
         args = ["update", self.table, "--id", "A", "--actor"]
         self.change(*args, "implement", "--add", "--set", "交互路径=首页 → 开局")
         self.change(*args, "implement", "--set", "实现=已实现", "--set", "缺口=需补采 录像")

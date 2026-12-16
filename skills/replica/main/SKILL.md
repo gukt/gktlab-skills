@@ -7,7 +7,7 @@ description: 游戏复刻总入口。按交互路径调度各技能，跟踪验�
 
 按[工作流程](references/workflow.md)和[交互路径表](references/interaction-paths.md)选分支，说明顺序和停止点。单项只做指定任务，只读相关专项。
 
-- 接续时查项目 `GLOSSARY.md` 和 [工具链记录](../survey/references/tool-selection.md#项目记录)。按路径说明的相对链接读写 CSV，[旧表](references/interaction-paths.md#接续旧表)原地维护。
+- 接续时查项目 `GLOSSARY.md` 和 [工具链记录](../survey/references/tool-selection.md#项目记录)。按路径说明的相对链接读写 TSV，[旧表](references/interaction-paths.md#接续旧表)原地维护。
 - 沿用已定授权、范围和引擎。只读任务仅报告差异。其余任务缺记录补写，缺决定再问，缺材料先做独立项。
 - 基线只供内部验证，不裁剪、不发布。产品、平台和皮肤共用工程。
 - 新增、移动或退役脚本按[项目工具规范](references/project-tools.md)查重、登记并复查依赖。

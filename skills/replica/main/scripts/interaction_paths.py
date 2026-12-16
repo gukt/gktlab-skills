@@ -1,4 +1,4 @@
-"""Read CSV and legacy Markdown path tables. Never infer approval or capture completeness from prose."""
+"""Read TSV, CSV and legacy Markdown path tables. Never infer approval or capture completeness from prose."""
 
 import hashlib
 import re
@@ -109,14 +109,14 @@ def evidence_of(row):
     return row.get("动态证据", row.get("证据", row.get("证据与缺口", "")))
 
 
-def inspect_table(content, *, headers=None, positions=None, csv_file=False):
+def inspect_table(content, *, headers=None, positions=None, delimiter=None):
     issues = []
     paths = {}
     row_issues = {}
     variants = []
     source = (
-        interaction_path_csv.read(content, issues, headers)
-        if csv_file
+        interaction_path_csv.read(content, issues, headers, delimiter)
+        if delimiter
         else rows(content, issues, variants, headers)
     )
     for n, row in source:
