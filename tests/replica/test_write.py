@@ -555,3 +555,20 @@ class Write(unittest.TestCase):
         for bad in (source + row * 2, source + "A,开局", source.replace("实现", "采集"), source + '"oops'):
             self.table.write_text(bad)
             self.call("paths", "paths.csv", code=1)
+
+    def test_csv_shared_requests(self):
+        import interaction_path_csv as csv
+        self.table = self.root / "paths.csv"
+        self.table.write_text(csv.write([]))
+        args = ["update", self.table, "--id", "A", "--actor"]
+        self.change(*args, "implement", "--add", "--set", "交互路径=开局")
+        for actor, reason in [("implement", "录像"), ("ui-polish", "截图")]:
+            self.change(*args, actor, "--set", "缺口=需补采 " + reason)
+        self.call("paths", *args, "implement", "--set", "缺口=—", code=2)
+        self.call("paths", *args, "playtest", "--set", "缺口=—", "--receipt", "E", code=2)
+        self.change(*args, "implement", "--set", "缺口=—", "--receipt", "R")
+        row = self.call("paths", self.table)["paths"]["A"]
+        self.assertTrue(row["supplement"])
+        self.assertEqual(row["cells"]["缺口"], "ui-polish 需补采 截图")
+        self.change(*args, "ui-polish", "--set", "缺口=—", "--receipt", "R2")
+        self.assertFalse(self.call("paths", self.table)["paths"]["A"]["supplement"])

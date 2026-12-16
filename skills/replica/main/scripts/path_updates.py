@@ -167,6 +167,26 @@ def regression(args, name, value, row):
     return hashlib.sha256(canonical(receipt)).hexdigest()
 
 
+def update_requests(old, value, actor, receipt):
+    # Each writer replaces only its own list. Keep unassigned historical notes intact.
+    if actor not in ("implement", "ui-polish"):
+        raise ValueError("only requesters may review gaps")
+    entries = [] if old in ("", "—") else old.split("；")
+    prefix = actor + " "
+    own = [item for item in entries if item.startswith(prefix + "需补采 ")]
+    new = [] if value == "—" else list(dict.fromkeys(value.split("；")))
+    if any(not item.startswith("需补采 ") or not text(item[4:]) for item in new):
+        raise ValueError("expected 需补采 reason, separated by ；")
+    requested = [prefix + item for item in new]
+    if set(own) - set(requested) and not text(receipt):
+        raise ValueError("removing a request requires --receipt")
+    if own == requested:
+        return old
+    if not requested and not own:
+        raise ValueError("no matching request, review legacy notes manually")
+    return "；".join([item for item in entries if item not in own] + requested) or "—"
+
+
 def update(lines, info, positions, args):
     if args.id not in positions:
         raise ValueError("unknown path ID")
@@ -182,6 +202,9 @@ def update(lines, info, positions, args):
     receipt_sha = None
     for name, value in changes.items():
         safe(value)
+        if args.table.suffix.lower() == ".csv" and name == "缺口":
+            changes[name] = update_requests(row.setdefault(name, "—"), value, args.actor, args.receipt)
+            continue
         if name not in row:
             raise ValueError(f"missing column {name}")
         if name.endswith(("·平台", "·回归")):

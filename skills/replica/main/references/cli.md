@@ -84,7 +84,7 @@ python3 "$R" setup apply . --name 蓝星 --summary 种花 --acceptance '样本 A
 
 ## 写入路径表
 
-日常维护按[交互路径清单](interaction-paths.md#维护方式)直接编辑 CSV。仅在明确选用工具时运行下列命令，项目文档无需引用。
+单会话可直接编辑 CSV。并行按[写入分工](interaction-paths.md#分工)串行写，项目文档无需依赖全局工具。
 
 默认预览。计划绑定文件路径、原文和结果。核对后取 `plan_sha256` 作 `$SHA`，原命令追加 `--apply "$SHA"`。单表串行写。多表、歧义或非标准结构保留现场，按原规则核对。
 
@@ -101,9 +101,9 @@ python3 "$R" paths invalidate "$T" --actor build --variant Web --reason '交付�
 | 场景 | 写入要求 |
 |---|---|
 | 证据 | 分别追加静态线索和动态证据，旧表沿用 `证据` |
-| 补采 | CSV 直接改缺口列。旧表在实现或精修状态后[逐项标注](interaction-paths.md#接续旧表)。替换或清除缺口附 `--receipt` |
+| 补采 | CSV 首次自动建列。用 `--set "缺口=需补采 录像；需补采 截图"` 列全自己的请求，`--set 缺口=—` 清自己的项。保留其他人和未署名的旧项。旧表在实现或精修状态后[逐项标注](interaction-paths.md#接续旧表)。替换或清除缺口附 `--receipt` |
 | 精修放行 | 状态旁附报告、决定或原因 |
-| 平台适配 | 用 `--receipt` 引用已核对的回执。首次可加 `--init-variant Web --set Web·平台=平台已构建` |
+| 平台适配 | 用 `--receipt` 引用已核对的回执。单条放行且布局验过后，首次用 `python3 "$R" paths update "$T" --actor platform-adapt --id A --init-variant baseline-web-default --set baseline-web-default·平台=平台已构建 --receipt layout.json` |
 | 变体新增路径 | 用 `--product-plan` 引用已确认方案 |
 
 ### migrate
