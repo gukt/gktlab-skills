@@ -110,3 +110,9 @@ def compare(previous, current):
         if changed and "fingerprint" not in issues:
             issues.append("components")
     return {"reusable": not issues, "issues": issues, "changed": changed, "current": current}
+
+
+def variant_key(variant):
+    """Escape separators inside components, so different triples never share a key."""
+    from urllib.parse import quote
+    return "-".join(quote(variant[k], safe="").replace("-", "%2D") for k in ("product", "platform", "skin"))

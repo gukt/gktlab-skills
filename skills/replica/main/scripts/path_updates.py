@@ -7,7 +7,7 @@ from contextlib import nullcontext
 
 import legacy_path_blocks
 import interaction_path_csv
-from artifact_fingerprint import canonical, compare, identity
+from artifact_fingerprint import canonical, compare, identity, variant_key
 from interaction_paths import COLUMNS, STATES, cells, cites, inspect_table, state
 from record_validation import read_json, text
 from file_operations import assignments, locked, publish
@@ -130,8 +130,8 @@ def gaps(value):
 
 
 def regression(args, name, value, row):
-    if not args.spec or not args.artifact:
-        raise ValueError("regression needs --spec and --artifact")
+    if not args.spec or not args.artifact or not args.scope:
+        raise ValueError("regression needs --spec, --artifact and --scope")
     receipt = read_json(args.receipt)
     current = identity(read_json(args.spec), args.spec.parent, args.artifact)
     variant = name.removesuffix("·回归")
@@ -144,18 +144,48 @@ def regression(args, name, value, row):
         or not compare(receipt.get("build"), current)["reusable"]
     ):
         raise ValueError("wrong regression scope, result or build")
+    scope = read_json(args.scope)
+    if not isinstance(scope, dict) or scope.get("variant") != current["variant"]:
+        raise ValueError("wrong target variant")
+    paths = scope.get("paths")
+    rule = paths.get(args.id) if isinstance(paths, dict) else None
+    expected = variant_key(current["variant"])
+    if "legacy_column" in scope and variant.count("-") != 2:
+        expected = scope["legacy_column"]
+    if variant != expected or not isinstance(rule, dict):
+        raise ValueError("unknown column or path for this variant")
+    required = rule.get("checks")
+    if not isinstance(required, list) or not required or not all(map(text, required)):
+        raise ValueError("declare required checks for this path")
+    if receipt.get("gaps") != []:
+        raise ValueError("list blocking gaps; resolve all before acceptance")
+    gap = row.get("缺口", "").strip()
+    if (
+        gap not in ("", "—", "-") or any("需补采" in row.get(k, "") for k in ("采集", "实现", "精修", "状态"))
+    ) and not text(rule.get("optional_gap_basis")):
+        raise ValueError("review outstanding path gaps")
     checks = receipt.get("checks")
     if (
         not isinstance(checks, dict)
-        or not checks
+        or not set(required) <= checks.keys()
         or not all(text(k) and v is True for k, v in checks.items())
     ):
         raise ValueError("missing or failed regression checks")
     if value == "已移除":
-        if not text(receipt.get("decision")) or not {"入口", "返回", "奖励", "存档"} <= checks.keys():
+        if (
+            rule.get("decision") != receipt.get("decision")
+            or not text(receipt.get("decision"))
+            or not {"入口", "返回", "奖励", "存档"} <= checks.keys()
+        ):
             raise ValueError("missing removal decision or checks")
     else:
         level = receipt.get("platform")
+        if "decision" in rule or level != rule.get("platform"):
+            raise ValueError("unexpected path or platform status")
+        if type(rule.get("ads")) is not bool or (rule["ads"] and receipt.get("ads") != "real"):
+            raise ValueError("declare ad applicability and verify real integration when required")
+        if receipt.get("ads") not in (None, "real", "不适用"):
+            raise ValueError("pending ad integration")
         if level == "不适用":
             if not text(receipt.get("reason")):
                 raise ValueError("missing platform exemption reason")
@@ -164,7 +194,7 @@ def regression(args, name, value, row):
             or state(row[variant + "·平台"], STATES["平台"]) != level
         ):
             raise ValueError("missing or inconsistent platform verification")
-    return hashlib.sha256(canonical(receipt)).hexdigest()
+    return hashlib.sha256(canonical([scope, receipt])).hexdigest()
 
 
 def update_requests(old, value, actor, receipt):
@@ -344,7 +374,9 @@ def invalidate(lines, info, positions, args):
         if args.id or state(row[regression], STATES["回归"]) in ("已回归", "已移除"):
             changes[regression] = "待回归"
         if any(row[k] != v for k, v in changes.items()):
-            history.append((key, f"{key} {args.variant} {row[platform]} / {row[regression]} → {safe(args.reason)}"))
+            history.append(
+                (key, f"{key} {args.variant} {row[platform]} / {row[regression]} → {safe(args.reason)}")
+            )
             if "original" in info["paths"][key]:
                 row.update(changes)
             else:

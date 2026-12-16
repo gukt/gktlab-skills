@@ -473,11 +473,18 @@ class Write(unittest.TestCase):
             "platform": "真机已验证",
         }
         file = self.root / "receipt.json"
-        args += ["--receipt", "receipt.json", "--spec", "spec.json", "--artifact", "dist"]
+        plan = {"variant": spec["variant"], "legacy_column": "V",
+                "paths": {"A": {"checks": ["布局"], "platform": "真机已验证", "ads": False}}}
+        target = self.root / "scope.json"
+        target.write_text(json.dumps(plan))
+        args += ["--receipt", "receipt.json", "--spec", "spec.json", "--artifact", "dist", "--scope", "scope.json"]
+        receipt.update(gaps=[])
         file.write_text(json.dumps(receipt))
         self.call("paths", *args, code=2)
         self.table.write_text(header + A + " 真机已验证 | 未验 |")
         for bad in [
+            {"gaps": ["待平台接入"]},
+            {"checks": {"无关项": True}},
             {"id": "B"},
             {"column": "W"},
             {"checks": {"布局": False}},
@@ -485,6 +492,16 @@ class Write(unittest.TestCase):
         ]:
             file.write_text(json.dumps(receipt | bad))
             self.call("paths", *args, code=2)
+        file.write_text(json.dumps(receipt))
+        for bad in [{"variant": dict(spec["variant"], platform="ios")}, {"legacy_column":"X"}, {"paths":{}}]:
+            target.write_text(json.dumps(plan | bad))
+            self.call("paths", *args, code=2)
+        plan["paths"]["A"]["ads"] = True
+        target.write_text(json.dumps(plan))
+        for mode in ["mock", "placeholder"]:
+            file.write_text(json.dumps(receipt | {"ads":mode}))
+            self.call("paths", *args, code=2)
+        receipt["ads"] = "real"
         file.write_text(json.dumps(receipt))
         self.change(*args)
         self.assertFalse(self.change(*args)["changed"])
@@ -495,6 +512,8 @@ class Write(unittest.TestCase):
         receipt.update(result="已移除", decision="ADR1")
         file.write_text(json.dumps(receipt))
         self.call("paths", *args, code=2)
+        plan["paths"]["A"] = {"decision":"ADR1", "checks":["入口", "返回", "奖励", "存档"]}
+        target.write_text(json.dumps(plan))
         receipt.update(checks=dict.fromkeys(["入口", "返回", "奖励", "存档"], True))
         file.write_text(json.dumps(receipt))
         self.change(*args)
@@ -572,3 +591,30 @@ class Write(unittest.TestCase):
         self.assertEqual(row["cells"]["缺口"], "ui-polish 需补采 截图")
         self.change(*args, "ui-polish", "--set", "缺口=—", "--receipt", "R2")
         self.assertFalse(self.call("paths", self.table)["paths"]["A"]["supplement"])
+
+    def test_read_frozen_snapshot(self):
+        from test_paths import scope, inspect_table
+
+        def git(*args):
+            return subprocess.check_output(["git", *args], cwd=self.root, text=True).strip()
+
+        git("init", "-q")
+        self.table.write_text(HEADER + A)
+        review = scope(inspect_table(HEADER + A))
+        review["evidence_ids"] = ["E1"]
+        (self.root/"review.json").write_text(json.dumps(review))
+        git("add", ".")
+        git("-c", "user.name=test", "-c", "user.email=test@example.org", "commit", "-qm", "fixture")
+        commit = git("rev-parse", "HEAD")
+        (self.root/"adr.md").write_text(f"baseline-v1 {commit}")
+        args = ["verify-baseline", "adr.md", "baseline-v1", commit, "paths.md", "review.json"]
+        self.call(*args, code=2)
+        git("tag", "baseline-v1")
+        self.table.write_text("changed")
+        self.assertTrue(self.call(*args)["eligible"])
+        (self.root/"adr.md").write_text("baseline-v10 " + commit)
+        self.call(*args, code=2)
+        git("add", "paths.md")
+        git("-c", "user.name=test", "-c", "user.email=test@example.org", "commit", "-qm", "other")
+        git("tag", "-f", "baseline-v1")
+        self.call(*args, code=2)

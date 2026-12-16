@@ -5,7 +5,7 @@ description: 按已确认的 IAA 方案改造功能、接入广告并回归受�
 
 # IAA 改造
 
-核验[基线冻结](../main/references/interaction-paths.md#冻结)。`docs/product/<产品>.md` 未标“已确认”或仍有“待定”就停，回 iaa-design。
+核验[基线冻结](../main/references/interaction-paths.md#冻结)，标签、快照或证据缺失时停止本分支。`docs/product/<产品>.md` 未标“已确认”或仍有“待定”就停，回 iaa-design。
 
 1. 在同一工程用产品配置（profile）开关功能、资源和服务，不复制或修改 Baseline。逐行执行差异表，裁剪限于表内。移除项按方案检查，补查代码和资源依赖。
 2. 按点位表经平台适配层接入广告。验成功、失败、取消、重复回调和断线恢复，分记模拟与真实环境。平台未就绪可占位，保留“待平台接入”至真实补验。

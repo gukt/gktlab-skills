@@ -5,7 +5,7 @@ description: 设计 IAA 产品变体，记录系统差异、广告点位与经�
 
 # IAA 产品设计
 
-核验[基线冻结](../main/references/interaction-paths.md#冻结)。只交方案。可精简到一页，须保留差异表。
+核验[基线冻结](../main/references/interaction-paths.md#冻结)，标签、快照或证据缺失时停止本分支。只交方案。可精简到一页，须保留差异表。
 
 1. 按用户目标、路径表的原版系统和 implement 解锁清单中的广告与付费点位，依[七章模板](references/product-template.md)写 `docs/product/<产品>.md`。缺证据交 survey、playtest 或 implement。
 2. 每个系统一行，含团队、收藏等非商业功能。逐项给推荐、理由和决定。移除项列入口、返回目标、奖励去向、旧存档。

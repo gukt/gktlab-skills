@@ -63,6 +63,7 @@ def parser():
             sub.add_argument("--id", required=True)
             sub.add_argument("--set", action="append", required=True)
             sub.add_argument("--receipt")
+            sub.add_argument("--scope", type=Path, help="target variant and required checks per path")
             sub.add_argument("--spec", type=Path, help="current build spec for regression")
             sub.add_argument("--artifact", type=Path, help="delivery build for regression")
             sub.add_argument("--add", action="store_true", help="initialize a new ID")
@@ -78,10 +79,17 @@ def parser():
     check = commands.add_parser("check-freeze", help="ready: implementation and UI only; eligible: declared scope checks passed; never tags")
     check.add_argument("table", type=Path)
     check.add_argument("review", type=Path)
+    baseline = commands.add_parser("verify-baseline", help="read snapshot and review from a pinned local Git tag")
+    baseline.add_argument("adr", type=Path)
+    for field in ("tag", "commit", "snapshot", "review"):
+        baseline.add_argument(field)
     return cli
 
 
 def run(args):
+    if args.command == "verify-baseline":
+        from baseline import verify
+        return verify(args)
     if args.command == "setup":
         return setup(args)
     if args.command == "paths" and args.action != "inspect":

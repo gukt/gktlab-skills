@@ -7,7 +7,7 @@ Python 3.10+。`$R` 为 [replica.py](../scripts/replica.py) 的绝对路径。�
 - [初始化](#初始化) — setup inspect、plan、apply
 - [记录](#记录) — records
 - [复用](#复用) — identity、spec、reuse
-- [路径与冻结](#路径与冻结) — paths inspect、check-freeze
+- [路径与冻结](#路径与冻结) — paths inspect、check-freeze、verify-baseline
 - [写入路径表](#写入路径表)与[组合回归写入](#组合回归写入) — paths update、invalidate、migrate
 
 ## 记录
@@ -91,7 +91,7 @@ python3 "$R" setup apply . --name 蓝星 --summary 种花 --acceptance '样本 A
 ```sh
 python3 "$R" paths update "$T" --actor implement --id A --add --set '交互路径=首页 → 开局'
 python3 "$R" paths update "$T" --actor playtest --id A --set 动态证据=E1 --set 采集=已采集
-python3 "$R" paths invalidate "$T" --actor build --variant Web --reason '交付包 SHA 变化'
+python3 "$R" paths invalidate "$T" --actor build --variant baseline-web-default --reason '交付包 SHA 变化'
 ```
 
 ### update
@@ -116,17 +116,34 @@ python3 "$R" paths invalidate "$T" --actor build --variant Web --reason '交付�
 
 整包失效时重置该组合的平台字段，已验路径退回“待回归”。局部变动重复传 `--id`，只将受影响路径和相邻流程标“待回归”。保留原回执，旧结果和原因写入 CSV 维护记录列或旧表末尾。
 
+## 验证已冻结基线
+
+在项目根目录运行 `python3 "$R" verify-baseline docs/adr/0001-scope.md "$TAG" "$COMMIT" docs/replica/interaction-paths.csv docs/replica/review.json`。末两项为标签内的项目相对路径。命令核对 ADR 同行的标签与完整提交号，读取标签中的快照和复核记录，重跑冻结检查，核对必采引用是否在 `evidence_ids` 数组中。核实证据内容及本次目标范围后才能使用。旧项目用原有等价记录逐项复核。
+
+## 组合回归范围
+
+从已定交付范围整理 `scope.json`，与实测回执分开。每个组合一份，列全目标路径和必查项。
+
+```json
+{
+  "variant": {"product":"baseline", "platform":"web", "skin":"default"},
+  "paths": {"A":{"checks":["布局","玩法"], "platform":"平台已构建", "ads":false}}
+}
+```
+
+平台按目标填“平台已构建”“真机已验证”或“不适用”。真实广告适用时 `ads` 为 true，回执须有 `"ads":"real"`。移除项以 `decision` 取代 platform 和 ads。非必过缺口逐条复核后附 `optional_gap_basis`。旧列简写仅在有明确映射时在顶层加 `legacy_column`，如 Web。三段式列名须与组合匹配。
+
 ## 组合回归写入
 
 主入口按[组合回归](interaction-paths.md#组合回归)核实适用项和原始回执。每条路径传一份汇总 JSON，可从已有记录临时转换。
 
 ```sh
-python3 "$R" paths update "$T" --actor main --id A --set Web·回归=已回归 --receipt result.json --spec spec.json --artifact dist
+python3 "$R" paths update "$T" --actor main --id A --set baseline-web-default·回归=已回归 --scope scope.json --receipt result.json --spec spec.json --artifact dist
 ```
 
 ```json
 {
-  "column": "Web", "id": "A", "result": "已回归",
+  "column": "baseline-web-default", "gaps": [], "id": "A", "result": "已回归",
   "build": {"kind": "build", "variant": {"product": "baseline", "platform": "web", "skin": "default"},
             "fingerprint": "<实测构建指纹>", "artifact_sha256": "<实测产物 SHA>"},
   "platform": "平台已构建", "checks": {"布局": true, "玩法": true}
@@ -134,5 +151,6 @@ python3 "$R" paths update "$T" --actor main --id A --set Web·回归=已回归 -
 ```
 
 - `build` 取实测时保存的 [identity](#复用) 结果。脚本按当前输入和交付包重算，核对组合、指纹、产物 SHA、字段名、路径和结论。
+- `gaps` 列阻塞项，清空才能通过。维护记录保存范围与回执的联合摘要。
 - `checks` 列全适用检查，逐项为 true。平台状态与清单一致，免验时填“不适用”并附 `reason`。主入口核对免验依据和覆盖完整性。
 - “已移除”用 `decision` 引用确认决定，`checks` 至少含入口、返回、奖励、存档，可省略 `platform`。
