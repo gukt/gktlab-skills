@@ -21,14 +21,19 @@
 | [validation](validation/README.md) | 验收报告 | 按需 | 新流水线接管验收 |
 ```
 
-各组 `README.md` 说明依赖、写入影响和授权要求，用相对链接指向同目录的 `tools.tsv`。每个脚本或模块一行，使用 UTF-8 和制表符。第一列填组内相对路径，命令从项目根运行，模块填调用入口。路径和命令都用纯文本。
+各组 `README.md` 说明依赖、写入影响和授权要求。每组选择一种登记方式。
+
+- 集中登记时，工具目录的 README 链接 `tools.tsv`，各组 README 链接 `../tools.tsv`。第一列相对 `tools/`，例如 `validation/report.py`。
+- 分组登记时，各组 README 链接同目录的 `tools.tsv`。第一列相对该组目录，例如 `report.py`。
+
+每个脚本或模块一行，使用 UTF-8 和制表符。命令从项目根运行，模块填调用入口。路径和命令都用纯文本。
 
 ```tsv
 工具	状态	用途	命令	输入	输出	使用者	退出条件
 report.py	按需	汇总检查	python3 tools/validation/report.py	检查回执	验收报告	发布复核	相同输入下新旧报告一致
 ```
 
-有多个分类时可在末尾追加“分类”列。已有直属脚本的项目可在 `tools/README.md` 链接同目录的 `tools.tsv`，这份表只收录直属脚本。
+有多个分类时可在末尾追加“分类”列。已有直属脚本的项目可在 `tools/README.md` 链接同目录的 `tools.tsv`，直属脚本直接填写文件名。
 
 旧项目可沿用 Markdown 登记表。迁移时核对各列和依赖，移除旧表，保留 README 中的说明与链接。每组只维护一份登记表。
 

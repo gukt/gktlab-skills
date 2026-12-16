@@ -144,3 +144,17 @@ class TsvToolInventory(ToolInventory):
         self.assertIn("tools/paths.py", self.run_check()["tools"])
         table.write_text(table.read_text().replace("paths.py", "review/a.py"))
         self.assertIn("直属工具", " ".join(self.run_check(1)["issues"]))
+
+    def test_central_inventory(self):
+        root = self.group.parent
+        guide = root / "README.md"
+        guide.write_text(guide.read_text() + "\n[总表](tools.tsv)\n")
+        self.guide.write_text("[总表](../tools.tsv)\n")
+        rows = self.doc.read_text().splitlines()
+        table = root / "tools.tsv"
+        table.write_text(rows[0] + "\n" + "".join("review/" + row + "\n" for row in rows[1:]))
+        self.assertIn("同时使用", " ".join(self.run_check(1)["issues"]))
+        self.doc.unlink()
+        self.assertEqual(len(self.run_check()["tools"]), 2)
+        table.unlink()
+        self.assertIn("缺少登记文件", " ".join(self.run_check(1)["issues"]))

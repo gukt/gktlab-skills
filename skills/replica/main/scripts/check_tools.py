@@ -158,10 +158,27 @@ def inspect(project):
             issues.append(f"无效或重复的工具组 {doc}")
             continue
         groups.add(doc)
+    centralized = set()
+    for doc in groups - {root_doc}:
+        if not doc.is_file() or doc.is_symlink():
+            continue
+        body = doc.read_text()
+        if "](../tools.tsv)" not in body:
+            continue
+        centralized.add(doc.parent)
+        if root_doc not in groups:
+            issues.append(f"{doc} 引用缺失的工具总表")
+        if doc.with_name("tools.tsv").exists() or any(
+            [v.strip() for v in line.strip("|").split("|")] == TOOL_COLUMNS
+            for line in body.splitlines() if line.startswith("|")
+        ):
+            issues.append(f"{doc} 同时使用集中和分组登记表")
     for doc in sorted(groups):
+        if doc.parent in centralized:
+            continue
         for script, status, reason in tool_entries(doc, issues):
-            if doc == root_doc and script.parent != base:
-                issues.append(f"根目录登记表仅收录直属工具 {script}")
+            if doc == root_doc and script.parent != base and base / script.relative_to(base).parts[0] not in centralized:
+                issues.append(f"根目录登记表仅收录直属工具和引用总表的工具组 {script}")
                 continue
             if script in known:
                 issues.append(f"重复登记 {script}")
