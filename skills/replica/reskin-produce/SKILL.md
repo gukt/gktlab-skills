@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-reskin-produce
-description: 盘点发布变体的素材与文案，生产、筛选候选并维护批准记录。替换交 reskin-swap。
+description: 盘点发布变体的素材与文案，生产、筛选候选并维护批准记录。替换交 reskin-swap。仅在用户点名或 Replica 流程调度时使用。
 ---
 
 # 素材生产

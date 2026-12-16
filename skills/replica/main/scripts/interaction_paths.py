@@ -3,8 +3,8 @@
 import hashlib
 import re
 
-import legacy_path_blocks
 import interaction_path_csv
+import legacy_path_blocks
 from legacy_path_blocks import cites, state
 from record_validation import text
 

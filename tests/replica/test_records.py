@@ -1,9 +1,9 @@
-from contextlib import redirect_stderr
-from io import StringIO
 import hashlib
 import json
 import sys
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -30,6 +30,18 @@ class Captures(unittest.TestCase):
             "bytes": 3,
             "sha256": hashlib.sha256(b"123").hexdigest(),
         }
+
+    def test_snapshot(self):
+        from check_capture_manifest import snapshot
+        self.verify([self.row])
+        old = self.manifest.parent / "session" / "previous.json"
+        snapshot(self.manifest, old)
+        self.assertEqual(self.manifest.read_bytes(), old.read_bytes())
+        with self.assertRaises(FileExistsError):
+            snapshot(self.manifest, old)
+        self.manifest.write_text(json.dumps([dict(self.row, file="other.png")]))
+        with self.assertRaisesRegex(ValueError, "removed"):
+            check(self.manifest, previous=old)
 
     def verify(self, rows):
         self.manifest.write_text(json.dumps(rows))
@@ -236,6 +248,11 @@ class Records(unittest.TestCase):
         self.assertFalse(check_records("gallery", [row, dict(row, id="B", links=[])])["issues"])
         self.assertTrue(check_records("gallery", [row])["issues"])
         self.assertTrue(check_records("gallery", [row, row])["issues"])
+
+        captured = dict(row, source="project-web", links=[])
+        self.assertTrue(check_records("gallery", captured)["issues"])
+        captured.update(capture_receipt="receipts/B.json")
+        self.assertFalse(check_records("gallery", captured)["issues"])
 
     def test_asset(self):
         from record_validation import check_records

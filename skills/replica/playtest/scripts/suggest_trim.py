@@ -10,30 +10,38 @@ Needs:  ffmpeg and ffprobe on PATH. No Python dependencies.
 
 import argparse
 import json
+import math
 import subprocess
 import sys
 
-W, H = 64, 112  # downscaled grayscale frame
 
-
-def probe_duration(path):
+def probe(path):
     out = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "format=duration:stream=width,height", "-of", "json", path],
         capture_output=True, text=True, check=True,
     ).stdout.strip()
-    return float(out)
+    try:
+        data = json.loads(out)
+        duration = float(data["format"]["duration"])
+        stream = data["streams"][0]
+        w, h = int(stream["width"]), int(stream["height"])
+        if not math.isfinite(duration) or duration <= 0 or min(w, h) <= 0:
+            raise ValueError
+    except (KeyError, IndexError, TypeError, ValueError, OverflowError):
+        raise ValueError("invalid video duration or dimensions from ffprobe") from None
+    return duration, ((112, 64) if w > h else (64, 112))
 
 
-def read_frames(path, fps, crop):
+def read_frames(path, fps, crop, width, height):
     vf = f"fps={fps}"
     if crop:
         vf += f",crop={crop}"
-    vf += f",scale={W}:{H},format=gray"
+    vf += f",scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,format=gray"
     p = subprocess.run(
         ["ffmpeg", "-v", "error", "-i", path, "-vf", vf, "-f", "rawvideo", "-"],
         capture_output=True, check=True,
     )
-    data, size = p.stdout, W * H
+    data, size = p.stdout, width * height
     return [data[i : i + size] for i in range(0, len(data) - size + 1, size)]
 
 
@@ -50,12 +58,21 @@ def main():
     ap.add_argument("--crop", help="ffmpeg crop=w:h:x:y to exclude window chrome")
     args = ap.parse_args()
 
-    frames = read_frames(args.video, args.fps, args.crop)
+    for key in ("fps", "threshold", "margin"):
+        value = getattr(args, key)
+        if not math.isfinite(value) or value < 0 or (key == "fps" and value == 0):
+            ap.error(f"invalid --{key}")
+    try:
+        dur, shape = probe(args.video)
+        frames = read_frames(args.video, args.fps, args.crop, *shape)
+    except subprocess.CalledProcessError as error:
+        ap.error(f"{error.cmd[0]} failed: {str(error.stderr)[:500]}")
+    except (OSError, ValueError) as error:
+        ap.error(str(error))
     if len(frames) < 2:
         sys.exit("not enough frames")
     d = [diff(frames[i], frames[i + 1]) for i in range(len(frames) - 1)]
     moving = [i for i, v in enumerate(d) if v >= args.threshold]
-    dur = probe_duration(args.video)
     step = 1 / args.fps
     if moving:
         first, last = moving[0] * step, (moving[-1] + 1) * step

@@ -5,12 +5,12 @@ import hashlib
 import re
 from contextlib import nullcontext
 
-import legacy_path_blocks
 import interaction_path_csv
+import legacy_path_blocks
 from artifact_fingerprint import canonical, compare, identity, variant_key
+from file_operations import assignments, locked, publish
 from interaction_paths import COLUMNS, STATES, cells, cites, inspect_table, state
 from record_validation import read_json, text
-from file_operations import assignments, locked, publish
 
 OWNED = {
     "implement": {"静态线索", "运行入口", "实现证据", "交互路径", "前置条件", "批次", "实现", "可一键到达"},

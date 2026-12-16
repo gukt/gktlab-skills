@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-survey
-description: 只读检查现有资料、盘点授权范围内的资源，或完整勘察引擎并提取数据。
+description: 只读检查现有资料、盘点授权范围内的资源，或完整勘察引擎并提取数据。仅在用户点名或 Replica 流程调度时使用。
 ---
 
 # 游戏勘察与提取

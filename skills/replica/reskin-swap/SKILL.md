@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-reskin-swap
-description: 按皮肤配置替换已批准的素材与文案，核对引用、布局和性能。
+description: 按皮肤配置替换已批准的素材与文案，核对引用、布局和性能。仅在用户点名或 Replica 流程调度时使用。
 ---
 
 # 素材替换

@@ -10,7 +10,7 @@ from record_validation import text, unique_object
 
 
 def git(*args):
-    run = subprocess.run(["git", *args], capture_output=True)
+    run = subprocess.run(["git", *args], check=False, capture_output=True)
     if run.returncode:
         raise ValueError(run.stderr.decode(errors="replace").strip() or "missing Git object")
     return run.stdout.decode()

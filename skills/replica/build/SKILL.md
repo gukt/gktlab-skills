@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-build
-description: 构建指定产品、平台和皮肤组合，判断能否复用，核对部署版本。
+description: 构建指定产品、平台和皮肤组合，判断能否复用，核对部署版本。仅在用户点名或 Replica 流程调度时使用。
 ---
 
 # 构建与版本

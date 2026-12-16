@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Index captured media without claiming that metadata verifies visual content."""
 from __future__ import annotations
+
 import argparse
-from datetime import datetime, timezone
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
 
 EXTENSIONS = {'.png', '.jpg', '.jpeg', '.webp', '.gif', '.apng', '.mov', '.mp4', '.m4v', '.webm', '.mkv', '.wav', '.mp3', '.m4a', '.ogg'}
 
@@ -29,7 +30,7 @@ def index_file(path: Path, root: Path, ffprobe: str | None) -> dict:
     try:
         result = subprocess.run([ffprobe, '-v', 'error', '-show_entries',
             'format=format_name,duration:stream=index,codec_type,codec_name,width,height,avg_frame_rate,r_frame_rate,duration,sample_rate,channels',
-            '-of', 'json', str(path)], capture_output=True, text=True, timeout=30)
+            '-of', 'json', str(path)], capture_output=True, text=True, timeout=30, check=False)
     except (OSError, subprocess.TimeoutExpired) as error:
         return {**entry, 'metadata_status': 'error', 'error': str(error)}
     if result.returncode:
@@ -38,7 +39,7 @@ def index_file(path: Path, root: Path, ffprobe: str | None) -> dict:
         metadata = json.loads(result.stdout)
     except json.JSONDecodeError as error:
         return {**entry, 'metadata_status': 'error', 'error': str(error)}
-    if not metadata.get('streams'):
+    if not isinstance(metadata, dict) or not isinstance(metadata.get('streams'), list) or not metadata['streams']:
         return {**entry, 'metadata_status': 'error', 'error': 'No media streams reported'}
     return {**entry, 'metadata_status': 'ok', 'probe': metadata}
 
@@ -48,14 +49,19 @@ def main() -> int:
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     if args.output.expanduser().resolve().name == "manifest.json":
-        parser.error("Use receipts/media-probe.json for probe output. manifest.json is reserved for capture records.")
+        parser.error("Use receipts/<batch>.json for probe output. manifest.json is reserved for capture records.")
     root = args.directory.expanduser().resolve()
     if not root.is_dir():
         parser.error('directory must be an existing media directory')
     ffprobe = shutil.which('ffprobe')
     entries, skipped = [], []
     for path in sorted(root.rglob('*')):
-        if not path.is_file() or path.suffix.lower() not in EXTENSIONS:
+        if path.suffix.lower() not in EXTENSIONS:
+            continue
+        if path.is_symlink() and not path.exists():
+            skipped.append({"file":path.relative_to(root).as_posix(),"reason":"Broken symlink"})
+            continue
+        if not path.is_file():
             continue
         if not path.resolve().is_relative_to(root):
             skipped.append({'file': path.relative_to(root).as_posix(), 'reason': 'Symlink target outside selected directory'})

@@ -24,6 +24,8 @@ def lint(root):
         header = re.match(r"---\n(.*?)\n---\n", body, re.DOTALL)
         fields = header[1] if header else ""
         match = re.search(r"^name: +([a-z0-9-]+) *$", fields, re.MULTILINE)
+        if "仅在用户点名" not in fields:
+            yield f"{skill}: missing explicit invocation boundary"
         if not match or not re.search(r"^description: +\S", fields, re.MULTILINE):
             yield f"{skill}: expected name and description"
             continue
@@ -39,13 +41,25 @@ def lint(root):
             yield f"{agent}: wrong default_prompt for {name}"
 
     navigation = set()
+    edges = {}
     for doc in sorted(root.rglob("*.md")):
-        body = re.sub(r"^```.*?^``` *$", "", doc.read_text(), flags=re.DOTALL | re.MULTILINE)
+        edges[doc] = set()
+        raw = doc.read_text()
+        owner = next((d for d in doc.parents if d in names.values()), None)
+        directory = owner / "scripts" if owner else Path(__file__).resolve().parent
+        linked = {(doc.parent / ref).resolve() for ref in re.findall(r"\]\(([^)]+\.py)\)", raw)}
+        for script in re.findall(r"\bpython3? (?:-B )?scripts/([\w-]+\.py)\b", raw):
+            if not (directory / script).is_file() and not any(
+                target.name == script and target.is_file() for target in linked
+            ):
+                yield f"{doc}: missing script {script}"
+        body = re.sub(r"^```.*?^``` *$", "", raw, flags=re.DOTALL | re.MULTILINE)
         for url in re.findall(r"\]\(([^)\s]+)\)", body):
             ref = urlsplit(url)
             if ref.scheme or ref.netloc:
                 continue
             target = (doc.parent / unquote(ref.path)).resolve() if ref.path else doc
+            edges[doc].add(target)
             if doc == root / "README.md":
                 navigation.add(target)
             if not target.is_file():
@@ -60,6 +74,16 @@ def lint(root):
             owner = names.get(prefix) if prefix else doc.parent
             if not owner or not (owner / "scripts" / script).is_file():
                 yield f"{doc}: missing script {script}"
+    pending = [root / "README.md", *skills]
+    visited = set()
+    while pending:
+        doc = pending.pop()
+        if doc not in visited:
+            visited.add(doc)
+            pending.extend(edges.get(doc, ()))
+    for ref in sorted(root.rglob("references/**/*.md")):
+        if ref not in visited:
+            yield f"{ref}: unreachable reference"
     for skill in skills:
         if skill not in navigation:
             yield f"README.md: missing {skill.relative_to(root)}"

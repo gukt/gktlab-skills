@@ -9,9 +9,9 @@ from urllib.parse import quote, unquote
 
 import interaction_path_csv
 from artifact_fingerprint import canonical
+from file_operations import assignments, locked, publish
 from interaction_paths import inspect_table
 from record_validation import text
-from file_operations import assignments, locked, publish
 
 DEFAULT = {
     "readme": "README.md",

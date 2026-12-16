@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-setup
-description: 初始化 Replica 项目，接续已有项目，或只读检查项目与当前规范的差异。单独调用时做到开工简报为止。
+description: 初始化 Replica 项目，接续已有项目，或只读检查项目与当前规范的差异。单独调用时做到开工简报为止。仅在用户点名或 Replica 流程调度时使用。
 ---
 
 # 项目初始化

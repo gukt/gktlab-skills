@@ -85,3 +85,7 @@ flowchart TD
     layout --> platform-polish["gktlab-replica-platform-polish"]
     platform-polish --> regression{组合回归}
 ```
+
+## 调用方式
+
+共享源码保留 Codex 的显式调用策略。Cursor 需要强制手动触发时，在仓库根目录运行 `python3 scripts/export-replica.py <新目录>`。将生成的 replica 目录作为一组安装到目标技能目录，保留内部相对路径，避免重复加载共享源。导出不改现有安装。

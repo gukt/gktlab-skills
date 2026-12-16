@@ -8,9 +8,9 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
-from path_updates import edit
-from artifact_fingerprint import compare, identity, digest
+from artifact_fingerprint import compare, digest, identity
 from interaction_paths import freeze, inspect_table
+from path_updates import edit
 from project_setup import setup
 from record_validation import ENUMS, check_records, read_json
 

@@ -40,10 +40,13 @@ class LintTest(unittest.TestCase):
                 path = group / name
                 path.write_text(path.read_text().replace(old, new))
             (group / "playtest/scripts/suggest_trim.py").unlink()
+            (group / "main/references/unused.md").write_text("# unused")
+            with (group / "main/SKILL.md").open("a") as f:
+                f.write("\n```sh\npython3 scripts/gone.py\n```\n")
             result = self.lint(group)
             self.assertEqual(result.returncode, 1)
             for word in [
-                "missing",
+                "unused.md", "gone.py", "missing",
                 "allow_implicit_invocation",
                 "default_prompt",
                 "duplicate",
@@ -59,3 +62,13 @@ class LintTest(unittest.TestCase):
                      "inventory -->|仅盘点|", "survey -->|只读检查|"):
             self.assertIn(edge, diagram)
         self.assertNotIn("build --> platform-polish", diagram)
+
+    def test_export_explicit(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "replica"
+            cmd = [sys.executable, ROOT / "scripts/export-replica.py", root]
+            subprocess.run(cmd, check=True)
+            self.assertEqual(self.lint(root).returncode, 0)
+            for entry in root.glob("*/SKILL.md"):
+                self.assertIn("disable-model-invocation: true", entry.read_text().split("---")[1])
+            self.assertNotEqual(subprocess.run(cmd, capture_output=True, check=False).returncode, 0)

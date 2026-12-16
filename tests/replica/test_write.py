@@ -600,7 +600,7 @@ class Write(unittest.TestCase):
         self.assertFalse(self.call("paths", self.table)["paths"]["A"]["supplement"])
 
     def test_read_frozen_snapshot(self):
-        from test_paths import scope, inspect_table
+        from test_paths import inspect_table, scope
 
         def git(*args):
             return subprocess.check_output(["git", *args], cwd=self.root, text=True).strip()

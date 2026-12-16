@@ -29,3 +29,14 @@
 `observed` 须填真实设备组、采集方式、状态和文件。时间用非负秒数。版本、操作或时间不可得或不适用时，填“不可得”或“不适用”，在 `limitations` 说明。
 
 Mac 宽屏不作 iPhone。镜像采样和录像帧率不能代替原生分辨率、引擎时钟或原始动效参数。
+
+## 从采集清单引用
+
+| 采集清单 | 证据记录 |
+|---|---|
+| original-device、original-reference | source 为 original，仅前者计原版真机覆盖 |
+| project-device、project-web、project-editor | source 为 demo，保留环境与限制 |
+| captureMethod、device | capture_method、按实际来源确定的 device_group |
+| file、state、limitations | file 按设备目录解析，状态和限制沿用 |
+
+保留清单引用。capturedAt 是采集时间，source_time_s 是片内秒数。derived 表示派生证据。方法体直接显示的调用可记 code-verified，据此推测的运行结果记 derived-from-code。

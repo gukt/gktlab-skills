@@ -25,4 +25,4 @@ notes: ""
 
 采集条目沿用[采集清单](../../main/references/media-capture.md#采集清单)的 `source`。图鉴读取时将设备目录与 `file` 拼成项目相对路径 `path`。`derived` 仅用于图鉴派生条目。
 
-`id` 在迁移和去重后不变。回执字段沿用 [media-capture.md](../../main/references/media-capture.md)。有条目不等于这条交互路径已经做完。缺证据写“待采集”或“待验证”。
+`id` 在迁移和去重后不变。回执字段沿用 [media-capture.md](../../main/references/media-capture.md)。有条目不等于这条交互路径已经做完。采集条目填对应清单或回执路径，非采集的派生条目可填 `capture_receipt: null`。缺证据在 notes 或 UI 写“待采集”或“待验证”，没有文件先留缺口。视频 role 表示比较用途，原版参照用 baseline，差异用 diff，来源由 source 标明。

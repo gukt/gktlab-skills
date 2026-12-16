@@ -130,6 +130,10 @@ def record_issues(kind, row):
                     if value != "不可得" and not sha256(value):
                         yield "invalid inputs.sha256"
     if kind == "gallery":
+        if row.get("source") in tuple(MEDIA_SOURCE) and (
+            not text(row.get("capture_receipt")) or row["capture_receipt"].strip() in ("待采集", "不适用")
+        ):
+            yield "capture records require capture_receipt"
         if not sha256(row.get("sha256")):
             yield "invalid sha256"
         for field in ("links", "scenes"):

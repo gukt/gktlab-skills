@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-compare
-description: 按路径对比界面与交互，按皮肤选择像素或结构比较，输出验收报告。
+description: 按路径对比界面与交互，按皮肤选择像素或结构比较，输出验收报告。仅在用户点名或 Replica 流程调度时使用。
 ---
 
 # 比较验收

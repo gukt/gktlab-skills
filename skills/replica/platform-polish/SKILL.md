@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-platform-polish
-description: 优化平台包体、性能与内存，负责真机联调、合规检查和提审准备。
+description: 优化平台包体、性能与内存，负责真机联调、合规检查和提审准备。仅在用户点名或 Replica 流程调度时使用。
 ---
 
 # 平台打磨

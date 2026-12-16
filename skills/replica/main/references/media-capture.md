@@ -54,6 +54,7 @@ data/captures/
 | 用途 | 命令 |
 |---|---|
 | 新清单入库 | `python3 scripts/check_capture_manifest.py "$M"` |
+| 续采前 | `python3 scripts/check_capture_manifest.py --snapshot "$OLD" "$M"`，新建项目 `.work/captures/<设备>/<批次>/manifest.previous.json`，已有快照不覆盖 |
 | 含旧记录的续采 | `python3 scripts/check_capture_manifest.py --previous "$OLD" "$M"` |
 | 只读盘点历史资料 | `python3 scripts/check_capture_manifest.py --audit "$M"` |
 
