@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
-from media_manifest import digest
+from probe_media import digest
 
 SOURCES = {"original-device", "original-reference", "project-device", "project-web", "project-editor"}
 MEDIA = {".png", ".jpg", ".jpeg", ".webp", ".mp4", ".mov", ".webm"}

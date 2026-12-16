@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills/replica/main/scripts"))
-from paths import freeze, inspect_table
+from interaction_paths import freeze, inspect_table
 
 HEADER = """| ID | 交互路径 | 前置条件 | 采集 | 实现 | 可一键到达 | 精修 | 证据 | 批次 |
 |---|---|---|---|---|---|---|---|---|

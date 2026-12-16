@@ -8,11 +8,11 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
-from edits import edit
-from identity import compare, identity
-from paths import freeze, inspect_table
-from project import setup
-from records import ENUMS, check_records, read_json
+from path_updates import edit
+from artifact_fingerprint import compare, identity
+from interaction_paths import freeze, inspect_table
+from project_setup import setup
+from record_validation import ENUMS, check_records, read_json
 
 
 def parser():

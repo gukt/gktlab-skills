@@ -1,0 +1,20 @@
+# 校验规则
+
+命令示例、输入格式和退出码见 [CLI](cli.md)。自动校验覆盖结构、字段与一致性，证据真实性和实际覆盖范围由负责人复核。
+
+## 记录
+
+类型可选 [evidence](evidence.md#记录字段)、[artifact](artifacts.md#产物清单)、[gallery](../../implement/references/gallery-schema.md)、[asset](../../reskin-produce/SKILL.md)。检查字段与枚举，图鉴传完整数组以核对链接。盘点汇总和[采集清单](media-capture.md#采集清单)各用自己的格式。
+
+## 复用
+
+输入完整稳定、指纹一致且产物 SHA-256 匹配时才采信 `reusable`。只比较所列输入与实际产物，设备、状态、覆盖范围和实际加载版本另验。详见[产物复用](artifacts.md#产物复用)。
+
+## 路径与冻结
+
+按[命令示例](cli.md#路径与冻结)生成草稿。先检查路径 ID、字段、状态及缺口，再对照范围 ADR 填写复核数据。
+
+- `paths` 只列本次基准验收范围，核实清单完整才填 `scope_complete`。其余布尔值分别表示机制、控制台覆盖、关卡加载与可玩性、数量对账已通过。无关卡时用 `no_levels_reason` 说明原因，省略两个关卡字段。
+- 按精修状态提供报告 `report`、用户跳过决定 `skip_decision` 或无视觉表现的原因 `no_visual_reason`。有独立精修字段时引用应出现在精修字段。旧表缺控制台列、迁移后标“旧表未记录”或受限时用 `console_verified` 引用覆盖或限制复核记录。
+- 需要采集时，核实来源、内容和连续性后将动态证据（旧表用证据列）对应的完整 ID 或路径填入 `capture_verified`。仍有“需补采”时，只有确认缺口属于非必过项才填 `optional_gap_basis` 并附依据。
+- `ready` 列单条放行结果。`eligible` 仅判断所填事实是否满足本次范围的[冻结条件](interaction-paths.md#冻结)。报告真实性和范围由主入口复核。脚本不改表、不打标签。

@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills/replica/main/scripts"))
-from identity import compare, digest, identity
+from artifact_fingerprint import compare, digest, identity
 
 
 class Identity(unittest.TestCase):

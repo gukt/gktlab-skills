@@ -5,12 +5,12 @@ import hashlib
 import re
 from contextlib import nullcontext
 
-import blocks
-import path_csv
-from identity import canonical, compare, identity
-from paths import COLUMNS, STATES, cells, cites, inspect_table, state
-from records import read_json, text
-from writing import assignments, locked, publish
+import legacy_path_blocks
+import interaction_path_csv
+from artifact_fingerprint import canonical, compare, identity
+from interaction_paths import COLUMNS, STATES, cells, cites, inspect_table, state
+from record_validation import read_json, text
+from file_operations import assignments, locked, publish
 
 OWNED = {
     "implement": {"静态线索", "运行入口", "实现证据", "交互路径", "前置条件", "批次", "实现", "可一键到达"},
@@ -114,7 +114,7 @@ def extend(lines, info, positions, header, args, listed):
                 "cells": {
                     k: initial.get(k, "未验" if k.endswith("·回归") else "—")
                     for k in cols
-                    if k in blocks.FIELDS or k.endswith(("·平台", "·回归"))
+                    if k in legacy_path_blocks.FIELDS or k.endswith(("·平台", "·回归"))
                 }
             }
             return
@@ -345,7 +345,7 @@ def edit(args):
         if len(headers) != 1 or info["structural"]:
             raise ValueError(f"expected one unambiguous path table: {info['structural']}")
         previous_issues = set(info["issues"])
-        listed = csv_file or lines[headers[0][0] - 1].rstrip() == blocks.SECTION
+        listed = csv_file or lines[headers[0][0] - 1].rstrip() == legacy_path_blocks.SECTION
         nl = "\r\n" if "\r\n" in before else "\n"
         if listed:
             for item in info["paths"].values():
@@ -358,7 +358,7 @@ def edit(args):
                 split = inspect_table("".join(lines))
                 if split["structural"] or split["paths"].keys() != positions.keys():
                     raise ValueError("invalid intermediate table")
-                after = blocks.convert(
+                after = legacy_path_blocks.convert(
                     lines,
                     headers[0],
                     positions,
@@ -384,9 +384,9 @@ def edit(args):
                     old = row.get("维护记录", "—")
                     if entry not in old.split("；"):
                         row["维护记录"] = old + "；" + entry if text(old) else entry
-                after = path_csv.rewrite(before, info, headers[0][1], nl)
+                after = interaction_path_csv.rewrite(before, info, headers[0][1], nl)
             else:
-                after = blocks.rewrite(lines, info, positions, nl) if listed else "".join(lines)
+                after = legacy_path_blocks.rewrite(lines, info, positions, nl) if listed else "".join(lines)
                 if history:
                     after += nl + nl + nl.join("- " + entry for _, entry in history) + nl
         result = inspect_table(after, csv_file=csv_file)

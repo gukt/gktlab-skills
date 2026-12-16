@@ -3,10 +3,10 @@
 import hashlib
 import re
 
-import blocks
-import path_csv
-from blocks import cites, state
-from records import text
+import legacy_path_blocks
+import interaction_path_csv
+from legacy_path_blocks import cites, state
+from record_validation import text
 
 COLUMNS = ["ID", "交互路径", "前置条件", "采集", "实现", "可一键到达", "精修", "证据", "批次"]
 STATES = {
@@ -38,12 +38,12 @@ def rows(content, issues, variants, headers=None):
     found = False
     fence = None
     lines = content.splitlines()
-    for start, end in blocks.section(lines):
+    for start, end in legacy_path_blocks.section(lines):
         if found:
             issues.append("multiple path lists")
         found = True
-        entries = blocks.parse(lines, start, end, issues)
-        cols = list(blocks.FIELDS)
+        entries = legacy_path_blocks.parse(lines, start, end, issues)
+        cols = list(legacy_path_blocks.FIELDS)
         for _, row in entries:
             cols.extend(k for k in row if k not in cols)
         if headers is not None:
@@ -98,7 +98,7 @@ def rows(content, issues, variants, headers=None):
 
 def old_status(value, choices):
     # Only map explicit status tokens. Leave mixed or conflicting narratives pending.
-    if blocks.REVOKED.search(value):
+    if legacy_path_blocks.REVOKED.search(value):
         return None
     pieces = re.split(r"[、,，;；/]|<br\s*/?>", value)
     found = {state(piece, choices) for piece in pieces} - {None}
@@ -114,7 +114,7 @@ def inspect_table(content, *, headers=None, positions=None, csv_file=False):
     paths = {}
     row_issues = {}
     variants = []
-    source = path_csv.read(content, issues, headers) if csv_file else rows(content, issues, variants, headers)
+    source = interaction_path_csv.read(content, issues, headers) if csv_file else rows(content, issues, variants, headers)
     for n, row in source:
         key = row["ID"]
         if not text(key) or key in paths:
@@ -170,7 +170,7 @@ def inspect_table(content, *, headers=None, positions=None, csv_file=False):
         "paths": paths,
         "progress": {
             name: sum(state(p["cells"].get(name, ""), done) is not None for p in paths.values())
-            for name, done in blocks.DONE.items()
+            for name, done in legacy_path_blocks.DONE.items()
         }
         | {"总数": len(paths)},
         "structural": issues,

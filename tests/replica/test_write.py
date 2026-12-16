@@ -336,7 +336,7 @@ class Write(unittest.TestCase):
         self.call("paths", "migrate", link, "--actor", "main", code=2)
 
     def test_list_updates_and_evidence(self):
-        from blocks import template
+        from legacy_path_blocks import template
 
         self.table.write_text(template())
         args = ["update", "paths.md", "--actor", "implement", "--id", "A"]
@@ -496,10 +496,10 @@ class Write(unittest.TestCase):
         self.assertIn("R2", self.table.read_text())
 
     def test_csv_edits(self):
-        import path_csv
+        import interaction_path_csv
 
         self.table = self.root / "paths.csv"
-        self.table.write_text(path_csv.write([]))
+        self.table.write_text(interaction_path_csv.write([]))
         edit = ["update", "paths.csv", "--id", "A", "--actor", "implement"]
         self.change(*edit, "--add", "--set", '交互路径=首页, "开始"')
         self.change(*edit, "--set", "直达=是", "--set", "实现=基准验收")
@@ -519,10 +519,10 @@ class Write(unittest.TestCase):
         self.assertTrue(self.call("check-freeze", "paths.csv", "proof.json")["eligible"])
 
     def test_csv_preserves_extra_fields(self):
-        import path_csv
+        import interaction_path_csv
 
         self.table = self.root / "paths.csv"
-        source = '\ufeff' + ','.join(path_csv.FIELDS) + ',备注,缺口\r\n'
+        source = '\ufeff' + ','.join(interaction_path_csv.FIELDS) + ',备注,缺口\r\n'
         row = 'A,开局,—,1,待采集,未实现,否,待精修,—,—,"一,二\r\n三",需补采录像\r\n'
         self.table.write_bytes((source + row).encode())
         self.change("update", "paths.csv", "--actor", "implement", "--id", "A", "--set", "实现=已实现")

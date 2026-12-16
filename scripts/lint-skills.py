@@ -11,7 +11,7 @@ DEFAULT = Path(__file__).resolve().parents[1] / "skills/replica"
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(DEFAULT / "main/scripts"))
-from paths import STATES, inspect_table
+from interaction_paths import STATES, inspect_table
 
 
 def lint(root):

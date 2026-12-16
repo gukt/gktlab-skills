@@ -74,8 +74,18 @@ class Command(unittest.TestCase):
         self.assertTrue(self.invoke("records", "evidence", path, code=1)["issues"])
 
     def test_documented_inputs(self):
-        doc = (CLI.parents[1] / "references/checks.md").read_text()
-        spec, review = [json.loads(block) for block in re.findall(r"```json\n(.*?)```", doc, re.DOTALL)]
+        doc = (CLI.parents[1] / "references/cli.md").read_text()
+        examples = {}
+        for section in doc.split("\n## ")[1:]:
+            title, body = section.split("\n", 1)
+            for block in re.findall(r"```json\n(.*?)```", body, re.DOTALL):
+                self.assertNotIn(title, examples)
+                examples[title] = json.loads(block)
+        spec = examples["复用"]
+        review = examples["路径与冻结"]
+        regression = examples["组合回归写入"]
+        self.assertEqual(regression["build"]["variant"], spec["variant"])
+        self.assertEqual(regression["result"], "已回归")
         for name in spec["inputs"] + spec["scripts"] + ["dist"]:
             (self.folder / name).write_text(name)
         (self.folder / "spec.json").write_text(json.dumps(spec))

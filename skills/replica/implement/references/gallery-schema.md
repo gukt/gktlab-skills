@@ -1,4 +1,4 @@
-# 图鉴条目
+# 图鉴条目数据模式
 
 共享字段：
 
@@ -6,7 +6,7 @@
 id: stable-id
 kind: page | video | asset | level
 title: ...
-path: data/captures/iphone13/screenshots/home.png
+path: data/captures/iphone-13/screenshots/home.png
 sha256: ...
 grade: observed | code-verified | derived-from-code | inferred | unverified
 tier: P | R | T | D
@@ -14,7 +14,7 @@ status: active | superseded | void | deleted
 links: [entry ids]
 scenes: [scene-id]
 source: original-device | original-reference | project-device | project-web | project-editor | derived
-capture_receipt: data/captures/iphone13/manifest.json
+capture_receipt: data/captures/iphone-13/manifest.json
 notes: ""
 ```
 
@@ -23,6 +23,6 @@ notes: ""
 - asset 另有：`type`、`size_or_duration`、`bundle_and_object_id`、`references`、`reference_confidence`、`origin`、`asset_status`、`used_in`
 - level 另有：`level_no`、`config_sha`、`render_source`、`render_version`、`image_sha`、`image_size`、`mechanics`
 
-采集条目沿用[采集清单](../../main/references/media.md#采集清单)的 `source`。图鉴读取时将设备目录与 `file` 拼成项目相对路径 `path`。`derived` 仅用于图鉴派生条目。
+采集条目沿用[采集清单](../../main/references/media-capture.md#采集清单)的 `source`。图鉴读取时将设备目录与 `file` 拼成项目相对路径 `path`。`derived` 仅用于图鉴派生条目。
 
-`id` 在迁移和去重后不变。回执字段沿用 [media.md](../../main/references/media.md)。有条目不等于这条交互路径已经做完。缺证据写“待采集”或“待验证”。
+`id` 在迁移和去重后不变。回执字段沿用 [media-capture.md](../../main/references/media-capture.md)。有条目不等于这条交互路径已经做完。缺证据写“待采集”或“待验证”。

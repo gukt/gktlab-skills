@@ -93,7 +93,7 @@ class Captures(unittest.TestCase):
 
 class Records(unittest.TestCase):
     def test_artifact(self):
-        from records import check_records
+        from record_validation import check_records
 
         row = {
             "path": "old",
@@ -111,7 +111,7 @@ class Records(unittest.TestCase):
 
     def test_evidence_is_distinct_from_capture(self):
         from check_capture_manifest import SOURCES
-        from records import MEDIA_SOURCE, check_records
+        from record_validation import MEDIA_SOURCE, check_records
 
         self.assertEqual(SOURCES, set(MEDIA_SOURCE))
         row = {
@@ -146,7 +146,7 @@ class Records(unittest.TestCase):
             self.assertTrue(check_records("evidence", dict(row, **bad))["issues"])
 
     def test_gallery_links(self):
-        from records import check_records
+        from record_validation import check_records
 
         row = {
             "id": "A",
@@ -175,7 +175,7 @@ class Records(unittest.TestCase):
         self.assertTrue(check_records("gallery", [row, row])["issues"])
 
     def test_asset(self):
-        from records import check_records
+        from record_validation import check_records
 
         row = {
             "id": "A",

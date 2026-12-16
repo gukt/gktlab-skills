@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-from records import text
+from record_validation import text
 
 
 def canonical(data):

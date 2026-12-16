@@ -2,13 +2,15 @@
 
 完整流程从 **[gktlab-replica](./main/SKILL.md)** 开始。新项目先初始化，已有项目接续有效进度。只加载当前游戏需要的专项。
 
+[工程术语](main/references/glossary/README.md#工程术语)统一技能组用语。项目布局见[通用目录树](main/references/project-layout.md#目录约定)。按[创建时机](main/references/project-layout.md#创建时机)补齐文件，专项细节从[对应规范](main/references/project-layout.md#专项规范)查阅。
+
 ## 初始化、勘察与试玩
 
 - **[gktlab-replica-setup](./setup/SKILL.md)** — 初始化或接续项目，确定范围，补齐基础文件。也可以只检查差异。
-- **[gktlab-replica-survey](./survey/SKILL.md)** — 按[工具选择](survey/references/tools.md)勘察引擎，在 `docs/replica/toolchain.md` 记录选型和实测结果。先全量盘点，列清已知缺口，再全量提取本地可恢复内容。
+- **[gktlab-replica-survey](./survey/SKILL.md)** — 按[工具选型](survey/references/tool-selection.md)勘察引擎，在 `docs/replica/toolchain.md` 记录选型和实测结果。先全量盘点，列清已知缺口，再全量提取本地可恢复内容。
 - **[gktlab-replica-playtest](./playtest/SKILL.md)** — 在真机或模拟器上试玩，记录交互路径、截图和录像。
 
-## 基准版开发与验收
+## 基线版开发与验收
 
 - **[gktlab-replica-implement](./implement/SKILL.md)** — 先接共享依赖，在目标平台验证样本，再按路径接入玩法、关卡、界面和调试预设。
 - **[gktlab-replica-build](./build/SKILL.md)** — 判断已有构建能否复用，核对源码、构建产物和设备上的版本。
@@ -36,7 +38,9 @@
 
 ## 检查
 
-[交互路径清单](main/references/interaction-paths.md)用 Markdown 说明规则，直接编辑 CSV。可选工具见[只读检查](main/references/checks.md)和[初始化与路径写入](main/references/writes.md)。维护技能时在仓库根目录运行以下命令（Python 3.10+，仅用标准库）。
+[项目工具](main/references/project-tools.md)按用途分组，按阶段复核退出条件。
+
+[交互路径清单](main/references/interaction-paths.md)用 Markdown 说明规则，直接编辑 CSV。可选工具见[命令行工具](main/references/cli.md)和[校验规则](main/references/validation.md)。维护技能时在仓库根目录运行以下命令（Python 3.10+，仅用标准库）。
 
 ```sh
 python3 -B scripts/lint-skills.py

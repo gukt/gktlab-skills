@@ -7,11 +7,11 @@ import subprocess
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-import path_csv
-from identity import canonical
-from paths import inspect_table
-from records import text
-from writing import assignments, locked, publish
+import interaction_path_csv
+from artifact_fingerprint import canonical
+from interaction_paths import inspect_table
+from record_validation import text
+from file_operations import assignments, locked, publish
 
 DEFAULT = {
     "readme": "README.md",
@@ -133,8 +133,8 @@ def plan(root, args):
         "readme": f"# {name}\n\n{args.goal or '项目目标待定，按范围决策补齐。'}\n\n"
         f"[术语表]({link('glossary')}) · [范围决策]({link('scope')}) · [交互路径表]({link('paths')}) · [工具选型]({link('toolchain')})\n",
         "ignore": IGNORE,
-        "paths": path_csv.guide(quote(files["paths"].with_suffix(".csv").name)),
-        "path_data": path_csv.write([]),
+        "paths": interaction_path_csv.guide(quote(files["paths"].with_suffix(".csv").name)),
+        "path_data": interaction_path_csv.write([]),
         "toolchain": (REFERENCES / "toolchain.md").read_text(),
         "scope": "# 项目范围\n\n"
         + "".join(

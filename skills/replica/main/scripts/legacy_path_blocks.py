@@ -2,7 +2,7 @@
 
 import re
 
-from records import text
+from record_validation import text
 
 SECTION = "## 交互路径清单"
 FIELDS = [

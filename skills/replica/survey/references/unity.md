@@ -17,7 +17,7 @@
 
 - Mono 有托管程序集时用 ILSpy 或 ilspycmd 查方法和调用关系。
 - IL2CPP 单独记录 metadata 格式版本。用同一构建的原生程序和 metadata 试读。Il2CppInspector Redux 或 Il2CppDumper 用于类型和地址，Cpp2IL 可试读重点方法。按格式版本和架构验证实际后端。
-- 导出空类先查输入与后端，再补字段和脚本引用。类型桩只用于结构恢复，行为另查[实现依据](../../implement/references/reverse.md)。
+- 导出空类先查输入与后端，再补字段和脚本引用。类型桩只用于结构恢复，行为另查[实现依据](../../implement/references/reverse-engineering.md)。
 
 ## 工程验证
 

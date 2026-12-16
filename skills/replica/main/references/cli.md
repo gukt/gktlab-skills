@@ -1,6 +1,72 @@
-# 项目初始化与路径写入
+# Replica 命令行工具
 
-Python 3.10+，POSIX 文件锁。`$R` 为 [replica.py](../scripts/replica.py) 绝对路径，`$T` 为项目的 `interaction-paths.csv`。按[路径表](interaction-paths.md)核实角色、报告、缺口与授权。仅在已确认范围内按预览参数应用，快照过期先重读、合并。
+`$R` 指向 [replica.py](../scripts/replica.py)，Python 3.10+。输出 JSON，退出码 0 通过、1 有差异、2 输入或读取失败。JSON 可传 `-` 读标准输入，路径相对当前目录。沿用现有数据，可临时转换输入。旧格式不兼容时按原规则核对，不迁移项目。
+
+只读命令可直接运行。写入命令先预览，再按计划哈希应用。命令校验范围见[校验规则](validation.md)。
+
+- [初始化](#初始化) — setup inspect、plan、apply
+- [记录](#记录) — records
+- [复用](#复用) — identity、spec、reuse
+- [路径与冻结](#路径与冻结) — paths inspect、check-freeze
+- [写入路径表](#写入路径表)与[组合回归写入](#组合回归写入) — paths update、invalidate、migrate
+
+## 记录
+
+`python3 "$R" records evidence records.json` 校验单条记录或数组。支持 evidence、artifact、gallery、asset，见[记录类型](validation.md#记录)。
+
+## 复用
+
+```sh
+python3 "$R" identity spec.json dist
+python3 "$R" reuse spec.json dist previous.json
+```
+
+每个独立重跑单元一份 `spec.json`，路径相对该文件。可用 `python3 "$R" spec previous.json` 起草，再核对本次工具版本、路径、参数和组合。构建覆盖源码、资源和配置。
+
+```json
+{
+  "kind": "build",
+  "variant": {"product": "baseline", "platform": "web", "skin": "default"},
+  "input_version": "v1", "inputs": ["src", "assets", "config.json"],
+  "tools": {"compiler": "1.0"}, "scripts": ["build.py"],
+  "parameters": {"debug": false}, "format_version": "1"
+}
+```
+
+普通产物用 `"kind": "artifact"`，省略 `variant`。传文件或目录（按相对文件名和内容哈希汇总，拒绝符号链接）。成功时把 `identity` 结果随回执存到被测目录外，供下次作 `previous.json`。
+
+复用前核对[复用条件](validation.md#复用)。
+
+## 项目工具
+
+工具登记和退役候选见[只读检查](project-tools.md#只读检查)。
+
+## 路径与冻结
+
+```sh
+python3 "$R" paths inspect interaction-paths.csv
+python3 "$R" check-freeze interaction-paths.csv review.json
+```
+
+传入 CSV 数据文件。兼容旧 Markdown 表格和分块。为兼容旧接口，`cells` 和 `progress` 中的“可一键到达”对应 CSV 的“直达”，旧表无依据的采集、精修暂按待办。加 `--draft A B` 生成范围草稿。按 ADR 和报告填写，表变更须重查并更新 `table_sha256`。
+
+```json
+{
+  "table_sha256": "<本次表 SHA>", "adr": "0001-scope.md",
+  "scope_complete": true, "mechanics": true, "console": true,
+  "levels_playable": true, "level_counts": true,
+  "paths": {
+    "A": {"report": "R1", "capture_required": true, "capture_verified": "E1"},
+    "B": {"skip_decision": "ADR2", "capture_required": false}
+  }
+}
+```
+
+按[冻结校验规则](validation.md#路径与冻结)填写复核数据。
+
+## 写入前提
+
+写入使用 POSIX 文件锁。`$R` 为 [replica.py](../scripts/replica.py) 绝对路径，`$T` 为项目的 `interaction-paths.csv`。按[路径表](interaction-paths.md)核实角色、报告、缺口与授权。仅在已确认范围内按预览参数应用，快照过期先重读、合并。
 
 ## 初始化
 
@@ -29,7 +95,7 @@ python3 "$R" paths invalidate "$T" --actor build --variant Web --reason '交付�
 ```
 
 - `update` 按[分工](interaction-paths.md#分工)写自己的字段。静态线索和动态证据分别追加，旧表仍用 `证据`，CSV 的缺口列可直接编辑，旧表各缺口分写“（需补采 录像）（需补采 截图）”。替换或清除缺口附 `--receipt` 复查依据。精修放行把报告、决定或原因写在状态旁。平台写入附已核对的回执引用 `--receipt`。首次适配可加 `--init-variant Web --set Web·平台=平台已构建`。变体新增路径用 `--product-plan` 引用已确认方案。样本试跑不写正式验收。
-- `migrate` 是旧版兼容命令，仅将旧 Markdown 表格转为分块。迁移到 CSV 按[接续旧表](interaction-paths.md#接续旧表)逐项转换。保留旧状态、原证据及变体。已核实的旧结论用 `--review` 传[复核数据](checks.md#路径与冻结)中的表哈希和对应路径依据。未核实的旧证据保留原文，采集保持待办。仅在确认全表证据都是静态线索时加 `--static-only`。
+- `migrate` 是旧版兼容命令，仅将旧 Markdown 表格转为分块。迁移到 CSV 按[接续旧表](interaction-paths.md#接续旧表)逐项转换。保留旧状态、原证据及变体。已核实的旧结论用 `--review` 传[复核数据](#路径与冻结)中的表哈希和对应路径依据。未核实的旧证据保留原文，采集保持待办。仅在确认全表证据都是静态线索时加 `--static-only`。
 - `invalidate` 在整包失效时重置该组合的平台字段，已验路径退回待回归。局部变动时重复传 `--id` 列明受影响路径和相邻流程，只标待回归。旧结果和原因保留在 CSV 的维护记录列或旧表末尾，保留原回执。
 
 ## 组合回归写入
@@ -49,6 +115,6 @@ python3 "$R" paths update "$T" --actor main --id A --set Web·回归=已回归 -
 }
 ```
 
-- `build` 取实测时保存的 [identity](checks.md#复用) 结果。脚本按当前输入和交付包重算，核对组合、指纹、产物 SHA、字段名、路径和结论。
+- `build` 取实测时保存的 [identity](#复用) 结果。脚本按当前输入和交付包重算，核对组合、指纹、产物 SHA、字段名、路径和结论。
 - `checks` 列全适用检查，逐项为 true。平台状态与清单一致，免验时填“不适用”并附 `reason`。主入口核对免验依据和覆盖完整性。
 - “已移除”用 `decision` 引用确认决定，`checks` 至少含入口、返回、奖励、存档，可省略 `platform`。

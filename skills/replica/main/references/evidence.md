@@ -24,7 +24,7 @@
 
 ## 记录字段
 
-[records evidence](checks.md#记录) 核对 JSON。记录 `source`（original / demo / derived）、`app_version`、真实 `device_group`、`capture_method`、`state`、`action`、`file`、`source_time_s`、`claim`、`grade`、`limitations`。
+[records evidence](cli.md#记录) 核对 JSON。记录 `source`（original / demo / derived）、`app_version`、真实 `device_group`、`capture_method`、`state`、`action`、`file`、`source_time_s`、`claim`、`grade`、`limitations`。
 
 `observed` 须填真实设备组、采集方式、状态和文件。时间用非负秒数。版本、操作或时间不可得或不适用时，填“不可得”或“不适用”，在 `limitations` 说明。
 

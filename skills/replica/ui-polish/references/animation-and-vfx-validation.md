@@ -1,6 +1,6 @@
-# 动效验收
+# 动画与视觉特效校验
 
-动效的实现方法见 `gktlab-replica-implement` 的 [effects.md](../../implement/references/effects.md)。这里只写精修时怎么核对。
+动效的实现方法见 `gktlab-replica-implement` 的 [animation-and-vfx.md](../../implement/references/animation-and-vfx.md)。这里只写精修时怎么核对。
 
 ## 取证方式
 

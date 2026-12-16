@@ -1,6 +1,38 @@
-# 证据与媒体
+# 媒体采集与处理
 
-原版实机和用户提供的原版参考放 `data/captures/<设备>/{screenshots,videos,clips,receipts}/`。来源、设备和采集方式写入清单，不加 playtest 层。同一设备跨日期、跨批次复用同一目录，如 `iphone13/`。同型号多台设备用稳定后缀区分。设备不明的参考资料单独归档，保留来源限制。旧项目未经迁移沿用原址，避免拆批。迁移前确认已停录，按设备合并清单，保留批次和回执。先排查同名文件，禁止覆盖。核对迁移前后哈希并同步采集脚本、图鉴和文档引用。正式工程 Demo 放 `artifacts/demo-media/`，比较图放 `artifacts/comparison/`。[独立原型](prototypes.md)的媒体、比较和回执集中到 `prototypes/<名称>/output/`，沿用本页的清单格式与验证规则，图鉴直接引用原型位置。
+## 采集目录与设备命名
+
+原版实机采集和用户提供的原版参考按设备存放，不加 playtest 层。每台设备共用一份[采集清单](#采集清单)，按需创建子目录。
+
+```text
+data/captures/
+├─ README.md           # 目录用途、设备命名与采集清单入口
+└─ <设备>/
+   ├─ screenshots/     # 独立截图及从录像提取的关键帧
+   ├─ videos/          # 原始录屏
+   ├─ clips/           # 从原片截取的关键交互片段
+   ├─ receipts/        # 采集、裁剪、转码及校验回执
+   └─ manifest.json    # 媒体文件、来源、采集方式、时间与批次
+```
+
+首次写入时创建或补充 `data/captures/README.md`，简述用途、设备命名和各类媒体的位置，指向 `<设备>/manifest.json`。原版版本和构建信息随采集记录保存，同一设备跨版本共用目录。
+
+新设备目录用小写字母和数字，品牌或系列、型号、版本之间用连字符分隔。示例可扩展。
+
+| 设备 | 目录示例 |
+|---|---|
+| iPhone | `iphone-13`、`iphone-16-pro` |
+| iPad | `ipad-10`、`ipad-pro-m4` |
+| Mac | `mac-pro-m4`、`mac-mini-m2` |
+| Android | `pixel-9`、`xiaomi-15` |
+
+同一设备跨日期、批次复用原目录。同型号多台设备用稳定后缀区分，如 `iphone-13-01`、`iphone-13-02`。设备不明的参考放 `unknown/`，在清单注明来源限制。
+
+旧项目沿用原址，避免拆批。迁移前确认已停录，排查同名文件，禁止覆盖。按设备合并清单，保留批次和回执。核对迁移前后哈希并同步采集脚本、图鉴和文档引用。
+
+## 媒体归属
+
+正式工程的验证截图和录像随回执放入 `artifacts/checks/<检查项>/`，比较图放 `artifacts/comparison/`。[独立原型](prototypes.md)的媒体、比较和回执集中到 `prototypes/<名称>/output/`，沿用本页的清单格式与验证规则，图鉴直接引用原型位置。
 
 从外部导出后立即移入项目，核对前后 SHA-256，保留路径映射。文档和图鉴只引用项目路径。
 
@@ -39,7 +71,7 @@
 
 交付和图鉴去镜像标题栏、按钮、边框及阴影。保留原件，回执关联原件与输出 SHA-256。每种源尺寸单独校准，记原点、源宽高、裁后尺寸、缩放与重采样方式。窗口或方向变化重查。
 
-遵守[色彩规则](../../compare/references/pixel-compare.md)。压缩录像抽帧即使存成 PNG 也须注明编码损失，不能作为原生无损截图。
+遵守[色彩规则](../../compare/references/pixel-comparison.md)。压缩录像抽帧即使存成 PNG 也须注明编码损失，不能作为原生无损截图。
 
 ## Demo 媒体回执
 
@@ -47,4 +79,4 @@
 
 记实际服务的 index 与引用 bundle 的 SHA，外置资产另列清单。资产指纹注明采样范围和模式。浏览器缓存及已加载资源单独核对，未验写入限制。
 
-按需用 `gktlab-replica-playtest/scripts/media_manifest.py` 将 SHA-256、大小、ffprobe 元数据写入 `receipts/<批次>.json`，禁止覆盖设备清单。可解析仍须观看关键内容。
+按需用 `gktlab-replica-playtest/scripts/probe_media.py` 将 SHA-256、大小、ffprobe 元数据写入 `receipts/<批次>.json`，禁止覆盖设备清单。可解析仍须观看关键内容。
