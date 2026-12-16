@@ -11,7 +11,7 @@
 ## 产物清单
 
 - **盘点**　survey 在 `data/manifest.json` 记[全量清单](../../survey/references/data-inventory.md#全量盘点)和缺口，引用分类清单，按类回填提取结果。
-- **采集**　每台设备一份 [manifest.json](media-capture.md#采集清单)，JSON 数组每文件一条，记录日期和批次。图鉴直读，子目录免清单。
+- **采集**　每台设备一份 [manifest.json](media-capture.md#采集清单)，JSON 数组每文件一条，记录版本、日期和批次。图鉴直读，子目录免清单。
 - **缓存和锁**　免逐文件清单，仍须核对使用者。
 - **其他正式产物**　每目录一份[生命周期清单](validation.md#记录)（manifest.json）。必填 `path`、`tier`、`status`、`produced_by`、`inputs`（含 SHA-256）、`superseded_by`、`used_by`。未知填“不可得”。用 [draft-artifact](cli.md#记录) 起草。被测构建目录的清单放在对应检查目录，避免自引用。
 

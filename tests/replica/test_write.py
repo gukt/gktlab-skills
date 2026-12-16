@@ -298,7 +298,11 @@ class Write(unittest.TestCase):
         self.call("setup", "apply", ".", "--summary", "G", "--plan", plan["plan_sha256"])
         ignored = [
             ".cache/gallery/catalog.json",
-            "data/captures/iphone13/manifest.json",
+            "data/captures/iphone-13/videos/raw.mp4",
+            "data/captures/iphone-13/archive/source.png",
+            "data/local/inputs.txt",
+            "data/raw/base.apk",
+            "data/extracted/assets/sample.png",
             "prototypes/page/output/build/index.html",
             "prototypes/page/.work/log.txt",
             "prototypes/page/node_modules/pkg/index.js",
@@ -307,6 +311,11 @@ class Write(unittest.TestCase):
             "prototypes/page/game/Logs/editor.log",
         ]
         tracked = [
+            "data/captures/iphone-13/manifest.json",
+            "data/captures/iphone-13/screenshots/home.png",
+            "data/captures/iphone-13/clips/start.mp4",
+            "data/captures/iphone-13/receipts/run.json",
+            "data/extracted/README.md",
             "gallery/scripts/build_index.py",
             "prototypes/page/README.md",
             "prototypes/page/task.json",

@@ -25,7 +25,9 @@ REFERENCES = Path(__file__).resolve().parents[1] / "references"
 GLOSSARY = REFERENCES / "glossary"
 README_LINKS = ("glossary", "scope", "paths", "toolchain")
 IGNORE = (
-    "/data/\n/artifacts/\n/.work/\n/.cache/\n/.locks/\n"
+    "/data/raw/\n/data/local/\n/data/extracted/*\n!/data/extracted/README.md\n"
+    "/data/captures/*/videos/\n/data/captures/*/archive/\n"
+    "/artifacts/\n/.work/\n/.cache/\n/.locks/\n"
     "/gallery/dist/\n/gallery/node_modules/\n"
     "/prototypes/*/output/\n/prototypes/*/.work/\n/prototypes/*/node_modules/\n"
     "/prototypes/*/game/[Ll]ibrary/\n/prototypes/*/game/[Tt]emp/\n"
@@ -125,6 +127,9 @@ def ignore_rules(root, engine):
 def git_review(root, files, rules):
     samples = [str(files[k].relative_to(root)) for k in files if k != "ignore"]
     for pattern in rules.splitlines():
+        if pattern.startswith("!"):
+            samples.append(pattern[1:].strip("/"))
+            continue
         name = re.sub(r"\[([A-Z])[a-z]\]", r"\1", pattern.strip("/").replace("*", "sample"))
         samples.append(name + "/sample")
     try:
