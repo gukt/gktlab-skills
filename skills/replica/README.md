@@ -2,12 +2,12 @@
 
 完整流程从 **[gktlab-replica](./main/SKILL.md)** 开始。新项目先初始化，已有项目接续有效进度。只加载当前游戏需要的专项。
 
-[工程术语](main/references/glossary/README.md#工程术语)统一技能组用语。项目布局见[通用目录树](main/references/project-layout.md#目录约定)。按[创建时机](main/references/project-layout.md#创建时机)补齐文件，专项细节从[对应规范](main/references/project-layout.md#专项规范)查阅。
+[工程术语](main/references/glossary/README.md#工程术语) · [通用目录树](main/references/project-layout.md#目录约定) · [创建时机](main/references/project-layout.md#创建时机) · [专项规范](main/references/project-layout.md#专项规范)
 
 ## 初始化、勘察与试玩
 
 - **[gktlab-replica-setup](./setup/SKILL.md)** — 初始化或接续项目，确定范围，补齐基础文件。也可以只检查差异。
-- **[gktlab-replica-survey](./survey/SKILL.md)** — 按[工具选型](survey/references/tool-selection.md)勘察引擎，在 `docs/replica/toolchain.md` 记录选型和实测结果。先全量盘点，列清已知缺口，再全量提取本地可恢复内容。
+- **[gktlab-replica-survey](./survey/SKILL.md)** — 只读检查现有资料，或勘察引擎并[选型](survey/references/tool-selection.md)。可止于盘点，完整勘察再按清单提取。
 - **[gktlab-replica-playtest](./playtest/SKILL.md)** — 在真机或模拟器上试玩，记录交互路径、截图和录像。
 
 ## 基线版开发与验收
@@ -40,7 +40,9 @@
 
 [项目工具](main/references/project-tools.md)按用途分组，按阶段复核退出条件。
 
-[交互路径清单](main/references/interaction-paths.md)用 Markdown 说明规则，直接编辑 CSV。可选工具见[命令行工具](main/references/cli.md)和[校验规则](main/references/validation.md)。维护技能时在仓库根目录运行以下命令（Python 3.10+，仅用标准库）。
+[交互路径清单](main/references/interaction-paths.md)默认编辑 CSV，旧表原地维护。按需查阅 [CLI](main/references/cli.md) 和[校验规则](main/references/validation.md)。
+
+维护技能时在仓库根目录运行以下命令（Python 3.10+，仅用标准库）。
 
 ```sh
 python3 -B scripts/lint-skills.py
@@ -49,8 +51,7 @@ python3 -B -m unittest discover -s tests/replica
 
 ## 流程图
 
-下图为完整流程。单项任务在所点步骤交接后停止。
-实线表示执行顺序，虚线表示有条件的依赖。菱形是检查点。
+单项任务交接后停止。虚线表示有条件的依赖。
 
 ```mermaid
 flowchart TD
@@ -68,12 +69,12 @@ flowchart TD
     playtest -.-> ui-polish["gktlab-replica-ui-polish"]
     expand --> ui-polish
     ui-polish --> freeze{基线冻结}
-    ui-polish -.-> platform-adapt["gktlab-replica-platform-adapt"]
+    ui-polish -.->|单条放行| platform-adapt["gktlab-replica-platform-adapt"]
     freeze -.-> iaa-design["gktlab-replica-iaa-design"]
-    iaa-design --> iaa-implement["gktlab-replica-iaa-implement"]
+    iaa-design -->|用户确认方案| iaa-implement["gktlab-replica-iaa-implement"]
     freeze -.-> reskin-produce["gktlab-replica-reskin-produce"]
-    iaa-design -.-> reskin-produce
-    reskin-produce --> reskin-swap["gktlab-replica-reskin-swap"]
+    iaa-design -.->|同时换皮时先确认方案| reskin-produce
+    reskin-produce -->|素材获批| reskin-swap["gktlab-replica-reskin-swap"]
     platform-adapt --> build["gktlab-replica-build"]
     iaa-implement --> build
     reskin-swap --> build

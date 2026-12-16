@@ -7,16 +7,16 @@
 | 时机 | 动作 |
 |---|---|
 | 新项目 / 接续 | 新项目先 setup，再 survey。只做初始化时在 setup 后停止。接续按[旧表规则](interaction-paths.md#接续旧表)复用有效结果。 |
-| [gktlab-replica-survey](../../survey/SKILL.md) | 核实版本与入口后按[试玩选择](#并行选择)询问。试玩与盘点独立推进。 |
+| [gktlab-replica-survey](../../survey/SKILL.md) | 只读检查报告后停止。其余按[并行选择](#并行选择)安排试玩。 |
 | [全量盘点](../../survey/references/data-inventory.md#全量盘点) | 复用有效清单，补齐全部授权范围和已知缺口。仅盘点时交接后停止。 |
 | [全量提取](../../survey/references/data-extraction.md#全量提取) | 清单和缺口齐备后提取。启动时按[图鉴选择](#并行选择)询问。逐类核对并交接，单独勘察到此停。 |
 | 某一资源类别就绪 | gktlab-replica-implement 先接共享依赖。目标构建通过[样本验证](../../implement/references/asset-integration.md#恢复验证)后批量接入同一类别的资源，按路径扩展。[缺口另交接](interaction-paths.md#缺口交接)。 |
 | 单条基准验收 | 默认进入 [gktlab-replica-ui-polish](../../ui-polish/SKILL.md)。复用有效证据，补查遗漏和受影响项，缺实机证据交 gktlab-replica-playtest。 |
-| 范围内全部[放行](interaction-paths.md#精修) | 主入口按[冻结规则](interaction-paths.md#冻结)复核并打标签。`check-freeze` 只校验。仅做基线时到此停。 |
+| 范围内全部[放行](interaction-paths.md#精修) | 主入口按[冻结规则](interaction-paths.md#冻结)复核，全部通过才打标签。`check-freeze` 只校验。仅做基线时到此停。 |
 
 ## 并行选择
 
-主入口和单项勘察共用决定。每项只问一次，沿用已有答复。同意后另开会话，暂缓或未答复时只推进原任务。
+只读检查跳过本节。主入口和单项勘察共用决定。每项只问一次，沿用已有答复。同意后另开会话，暂缓或未答复时只推进原任务。
 
 | 时机 | 询问 | 同意后 |
 |---|---|---|
@@ -50,4 +50,4 @@
 - 列明未覆盖项、影响和待定发布范围。原件已保存但转换失败的仍记缺口。
 - 推荐下一项任务，写明技能全名或工作步骤、交付物与前置条件。授权内直接继续，范围外注明停止点。
 
-提取后按影响安排恢复任务。已就绪类别交 gktlab-replica-implement 验证代表样本。目标引擎或平台未定时先补决策。
+提取后按影响安排恢复任务。全流程中，目标引擎或平台未定时先补决策，再交 implement 验证代表样本。

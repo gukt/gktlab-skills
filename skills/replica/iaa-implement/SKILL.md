@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-iaa-implement
-description: 按已确认的 IAA 方案改造功能、接入广告并回归受影响路径。点名使用。
+description: 按已确认的 IAA 方案改造功能、接入广告并回归受影响路径。
 ---
 
 # IAA 改造

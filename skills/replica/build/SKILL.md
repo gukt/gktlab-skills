@@ -1,11 +1,11 @@
 ---
 name: gktlab-replica-build
-description: 构建指定产品、平台和皮肤组合，判断能否复用，核对部署版本。点名或由其他技能调用。
+description: 构建指定产品、平台和皮肤组合，判断能否复用，核对部署版本。
 ---
 
 # 构建与版本
 
-复用[已验证工具](../survey/references/tool-selection.md#项目记录)，首次选用、换版或结果变化时更新记录。
+按[工具链记录](../survey/references/tool-selection.md#项目记录)复用工具并更新实测结果。
 
 1. 正式工程按组合固定在 `artifacts/builds/<产品>-<平台>-<皮肤>/`。[独立原型](../main/references/prototypes.md)用自己的 `output/build/`，回执进 `output/checks/`。按实际工程路径运行构建并记录原型 ID。
 2. 用 [reuse](../main/references/cli.md#复用) 核对组合、源码、资源和配置。按[产物复用规则](../main/references/artifacts.md#产物复用)，指纹和产物 SHA 均匹配才复用，免重复构建和上传。

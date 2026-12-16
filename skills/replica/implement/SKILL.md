@@ -1,17 +1,17 @@
 ---
 name: gktlab-replica-implement
-description: 实现复刻基线、调试控制台，逐条验收玩法、关卡和界面，按需更新图鉴。点名使用，不操作真机或模拟器。
+description: 实现复刻基线、调试控制台，逐条验收玩法、关卡和界面，按需更新图鉴。不操作真机或模拟器。
 ---
 
 # 复刻工程
 
-复用[已验证工具](../survey/references/tool-selection.md#项目记录)，首次选用、换版或结果变化时更新记录。新增或调整脚本按[项目工具](../main/references/project-tools.md)分组登记。
+按[工具链记录](../survey/references/tool-selection.md#项目记录)复用工具并更新实测结果。新增或调整脚本按[项目工具](../main/references/project-tools.md)分组登记。
 
 按范围 ADR 和已定引擎在 `game/` 实现基线。素材授权补记 ADR，缺授权再问。[原型](../main/references/prototypes.md)只接所需资源。[术语表](../main/references/glossary/README.md)只补已启用的关卡工具。
 
 1. 复用工程和 survey 盘点、依赖索引。单项只补相关依赖。[行为与入口分析](references/reverse-engineering.md)可与提取并行，留代码证据，新入口追加到[交互路径表](../main/references/interaction-paths.md#分工)。
 2. 先接共享项，[代表样本通过](references/asset-integration.md#恢复验证)再按路径扩展。按需读[动效](references/animation-and-vfx.md)和[道具](references/boosters.md)。已有图鉴随资源和证据更新，首次创建遵循[图鉴选择](../main/references/workflow.md#并行选择)。
-3. 先实现代码和配置明确的部分，收到实机证据再核对。**不操作真机或模拟器**。缺实测在缺口列注明“需补采”交试玩。代码推导标 `derived-from-code`，其余标 `unverified`，记入 `docs/replica/risks.md`。
+3. 先实现代码和配置明确的部分，收到实机证据再核对。**不操作真机或模拟器**。缺实测按[维护规则](../main/references/interaction-paths.md#维护方式)标“需补采”，交试玩。代码推导标 `derived-from-code`，其余标 `unverified`，记入 `docs/replica/risks.md`。
 
 ## 单条验收
 
@@ -19,6 +19,6 @@ description: 实现复刻基线、调试控制台，逐条验收玩法、关卡�
 
 - [界面](references/ui.md)核对容差和必过项，未过记 `docs/replica/gaps.md`。安全区、胶囊、控件迁移交 platform-adapt。
 - [玩法](references/game-mechanics.md)维护机制清单，逐条对齐原版方法体或配置，有[关卡](references/level-data.md)验对应关。广告、内购、远程配置未接也做全页面与本地逻辑。真实广告交 iaa-implement。
-- 验收前补[控制台预设](references/debug-console.md)，实操一键直达、设置前置状态、查看关键事件。复刻端限制列原因，原版缺口记缺口列。非研究包剥离控制台。
+- 验收前补[控制台预设](references/debug-console.md)，实操一键直达、设置前置状态、查看关键事件。复刻端受限时注明原因，原版缺口另记。非研究包剥离控制台。
 
 [冻结前](../main/references/interaction-paths.md#冻结)统一核对全部机制、关卡计数和控制台覆盖。

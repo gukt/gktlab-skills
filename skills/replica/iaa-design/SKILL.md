@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-iaa-design
-description: 设计 IAA 产品变体，记录系统差异、广告点位与经济数值。点名使用，只写方案。
+description: 设计 IAA 产品变体，记录系统差异、广告点位与经济数值。只写方案。
 ---
 
 # IAA 产品设计

@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-platform-adapt
-description: 适配目标平台的接口、导出、构建、布局与安全区。性能、真机和提审交 platform-polish。点名使用。
+description: 适配目标平台的接口、导出、构建、布局与安全区。性能、真机和提审交 platform-polish。
 ---
 
 # 平台适配
