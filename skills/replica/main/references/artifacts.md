@@ -13,7 +13,7 @@
 - **盘点**　survey 在 `data/manifest.json` 记[全量清单](../../survey/references/data-inventory.md#全量盘点)和缺口，引用分类清单，按类回填提取结果。
 - **采集**　每台设备一份 [manifest.json](media-capture.md#采集清单)，JSON 数组每文件一条，记录日期和批次。图鉴直读，子目录免清单。
 - **缓存和锁**　免逐文件清单，仍须核对使用者。
-- **其他正式产物**　每目录一份[生命周期清单](validation.md#记录)（manifest.json）。必填 `path`、`tier`、`status`、`produced_by`、`inputs`（含 SHA-256）、`superseded_by`、`used_by`。未知填“不可得”。
+- **其他正式产物**　每目录一份[生命周期清单](validation.md#记录)（manifest.json）。必填 `path`、`tier`、`status`、`produced_by`、`inputs`（含 SHA-256）、`superseded_by`、`used_by`。未知填“不可得”。用 [draft-artifact](cli.md#记录) 起草。被测构建目录的清单放在对应检查目录，避免自引用。
 
 ## 执行回执
 
@@ -21,7 +21,7 @@
 
 ## 产物复用
 
-逆向、解包、检查和构建用 [reuse](cli.md#复用) 比对上次记录。**指纹一致且产物完整才复用**，只重跑失效部分。
+逆向、解包、检查和构建用 [reuse](cli.md#复用) 比对上次记录。**输入完整稳定、指纹和产物 SHA-256 均匹配才复用**，只重跑失效部分。
 
 指纹包含输入版本、关键文件 SHA、工具版本、脚本内容哈希、参数和输出格式版本。
 
@@ -33,8 +33,10 @@
 |---|---|---|
 | P 永久 | 原包、原版提取结果、采集原片及来源记录、ADR | 只标 `void` 并记原因 |
 | R 可重建 | `artifacts/` 下的 levels、comparison、checks 及 `.cache/gallery/` | 回执附重建命令 |
-| T 临时 | `art/gen/`、`art/candidates/`、过期构建 | 保留当前回滚候选 |
-| D 派生交付 | `art/approved/`、当前构建 | 被取代后降为 T |
+| T 临时 | `artifacts/art/<皮肤>/gen/`、`artifacts/art/<皮肤>/candidates/`、过期构建 | 保留当前回滚候选 |
+| D 派生交付 | `artifacts/art/<皮肤>/approved/`、当前构建 | 被取代后降为 T |
+
+素材台账的 candidate 表示待审，批准后为 active。产物清单的 tier 和 status 独立记录文件用途和有效性。retired 是目录，退役素材仍保留 superseded 和替代项。移入退役目录前扫描所有共用配置、图集与引用，记录扫描范围，无法确认零引用则保留原址。
 
 ### 产物退场
 

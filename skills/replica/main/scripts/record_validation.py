@@ -141,6 +141,12 @@ def record_issues(kind, row):
         if row.get("kind") == "video" and row.get("role") not in ("baseline", "diff"):
             yield "invalid video role"
     if kind == "asset":
+        retired = isinstance(row.get("path"), str) and "retired" in Path(row["path"]).parts
+        if retired or row.get("retired_reason") or row.get("status") == "deleted":
+            if row.get("used_in") != []:
+                yield "retirement requires a completed scan with zero references"
+            if retired and (not text(row.get("retired_reason")) or row.get("status") not in ("superseded", "deleted")):
+                yield "expected superseded or deleted asset with retirement reason"
         if row.get("origin") == "generated":
             generation = row.get("generation")
             if not isinstance(generation, dict) or not {"model", "seed", "prompt"} <= generation.keys():

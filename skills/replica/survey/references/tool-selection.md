@@ -15,7 +15,7 @@
 
 新增、调整或退役脚本时，按[项目工具规范](../../main/references/project-tools.md)登记并核对依赖。
 
-沿用 `docs/replica/toolchain.md` 或已有等价文件。缺失时用初始化工具或[模板](../../main/references/toolchain.md)补建。只读检查仅报告缺项。
+沿用 `docs/replica/toolchain.md` 或已有等价文件。缺失时用初始化工具或复制[模板](../../main/references/toolchain.md)到项目后填写，保持技能原件不变。只读检查仅报告缺项。
 
 - 首次选型记录候选、理由和待验证项。原版与目标引擎分列，目标引擎引用范围 ADR。
 - 用当前版本的已知对象核对字段、引用和遗漏。记录工具版本、输入、结果、限制和证据。区分已安装、官方声明支持和样本实测通过。未实测工具留在候选表，REA 等技能另查可用后端。

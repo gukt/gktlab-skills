@@ -14,6 +14,8 @@ Python 3.10+。`$R` 为 [replica.py](../scripts/replica.py) 的绝对路径。�
 
 `python3 "$R" records evidence records.json` 校验单条记录或数组。支持 evidence、artifact、gallery、asset，见[记录类型](validation.md#记录)。
 
+`python3 "$R" draft-artifact dist --input src --input config.json` 输出一条带输入 SHA 的清单草稿。补齐生产者、级别、状态与依赖后合入清单。
+
 ## 复用
 
 ```sh

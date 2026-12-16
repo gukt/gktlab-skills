@@ -255,3 +255,13 @@ class Records(unittest.TestCase):
         self.assertFalse(check_records("asset", row)["issues"])
         for bad in [{"status": "superseded"}, {"generation": None}]:
             self.assertTrue(check_records("asset", dict(row, **bad))["issues"])
+
+    def test_retired_assets_require_zero_references(self):
+        from record_validation import check_records
+
+        asset = dict.fromkeys(["license_note", "retired_reason"], "已替换")
+        asset.update(id="a", kind="image", path="artifacts/art/blue/retired/a.png",
+                     origin="provided", status="superseded", replaced_by="b", used_in=[])
+        self.assertFalse(check_records("asset", asset)["issues"])
+        for change in [{"used_in":["shop"]},{"used_in":None},{"retired_reason":""},{"status":"active"}]:
+            self.assertTrue(check_records("asset", asset | change)["issues"])

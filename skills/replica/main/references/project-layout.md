@@ -63,9 +63,23 @@
 | 时机 | 创建或复用 |
 |---|---|
 | [项目初始化](../../setup/SKILL.md) | 根目录的 README、.gitignore、GLOSSARY，范围 ADR、交互路径说明与 CSV、工具选型记录。旧表按[接续规则](interaction-paths.md#接续旧表)处理。 |
+| 用户同意首次开发[图鉴](workflow.md#并行选择) | 创建 `gallery/`，索引和封面按需进 `.cache/gallery/`。 |
 | 出现协作或导航需求 | 项目有专属约定时补 AGENTS.md，需统一命令时补 justfile，文档需分组导航时补 docs/README.md。首次建工具组时补[两级索引](project-tools.md#两级登记)。 |
 | 发现差异或风险 | 已确认的偏差记入 gaps.md，尚待验证的行为记入 risks.md。验证后更新结论，确认有偏差时链接对应差异。 |
 | 执行任务 | 随盘点、采集、产出或跨会话工作创建相应记录。其余目录按需建立，技术栈配置随工程维护。 |
+
+## 正式工程产物
+
+新项目复用[组合名](interaction-paths.md#组合回归)。执行 ID 在本组合内唯一，重验新建目录。旧项目沿用原址，回执记录实际路径。
+
+| 内容 | 默认路径 |
+|---|---|
+| 当前构建 | `artifacts/builds/<组合>/` |
+| 构建、检查、真机回执 | `artifacts/checks/<组合>/<执行ID>/receipt.json`，证据和构建身份同目录 |
+| 比较报告与差异图 | `artifacts/comparison/<组合>/<执行ID>/report.md`，按路径 ID 分节 |
+| 皮肤台账 | `artifacts/art/<皮肤>/assets.json`，阶段目录与台账同级 |
+
+共用素材按皮肤保存。产品或平台专属素材在各阶段目录内按组合分开，台账记适用范围。原型继续使用自身 output。
 
 ## 跨目录通用文件
 

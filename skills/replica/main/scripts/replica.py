@@ -9,7 +9,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 
 from path_updates import edit
-from artifact_fingerprint import compare, identity
+from artifact_fingerprint import compare, identity, digest
 from interaction_paths import freeze, inspect_table
 from project_setup import setup
 from record_validation import ENUMS, check_records, read_json
@@ -18,6 +18,9 @@ from record_validation import ENUMS, check_records, read_json
 def parser():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="command", required=True)
+    draft = commands.add_parser("draft-artifact", help="print a manifest entry with hashed inputs")
+    draft.add_argument("path")
+    draft.add_argument("--input", action="append", type=Path, required=True)
     records = commands.add_parser("records", help="check JSON record(s), not the truth of their claims")
     records.add_argument("kind", choices=ENUMS)
     records.add_argument("file", type=Path)
@@ -90,6 +93,10 @@ def run(args):
     if args.command == "verify-baseline":
         from baseline import verify
         return verify(args)
+    if args.command == "draft-artifact":
+        return {"path": args.path, "tier": "不可得", "status": "不可得", "produced_by": "不可得",
+                "inputs": [{"path":str(p), "sha256":digest(p, output=False)} for p in args.input],
+                "superseded_by":"不可得", "used_by":"不可得"}
     if args.command == "setup":
         return setup(args)
     if args.command == "paths" and args.action != "inspect":

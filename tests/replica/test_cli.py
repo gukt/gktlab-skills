@@ -138,3 +138,10 @@ class Command(unittest.TestCase):
         )
         (self.folder / "identity.json").write_text(result.stdout)
         self.assertEqual(self.invoke("spec", "identity.json"), spec)
+
+    def test_manifest_draft(self):
+        (self.folder/"in").write_bytes(b"input")
+        result = self.invoke("draft-artifact", "build", "--input", "in")
+        self.assertEqual(len(result["inputs"][0]["sha256"]), 64)
+        (self.folder/"record.json").write_text(json.dumps(result))
+        self.assertFalse(self.invoke("records", "artifact", "record.json")["issues"])
