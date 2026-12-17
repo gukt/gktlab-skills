@@ -11,7 +11,7 @@ import { exportPlan } from '../src/planning.mjs'
 const root = fs.realpathSync(process.argv[2] || '../../../../../108-meowdoku')
 const original = view(load(root))
 assert.equal(original.proof.status, 'current', '先运行 pnpm run capture 采集实景')
-const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'studio-p2-')))
+const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'studio-dry-run-')))
 try {
   for (const dir of [
     'game/assets/content',
