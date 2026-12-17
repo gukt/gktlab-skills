@@ -8,7 +8,7 @@
 
 ## 阅读与写作
 
-- **[gktlab-restate](./restate/SKILL.md)** — 用自己的话复述用户的目标和想解决的问题。
+- **[gktlab-restate](./restate/SKILL.md)** — 用自己的话复述用户的目标和想解决的问题，等用户确认后再继续。
 - **[gktlab-sharpen](./sharpen/SKILL.md)** — 保持任务范围不变，深化任务要求并重写提示词。
 - **[gktlab-reframe](./reframe/SKILL.md)** — 讲解本领域和相邻领域的专业术语，用核实过的术语重写用户的描述。
 - **[gktlab-deep-reading](./deep-reading/SKILL.md)** — 通过提问和回忆练习，检验自己能否解释和运用文章里的观点。
@@ -16,7 +16,6 @@
 
 ## 游戏开发
 
-- [gktlab-art-studio](art-studio/SKILL.md) 浏览原版图鉴和试玩记录，管理工程素材、画布与制作任务。
-
+- **[gktlab-art-studio](./art-studio/SKILL.md)** — 浏览原版图鉴和试玩记录，管理工程素材、画布与制作任务。
 - **[gktlab-game-naming](./game-naming/SKILL.md)** — 给游戏起名，比较候选名，检查重名风险和平台限制。
 - **[游戏复刻](./replica/README.md)** — 从 [gktlab-replica](./replica/main/SKILL.md) 开始规划项目，或按任务选择试玩、实现、验收和平台适配等技能。

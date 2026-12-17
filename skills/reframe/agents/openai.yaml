@@ -1,2 +1,5 @@
+interface:
+  display_name: "[gktlab] Reframe"
+  short_description: "讲解专业术语和相邻领域做法，用核实过的术语重写描述"
 policy:
   allow_implicit_invocation: false

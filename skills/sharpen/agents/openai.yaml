@@ -1,2 +1,5 @@
+interface:
+  display_name: "[gktlab] Sharpen"
+  short_description: "保持任务范围不变，深化要求并重写提示词"
 policy:
   allow_implicit_invocation: false

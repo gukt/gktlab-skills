@@ -1,2 +1,5 @@
+interface:
+  display_name: "[gktlab] Restate"
+  short_description: "用自己的话复述用户的目标和问题，确认后再继续"
 policy:
   allow_implicit_invocation: false
