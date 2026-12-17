@@ -1,6 +1,6 @@
 ---
 name: gktlab-replica-implement
-description: 实现复刻基线、调试控制台，逐条验收玩法、关卡和界面，按需更新图鉴。不操作真机或模拟器。仅在用户点名或 Replica 流程调度时使用。
+description: 实现复刻基线、调试控制台，逐条验收玩法、关卡和界面。不操作真机或模拟器。仅在用户点名或 Replica 流程调度时使用。
 ---
 
 # 复刻工程

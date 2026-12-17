@@ -99,6 +99,11 @@ class Update(unittest.TestCase):
         self.assertEqual(info["paths"]["C"]["微信"], "已构建")
         self.assertEqual(info["paths"]["A"]["微信"], "—")
 
+    def test_build_may_only_reset_variant_column(self):
+        self.run_cli("--actor", "build", "--id", "A", "--set", "微信=已构建", code=2)
+        args = ("--actor", "build", "--id", "A", "--set", "微信=—")
+        self.run_cli(*args, "--apply", self.run_cli(*args)["plan_sha256"])
+
     def test_duplicate_add_rejected(self):
         self.run_cli("--actor", "implement", "--id", "A", "--add", "--set", "交互路径=x", code=2)
 

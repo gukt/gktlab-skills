@@ -65,6 +65,8 @@ flowchart TD
     reskin --> build
     platform --> build
     build --> polish["⑤ platform<br/>打磨、真机、提审"]
+    implement -.->|缺原版证据，需补采| playtest
+    uipolish -.->|缺原版证据，需补采| playtest
     compare["compare"] -.-> uipolish
     compare -.-> polish
 ```

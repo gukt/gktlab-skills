@@ -15,7 +15,7 @@
 运行 `gktlab-art-studio` 技能的 `check_object_index.py` 校验器。省略 --index 时读取项目正式目录。成功输出统计，失败以非零状态退出。校验器逐文件复算 entries 和 indexes，inputs 中的外部输入指纹由项目提取或转换工具复核。
 
 ```sh
-python3 -B ~/.agents/skills/gktlab-art-studio/scripts/check_object_index.py /项目根目录 --index /演练目录
+python3 -B <art-studio 技能目录>/scripts/check_object_index.py /项目根目录 --index /演练目录
 ```
 
 ## 对象记录

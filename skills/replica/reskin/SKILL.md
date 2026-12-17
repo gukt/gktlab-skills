@@ -43,5 +43,5 @@ artifacts/art/<皮肤>/
 2. 通过皮肤配置接入已批准的素材与文案，立即把受影响路径的变体列退回"—"。裁剪只按配置排除，保留共用工程、基线和 `data/extracted/` 原件。
 3. 被替换项标 `replaced` 并填 `replaced_by`。扫描所有变体，确认零引用后写 `used_in: []` 和 `retired_reason`，再移入 `retired/`。
 4. 用 [build](../build/SKILL.md) 构建，用 [compare](../compare/SKILL.md) 比结构和文本，再查包体与内存。记变体、构建、路径、缺口。
-5. 列出仍含原版内容的变体和条目，按[内容风险](../main/references/workflow.md#授权)处理。按需更新图鉴。
+5. 列出仍含原版内容的变体和条目，按[内容风险](../main/references/workflow.md#授权)处理。
 6. 界面、素材尺寸或文案变化时，交 [platform](../platform/SKILL.md) 复核布局。

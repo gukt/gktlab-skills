@@ -15,7 +15,7 @@ description: 在真机或模拟器试玩原版，采集截图与录像，按路�
 
 ## 步骤
 
-1. 短录验证落盘和解码。从首页[遍历入口和边界](references/exploration.md)，收到解锁清单后补条件分支。首轮按 ADR 推进，默认到第 20 关，无关卡取等价进度或时长。达标后只补缺口。
+1. 短录验证落盘和解码。从首页[遍历入口和边界](references/exploration.md)，收到解锁清单后补条件分支。首轮按 ADR 约定的参考范围推进，达标后只补缺口。
 2. 按[媒体采集](references/media-capture.md)写入 `data/captures/<设备>/`。续采前先存清单快照，更新后核对。每个状态一张关键图，引导、过渡、粒子后台录制。跳关、测试存档、调试开关另标。
 3. 记录玩法观察，按实测补 `GLOSSARY.md`。有关卡的游戏参考[关卡数据](../implement/references/level-data.md)，需要加速才读[求解](../implement/references/level-solver.md)。
 4. 筛图，裁剪录像并留映射，入库前校验新增和改动的清单记录。

@@ -25,6 +25,7 @@ OWNED = {
 }
 EXTRA_WRITERS = {"main", "build", "platform", "iaa", "reskin", "implement"}
 ANY_ROLE_COLUMNS = {"缺口"}
+RESET_ONLY = {"build", "iaa", "reskin"}  # may only reset a variant column to "—"
 ROLES = {"main", *OWNED, *EXTRA_WRITERS}
 
 
@@ -147,6 +148,8 @@ def edit(args):
                     row.setdefault(column, "—")
             if column == "ID" or not allowed(args.actor, column):
                 raise ValueError(f"{args.actor} may not write {column}")
+            if args.actor in RESET_ONLY and column not in ANY_ROLE_COLUMNS and value != "—":
+                raise ValueError(f"{args.actor} may only reset {column} to —")
             if column in STATES and not state(value, STATES[column]):
                 raise ValueError(f"{column} must start with one of {STATES[column]}")
             target[column] = value
