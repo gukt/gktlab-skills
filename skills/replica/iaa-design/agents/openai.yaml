@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica IAA Design"
-  short_description: "写 IAA 版产品文档：原版哪些保留、改、删、新增"
-  default_prompt: "使用 $gktlab-replica-iaa-design，写 IAA 产品文档并逐项确认取舍。"
-policy:
-  allow_implicit_invocation: false

@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica Reskin Swap"
-  short_description: "把新素材换进工程，下线原版素材并做回归检查"
-  default_prompt: "使用 $gktlab-replica-reskin-swap，替换素材、引用扫描、退场与结构回归。"
-policy:
-  allow_implicit_invocation: false

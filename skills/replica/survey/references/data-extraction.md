@@ -2,7 +2,7 @@
 
 ## 全量提取
 
-[盘点清单](data-inventory.md)覆盖本次范围且已知缺口登记完毕后，再按清单提取全部可恢复内容，包括[关卡](level-extraction.md)。已有可用源文件直接索引。以 `data/manifest.json` 的类别为准，通过 [data/README.md](../../main/references/project-layout.md#数据目录) 或已有索引逐类指向产物、对象与依赖索引、工具实测、[缺口](../../main/references/interaction-paths.md#缺口交接)。图片、音频、配置等分别核对，每个类别核对完即可交接，不等试玩、页面实现或目标构建。
+[盘点清单](data-inventory.md)覆盖本次范围且已知缺口登记完毕后，再按清单提取全部可恢复内容，包括[关卡](level-extraction.md)。已有可用源文件直接索引。以 `data/manifest.json` 的类别为准，通过 [data/README.md](../../main/references/project-files.md#创建时机) 或已有索引逐类指向产物、对象与依赖索引、工具实测、[缺口](../../main/references/workflow.md#谁交给谁)。图片、音频、配置等分别核对，每个类别核对完即可交接，不等试玩、页面实现或目标构建。
 
 按[提取目录结构](#提取目录结构)保存原版提取结果。按来源文件和对象 ID 建索引，能从页面查依赖，也能从共享资源查受影响页面。
 
@@ -30,4 +30,4 @@ data/extracted/
 
 ## 两阶段计数
 
-按[产物清单](../../main/references/artifacts.md#产物清单)的要求，在 `data/manifest.json` 中分列对象索引、字段读取和资源导出。各步按资源类别核对已发现、成功、失败和跳过数量。只试读样本时写明样本数，其余按未试读计入跳过。将提取中新增的失败项和缺口回填原清单。缺口按[交接规则](../../main/references/interaction-paths.md#缺口交接)处理。
+按[产物清单](../../main/references/project-files.md#清单与回执)的要求，在 `data/manifest.json` 中分列对象索引、字段读取和资源导出。各步按资源类别核对已发现、成功、失败和跳过数量。只试读样本时写明样本数，其余按未试读计入跳过。将提取中新增的失败项和缺口回填原清单。缺口按[交接规则](../../main/references/workflow.md#谁交给谁)处理。

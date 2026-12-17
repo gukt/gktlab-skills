@@ -4,15 +4,18 @@
 
 ## 入口与发布
 
-- `manifest.json` 保留现有项目字段。新增整数 `index_version: 1`、非空字符串 `app_version` 和 `indexes`。indexes 的三个键为同目录下的 `objects.jsonl`、`references.tsv`、`receipt.json`，每个值包含整数 size（字节）和小写 sha256。entries 为文件记录数组，每项有 path、size、sha256。保留来源证据与原有元数据。正式发布时不把清单本身或重复的索引文件加入 entries。
+- `manifest.json` 保留现有项目字段，新增：
+  - 整数 `index_version: 1`、非空字符串 `app_version`。
+  - `indexes`：键为同目录的 `objects.jsonl`、`references.tsv`、`receipt.json`，值含整数 size（字节）和小写 sha256。
+  - `entries`：文件记录数组，每项有 path、size、sha256。正式发布时不把清单本身或重复的索引文件加入。
 - entries.path 和对象输出路径均相对于游戏仓库根，以 `data/extracted/` 开头。使用正斜线，禁止空路径段、点段、反斜线、重复登记路径和符号链接。演练时 indexes 指向演练目录，entries 仍指向原仓库文件，包含已登记的旧提取回执。原包内部路径只是来源信息。
 - `receipt.json` 含 app_version、inputs（输入标识到 SHA-256）、tools（工具到版本或指纹）、counts。counts 包含 objects、references（数据行数）、states（按 decode_status 统计，仅列出现过的状态）。保留历史回执、失败原因和缺口。新回执不反向引用最终清单。按原始输入、构建和项目隔离不同版本。
 - 在新目录写完数据、回执，最后生成清单。执行校验并核对旧 ID、引用、失败项、可见集合和输入指纹。失败时保留旧入口。发布采用完整目录切换或停写后切换并保留可回退快照。中间文件、残缺清单和未验收结果不得供正式查询使用。
 
-在 main 技能目录运行[校验器](../../main/scripts/check_object_index.py)。省略 --index 时读取项目正式目录。成功输出统计，失败以非零状态退出。校验器逐文件复算 entries 和 indexes，inputs 中的外部输入指纹由项目提取或转换工具复核。
+运行 `gktlab-art-studio` 技能的 `check_object_index.py` 校验器。省略 --index 时读取项目正式目录。成功输出统计，失败以非零状态退出。校验器逐文件复算 entries 和 indexes，inputs 中的外部输入指纹由项目提取或转换工具复核。
 
 ```sh
-python3 -B scripts/check_object_index.py /项目根目录 --index /演练目录
+python3 -B ~/.agents/skills/gktlab-art-studio/scripts/check_object_index.py /项目根目录 --index /演练目录
 ```
 
 ## 对象记录
@@ -20,7 +23,7 @@ python3 -B scripts/check_object_index.py /项目根目录 --index /演练目录
 UTF-8 JSONL，每行一个对象。示例为一条有预览的对象和一条未解析的文件。
 
 ```jsonl
-{"id":"A-1","name":"Coin","type":"Sprite","category":"images","source_file":"Data/resources.assets","serialized_file":"resources.assets","object_id":"9223372036854775807","decode_status":"ok","outputs":[{"role":"preview","path":"data/extracted/assets/images/coin.png"}]}
+{"id":"A-1","name":"Coin","type":"Sprite","category":"images","source_file":"Data/resources.assets","object_id":"9223372036854775807","decode_status":"ok","outputs":[{"role":"preview","path":"data/extracted/assets/images/coin.png"}]}
 {"id":"N-2","name":"Atlas","type":"NativeFile","category":"native","source_file":"Assets.car","id_kind":"file","object_id":"Assets.car","decode_status":"failed","outputs":[],"errors":["未导出，保留来源"]}
 ```
 

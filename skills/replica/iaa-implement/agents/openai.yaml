@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica IAA Implement"
-  short_description: "按已确认的产品文档改工程：删减功能、接广告点位"
-  default_prompt: "使用 $gktlab-replica-iaa-implement，按已确认的产品文档做裁剪、改造与广告点位接入。"
-policy:
-  allow_implicit_invocation: false
