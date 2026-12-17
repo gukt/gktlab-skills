@@ -13,8 +13,7 @@
 
 ## 游戏开发
 
-- [gktlab-gallery](gallery/SKILL.md) 打开公共图鉴。
-- [gktlab-art-studio](art-studio/SKILL.md) 打开美术工作台，处理素材规划与制作任务。
+- [gktlab-art-studio](art-studio/SKILL.md) 浏览原版图鉴和试玩记录，管理工程素材、画布与制作任务。
 
 - **[gktlab-game-naming](./game-naming/SKILL.md)** — 给游戏起名，比较候选名，检查重名风险和平台限制。
 - **[游戏复刻](./replica/README.md)** — 从 [gktlab-replica](./replica/main/SKILL.md) 开始规划项目，或按任务选择试玩、实现、验收和平台适配等技能。

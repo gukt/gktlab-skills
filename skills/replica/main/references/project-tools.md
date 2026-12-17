@@ -8,7 +8,7 @@
 |---|---|
 | 一次性分析 | `.work/<任务>/`，随[任务退出](prototypes.md#收尾与退出) |
 | 项目复用、复查或重建 | `tools/<用途>/`，同一流程的脚本、模块和测试放一起 |
-| 公共图鉴或原型专用 | 图鉴工具在同级 `gktlab-art-studio/`，原型工具在 `prototypes/<名称>/tools/` |
+| 公共图鉴或原型专用 | 图鉴工具由 gktlab-skills 的 art-studio 技能维护，原型工具在 `prototypes/<名称>/tools/` |
 | 已验证的跨项目工具 | 对应技能的 `scripts/`，私有规则和数据留在项目内 |
 
 ## 两级登记

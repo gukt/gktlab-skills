@@ -1,11 +1,13 @@
 ---
 name: gktlab-art-studio
-description: 在 GKT Lab 素材工作台中盘点游戏资源、核对视觉家族和跨页面用途、规划可追溯批次、导出 Markdown 或 Agent JSONL。用于已有工作台的独立启动 Art Studio、素材规划，单纯美术生成和游戏内接入另行处理。
+description: 在游戏项目中打开图鉴或美术工作台。查询原版对象、引用、试玩与收藏，核验或重建索引，管理工程素材、视觉家族、画布、批次任务和评审。
 ---
 
-在游戏工程目录执行 `gktlab-art-studio open --project .` 打开工作台。状态和停止分别用 status、stop。端口读取 ports.json 的 studio。未注册 PATH 时使用同级 gktlab-art-studio/bin/ 下的同名命令。独立图鉴使用 $gktlab-gallery。
+在游戏目录运行 `just studio` 打开工作台。接入统一图鉴的项目用 `just gallery` 直达 /gallery。共用 ports.json 的 studio 端口。直接入口为 `~/.agents/skills/gktlab-art-studio/scripts/gktlab-art-studio open --project .`，图鉴加 `--gallery`。用 status 查询，stop 停止整个工作台。核对项目和端口，遇到冲突保留其他服务。
 
-生产命令在工作台根目录运行。先在游戏目录设置 `PROJECT="$PWD"`，再执行 `cd "$(dirname "$(realpath "$(command -v gktlab-art-studio)")")/.."` 或进入同级 gktlab-art-studio。使用 Node 22.13+。每次显式传递 PROJECT，避免误操作默认示例。
+图鉴无需初始化制作配置。用 check 核验文件，rebuild 重建 .studio/cache/ 索引。保留 .studio/project.json、annotations、production 和 scenes。原始输入只读。区分静态引用与实机观察。打开图鉴无需启动游戏、采集、建单或替换。
+
+先在游戏目录设置 `PROJECT="$PWD"`，再执行 `cd ~/.agents/skills/gktlab-art-studio/scripts/app`。使用 Node 22.13+。初次使用生产 CLI 前可运行 `pnpm install --frozen-lockfile`。每次显式传递 PROJECT，避免误操作默认示例。
 
 - 用 `node studio.mjs scan --project "$PROJECT" --json` 读取规范、参考、卡片、差异和任务。找不到项目文件时先确认目标路径与接入意图。只盘点时不要创建批次。
 - legacy 图鉴和路径推断只作线索。检查当前加载映射、别名、状态和同屏关系。先看全局和家族参考，再确定单件允许变化的细节。参考草案与用户确认的版本分开说明。

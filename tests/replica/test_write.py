@@ -297,8 +297,8 @@ class Write(unittest.TestCase):
         plan = self.call("setup", "plan", ".", "--summary", "G")
         self.call("setup", "apply", ".", "--summary", "G", "--plan", plan["plan_sha256"])
         ignored = [
-            ".cache/gktlab-gallery/index.db",
-            "data/local/gktlab-gallery/annotations.db",
+            ".studio/cache/index.db",
+            ".studio/annotations/annotations.db",
             "data/extracted/manifest.json",
             "data/captures/iphone13/videos/raw.mp4",
             "data/captures/iphone-13/videos/raw.mp4",
@@ -314,6 +314,7 @@ class Write(unittest.TestCase):
             "prototypes/page/game/Logs/editor.log",
         ]
         tracked = [
+            ".studio/project.json",
             "data/captures/iphone-13/manifest.json",
             "data/captures/iphone-13/screenshots/home.png",
             "data/captures/iphone-13/clips/start.mp4",

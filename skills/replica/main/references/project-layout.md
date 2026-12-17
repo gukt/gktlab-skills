@@ -37,7 +37,11 @@
 │  │  └─ <device-name>/manifest.json   # 该设备的采集文件、版本、来源、时间与批次索引
 │  └─ local/                    # 本机固定输入与人工标注，单独备份
 │
-├─ .art-studio/project.json     # 按需初始化的 Art Studio 项目配置
+├─ .studio/                     # 图鉴和美术工作台
+│  ├─ project.json              # 按需初始化，纳入 Git
+│  ├─ annotations/              # 本机收藏、标签、笔记
+│  ├─ production/、scenes/      # 本机制作记录与实景，单独备份
+│  └─ app/、cache/、run/        # 部署产物、索引、进程状态与日志
 ├─ game/                        # 正式工程根目录，直接放 Assets 或 assets，不再嵌套项目名
 ├─ prototypes/                  # 独立运行的技术原型与可行性验证工程
 ├─ tools/                       # 按用途分组的可复用项目工具
@@ -53,7 +57,6 @@
 │  └─ art/                      # 美术生成、筛选与确认过程中的阶段成果
 │
 ├─ .cache/                      # 可由保留的输入和脚本重建的中间数据
-│  └─ gktlab-gallery/           # 公共图鉴的 SQLite 查询索引
 ├─ .work/                       # 跨会话任务、临时文件与未完成工作
 │  └─ <任务>/task.json          # 任务状态、文件归属、引用与退出条件
 └─ .locks/                      # 进程锁、设备占用与并发协调状态
@@ -66,7 +69,7 @@
 | 时机 | 创建或复用 |
 |---|---|
 | [项目初始化](../../setup/SKILL.md) | 根目录的 README、.gitignore、GLOSSARY，范围 ADR、交互路径说明与 TSV、工具选型记录。旧表按[接续规则](interaction-paths.md#接续旧表)处理。 |
-| 用户同意首次接入[图鉴](workflow.md#并行选择) | 用 `just gallery` 调用公共 gktlab-gallery，工程只提供数据和端口。 |
+| 用户同意首次接入[图鉴](workflow.md#并行选择) | 用 `just gallery` 调用Art Studio 的 /gallery，工程只提供数据和端口。 |
 | 出现协作或导航需求 | 项目有专属约定时补 AGENTS.md，需统一命令时补 justfile，文档需分组导航时补 docs/README.md。首次建工具组时补[两级索引](project-tools.md#两级登记)。 |
 | 发现差异或风险 | 已确认的偏差记入 gaps.md，尚待验证的行为记入 risks.md。验证后更新结论，确认有偏差时链接对应差异。 |
 | 执行任务 | 随盘点、采集、产出或跨会话工作创建相应记录。其余目录按需建立，技术栈配置随工程维护。 |

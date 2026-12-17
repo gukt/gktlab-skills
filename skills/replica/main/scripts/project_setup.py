@@ -25,6 +25,7 @@ REFERENCES = Path(__file__).resolve().parents[1] / "references"
 GLOSSARY = REFERENCES / "glossary"
 README_LINKS = ("glossary", "scope", "paths", "toolchain")
 IGNORE = (
+    "/.studio/*\n!/.studio/project.json\n"
     "/data/raw/\n/data/local/\n/data/extracted/*\n"
     "/data/captures/*/videos/\n/data/captures/*/archive/\n"
     "/artifacts/\n/.work/\n/.cache/\n/.locks/\n"

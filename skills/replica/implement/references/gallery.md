@@ -12,9 +12,9 @@
 
 ## 缓存与启动
 
-新项目复用同级 gktlab-art-studio 提供的公共 Gallery。ports.json 分配 gallery，按需分配 studio。just gallery 调用 `gktlab-gallery open --project .`。just studio 调用 `gktlab-art-studio open --project .`。游戏工程不复制前端，不安装前端依赖。两个应用各自提供查询和媒体服务。
+新项目在 ports.json 分配 studio 端口。`just studio` 调用 `~/.agents/skills/gktlab-art-studio/scripts/gktlab-art-studio open --project .`。`just gallery` 给同一命令加 `--gallery`。图鉴无需初始化制作配置。
 
-索引位于 `.cache/gktlab-gallery/`，用 `gktlab-gallery check --project .` 核验，使用 rebuild 重建。收藏、标签和笔记位于 `data/local/gktlab-gallery/`，单独备份。存量工程先核对 ID、引用、预览集合和标注，再切换入口。
+索引位于 `.studio/cache/`，用 `gktlab-art-studio check --project .` 核验，使用 rebuild 重建。收藏、标签和笔记位于 `.studio/annotations/`，单独备份。存量工程先核对 ID、引用、预览集合和标注，再切换入口。
 
 ## 展示与验收
 

@@ -2,3 +2,9 @@
 __pycache__/
 *.pyc
 *.pyo
+
+# Local skill apps
+node_modules/
+.local/
+/skills/art-studio/scripts/app/dist/
+.DS_Store
