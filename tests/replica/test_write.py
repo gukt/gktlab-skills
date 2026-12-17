@@ -297,7 +297,10 @@ class Write(unittest.TestCase):
         plan = self.call("setup", "plan", ".", "--summary", "G")
         self.call("setup", "apply", ".", "--summary", "G", "--plan", plan["plan_sha256"])
         ignored = [
-            ".cache/gallery/catalog.json",
+            ".cache/gktlab-gallery/index.db",
+            "data/local/gktlab-gallery/annotations.db",
+            "data/extracted/manifest.json",
+            "data/captures/iphone13/videos/raw.mp4",
             "data/captures/iphone-13/videos/raw.mp4",
             "data/captures/iphone-13/archive/source.png",
             "data/local/inputs.txt",
@@ -315,8 +318,10 @@ class Write(unittest.TestCase):
             "data/captures/iphone-13/screenshots/home.png",
             "data/captures/iphone-13/clips/start.mp4",
             "data/captures/iphone-13/receipts/run.json",
-            "data/extracted/README.md",
-            "gallery/scripts/build_index.py",
+            "data/README.md",
+            "data/manifest.json",
+            "data/captures/iphone13/manifest.json",
+            "tools/tools.tsv",
             "prototypes/page/README.md",
             "prototypes/page/task.json",
             "prototypes/page/game/Assets/Test.cs",
@@ -331,6 +336,25 @@ class Write(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(set(result.stdout.splitlines()), set(ignored))
+
+        rules = (self.root / ".gitignore").read_text()
+        self.assertNotIn("/gallery/", rules)
+        self.assertNotIn("!/data/extracted/README.md", rules)
+        self.assertFalse((self.root / "gallery").exists())
+
+    def test_setup_keeps_existing_gallery_and_extraction_docs(self):
+        (self.root / "gallery").mkdir()
+        readme = self.root / "data/extracted/README.md"
+        readme.parent.mkdir(parents=True)
+        readme.write_text("existing")
+        (self.root / "game").mkdir()
+        (self.root / "game/package.json").write_text("{}")
+        plan = self.call("setup", "plan", ".", "--summary", "G")
+        rules = plan["create"][".gitignore"].splitlines()
+        for rule in ("/gallery/node_modules/", "/gallery/dist/", "/game/node_modules/",
+                     "!/data/extracted/README.md"):
+            self.assertIn(rule, rules)
+        self.assertEqual(readme.read_text(), "existing")
 
     def test_preserve_local_exceptions(self):
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)

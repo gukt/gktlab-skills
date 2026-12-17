@@ -1,0 +1,4 @@
+interface:
+  display_name: "GKT Lab 素材工作台"
+  short_description: "读取项目视觉规范、整理素材家族并生成可追溯的批次任务单"
+  default_prompt: "使用 $gktlab-art-studio 检查当前项目的素材家族与待核对任务。"

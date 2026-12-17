@@ -8,7 +8,7 @@
 id: stable-id
 kind: page | video | asset | level
 title: ...
-path: data/captures/iphone-13/1.0.0/screenshots/home.png
+path: data/captures/iphone13/screenshots/home.png
 sha256: ...
 grade: observed | code-verified | derived-from-code | inferred | unverified
 tier: P | R | T | D
@@ -16,7 +16,7 @@ status: active | superseded | void | deleted
 links: [entry ids]
 scenes: [scene-id]
 source: original-device | original-reference | project-device | project-web | project-editor | derived
-capture_receipt: data/captures/iphone-13/1.0.0/manifest.json
+capture_receipt: data/captures/iphone13/manifest.json
 notes: ""
 ```
 

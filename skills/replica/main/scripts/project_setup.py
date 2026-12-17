@@ -25,10 +25,9 @@ REFERENCES = Path(__file__).resolve().parents[1] / "references"
 GLOSSARY = REFERENCES / "glossary"
 README_LINKS = ("glossary", "scope", "paths", "toolchain")
 IGNORE = (
-    "/data/raw/\n/data/local/\n/data/extracted/*\n!/data/extracted/README.md\n"
+    "/data/raw/\n/data/local/\n/data/extracted/*\n"
     "/data/captures/*/videos/\n/data/captures/*/archive/\n"
     "/artifacts/\n/.work/\n/.cache/\n/.locks/\n"
-    "/gallery/dist/\n/gallery/node_modules/\n"
     "/prototypes/*/output/\n/prototypes/*/.work/\n/prototypes/*/node_modules/\n"
     "/prototypes/*/game/[Ll]ibrary/\n/prototypes/*/game/[Tt]emp/\n"
     "/prototypes/*/game/[Oo]bj/\n/prototypes/*/game/[Ll]ogs/\n"
@@ -113,6 +112,12 @@ STACK_OUTPUTS = {
 
 
 def ignore_rules(root, engine):
+    rules = IGNORE.splitlines()
+    # Preserve existing local layouts without introducing them in new games.
+    if (root / "data/extracted/README.md").is_file():
+        rules.append("!/data/extracted/README.md")
+    if (root / "gallery").is_dir():
+        rules.extend(("/gallery/dist/", "/gallery/node_modules/"))
     game = root / "game"
     if not engine:
         if (game / "ProjectSettings/ProjectVersion.txt").is_file():
@@ -121,8 +126,7 @@ def ignore_rules(root, engine):
             engine = "cocos"
         elif (game / "package.json").is_file():
             # A package.json alone does not identify the engine or its build directory.
-            return IGNORE + "/game/node_modules/\n"
-    rules = IGNORE.splitlines()
+            rules.append("/game/node_modules/")
     for name in STACK_OUTPUTS.get(engine, ()):
         rules.extend((f"/game/{name}/", f"/prototypes/*/game/{name}/"))
     return "\n".join(dict.fromkeys(rules)) + "\n"
@@ -130,6 +134,7 @@ def ignore_rules(root, engine):
 
 def git_review(root, files, rules):
     samples = [str(files[k].relative_to(root)) for k in files if k != "ignore"]
+    samples.extend(("data/README.md", "data/manifest.json", "data/captures/sample/manifest.json"))
     for pattern in rules.splitlines():
         if pattern.startswith("!"):
             samples.append(pattern[1:].strip("/"))

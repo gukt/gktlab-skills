@@ -6,8 +6,7 @@
 
 ```text
 data/captures/
-├─ README.md           # 目录用途、设备命名与采集清单入口
-└─ <设备>/
+└─ <device-name>/
    ├─ screenshots/     # 独立截图及从录像提取的关键帧
    ├─ videos/          # 原始录屏
    ├─ clips/           # 从原片截取的关键交互片段
@@ -15,20 +14,11 @@ data/captures/
    └─ manifest.json    # 媒体文件、来源、采集方式、时间与批次
 ```
 
-读取历史项目时兼容已登记的 `<设备>/<版本>/manifest.json`，file 相对相应清单所在目录解析。优先采用项目声明的入口。设备主清单存在时不同时汇总版本子目录。排除 receipts 下的历史快照。新采集仍采用设备级清单。
+读取历史项目时兼容已登记的 `<device-name>/<version>/manifest.json`，file 相对相应清单所在目录解析。优先采用项目声明的入口。设备主清单存在时不同时汇总版本子目录。排除 receipts 下的历史快照。新采集仍采用设备级清单。
 
-首次写入时创建或补充 `data/captures/README.md`，简述用途、设备命名和各类媒体的位置，指向 `<设备>/manifest.json`。原版版本和构建信息随采集记录保存，每条媒体用 `build` 记录版本和构建号，例如 `1.26.00 (1326)`。跨版本使用唯一的媒体 ID 和批次 ID。
+首次采集时在[数据目录说明](project-layout.md#数据目录)中链接 `captures/<device-name>/manifest.json`。已知版本和构建号时逐条写入 `build`，例如 `1.26.00 (1326)`。跨版本使用唯一的媒体 ID 和批次 ID。
 
-新设备目录用小写字母和数字，品牌或系列、型号、版本之间用连字符分隔。示例可扩展。
-
-| 设备 | 目录示例 |
-|---|---|
-| iPhone | `iphone-13`、`iphone-16-pro` |
-| iPad | `ipad-10`、`ipad-pro-m4` |
-| Mac | `mac-pro-m4`、`mac-mini-m2` |
-| Android | `pixel-9`、`xiaomi-15` |
-
-同一设备跨版本、日期和批次复用原目录。同型号多台设备用稳定后缀区分，如 `iphone-13-01`、`iphone-13-02`。设备不明的参考放 `unknown/`，在清单注明来源限制。
+新设备的目录名由 Agent 自行决定，简短易辨认即可。多个单词建议用连字符分隔。同一设备跨版本和批次沿用原目录，不同设备使用不同目录。设备不明时在清单中注明。
 
 旧项目沿用原址，避免拆批。迁移前确认已停录，排查同名文件，禁止覆盖。按设备合并清单，保留批次和回执。核对迁移前后哈希并同步采集脚本、图鉴和文档引用。
 
@@ -56,7 +46,7 @@ data/captures/
 | 用途 | 命令 |
 |---|---|
 | 新清单入库 | `python3 scripts/check_capture_manifest.py "$M"` |
-| 续采前 | `python3 scripts/check_capture_manifest.py --snapshot "$OLD" "$M"`，新建项目 `.work/captures/<设备>/<批次>/manifest.previous.json`，已有快照不覆盖 |
+| 续采前 | `python3 scripts/check_capture_manifest.py --snapshot "$OLD" "$M"`，新建项目 `.work/captures/<device-name>/<batch>/manifest.previous.json`，已有快照不覆盖 |
 | 含旧记录的续采 | `python3 scripts/check_capture_manifest.py --previous "$OLD" "$M"` |
 | 只读盘点历史资料 | `python3 scripts/check_capture_manifest.py --audit "$M"` |
 

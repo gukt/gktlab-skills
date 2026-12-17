@@ -1,0 +1,4 @@
+interface:
+  display_name: "GKT Lab 图鉴"
+  short_description: "查看原版素材、对象关系、试玩记录和缺口"
+  default_prompt: "使用 $gktlab-gallery 打开当前游戏的图鉴。"

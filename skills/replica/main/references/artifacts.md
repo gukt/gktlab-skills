@@ -10,7 +10,7 @@
 
 ## 可重建中间数据
 
-正式工程后续会复用的可重建中间数据放根目录 `.cache/`。图鉴索引、关系与封面放 `.cache/gallery/`。记录输入、脚本和参数。清理前查引用、验证空缓存重建。失败则保留并登记缺口。
+正式工程后续会复用的可重建中间数据放根目录 `.cache/`。公共图鉴索引放 `.cache/gktlab-gallery/`。收藏、标签和笔记保存在 `data/local/gktlab-gallery/`，清理缓存时保留。记录输入、脚本和参数。清理前查引用、验证空缓存重建。失败则保留并登记缺口。
 
 原版提取结果、唯一输入、人工标注、原始录屏、正式工程资源和验收回执禁止放入缓存。
 
@@ -38,7 +38,7 @@
 | 级别 | 范围 | 退场规则 |
 |---|---|---|
 | P 永久 | 原包、原版提取结果、采集原片及来源记录、ADR | 只标 `void` 并记原因 |
-| R 可重建 | `artifacts/` 下的 levels、comparison、checks 及 `.cache/gallery/` | 回执附重建命令 |
+| R 可重建 | `artifacts/` 下的 levels、comparison、checks 及 `.cache/gktlab-gallery/` | 回执附重建命令 |
 | T 临时 | `artifacts/art/<皮肤>/gen/`、`artifacts/art/<皮肤>/candidates/`、过期构建 | 保留当前回滚候选 |
 | D 派生交付 | `artifacts/art/<皮肤>/approved/`、当前构建 | 被取代后降为 T |
 
