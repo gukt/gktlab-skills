@@ -3,7 +3,7 @@ name: gktlab-art-studio
 description: 在游戏项目中打开图鉴或美术工作台。查询原版对象、引用、试玩与收藏，核验或重建索引，管理工程素材、视觉家族、画布、批次任务和评审。
 ---
 
-在游戏目录运行 `just studio` 打开工作台。接入统一图鉴的项目用 `just gallery` 直达 /gallery。共用 ports.json 的 studio 端口。直接入口为 `~/.agents/skills/gktlab-art-studio/scripts/gktlab-art-studio open --project .`，图鉴加 `--gallery`。用 status 查询，stop 停止整个工作台。核对项目和端口，遇到冲突保留其他服务。
+在游戏目录运行 `just studio` 打开工作台。接入统一图鉴的项目用 `just gallery` 直达 /gallery。共用 ports.json 的 studio 端口。命令为 `art-studio-cli open --project .`，图鉴加 `--gallery`。命令由 `scripts/install-cli.sh` 安装到 `~/.local/bin`，项目的 justfile 只调用命令名。用 status 查询，stop 停止整个工作台。核对项目和端口，遇到冲突保留其他服务。
 
 图鉴无需初始化制作配置。用 check 核验文件，rebuild 重建 .studio/cache/ 索引。保留 .studio/project.json、annotations、production 和 scenes。原始输入只读。区分静态引用与实机观察。打开图鉴无需启动游戏、采集、建单或替换。
 
@@ -20,3 +20,7 @@ description: 在游戏项目中打开图鉴或美术工作台。查询原版对�
 ## 领取画布任务
 
 用户请求处理已入队任务时，用 `node agent.mjs list` 查看本机队列，只领取本次指定的任务。按界面指令使用当前端口。运行 `node agent.mjs take "$ID"` 后检查原图、参考职责及上一版。根据 prompt、params、size 用当前会话自带的生图工具制作，候选保存到游戏工程外。用 `node agent.mjs submit "$ID" "$CLAIM" "$PNG"` 回传。没有可用工具或无法完成时用 `node agent.mjs release "$ID" "$CLAIM"` 释放，不切换服务。视觉复核使用 review 和 note 命令，意见不代替人工通过。完整命令见 docs/p3-p5.md。
+
+## 图鉴文档
+
+复刻项目的图鉴细节见[图鉴](references/gallery.md)、[条目数据模式](references/gallery-schema.md)、[界面规范](references/gallery-ui.md)、[关卡页](references/gallery-levels.md)。

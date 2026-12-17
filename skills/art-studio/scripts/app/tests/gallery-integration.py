@@ -14,7 +14,7 @@ tool = Path(__file__).resolve().parents[1]
 def cli(app, cmd, ok=True):
     r = subprocess.run(
         [
-            tool.parent / "gktlab-art-studio",
+            tool.parent / "art-studio-cli",
             *(["--gallery"] if app == "gallery" else []),
             cmd,
             "--project",

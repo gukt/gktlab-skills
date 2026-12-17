@@ -3,7 +3,7 @@
 在游戏目录运行 `just studio` 打开工作台，`just gallery` 直达图鉴。统一服务读取 ports.json 的 studio 端口，仅监听本机。图鉴可以在没有制作配置的工程中使用。依赖 Python 3.11+、Node 22.13+ 和 pnpm。
 
 ```sh
-studio=~/.agents/skills/gktlab-art-studio/scripts/gktlab-art-studio
+studio=art-studio-cli
 "$studio" open --project .
 "$studio" open --gallery --project .
 "$studio" status --project .

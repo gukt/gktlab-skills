@@ -5,7 +5,7 @@ from pathlib import Path
 
 tool = Path(__file__).resolve().parent / "app"
 validators = [
-    tool.parents[2] / "replica/main/scripts" / name
+    Path(__file__).resolve().parent / name
     for name in ("check_object_index.py", "record_validation.py")
 ]
 parser = argparse.ArgumentParser()

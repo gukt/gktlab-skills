@@ -236,10 +236,7 @@ def legacy(m):
 def standard():
     checker = Path(__file__).with_name("check_object_index.py")
     if not checker.is_file():
-        checker = (
-            Path(__file__).resolve().parents[5]
-            / "replica/main/scripts/check_object_index.py"
-        )
+        checker = Path(__file__).resolve().parents[3] / "check_object_index.py"
     subprocess.run([sys.executable, "-B", checker, root], check=True)
     for line in (ext / "objects.jsonl").open():
         r = json.loads(line)
