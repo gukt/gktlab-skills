@@ -17,7 +17,7 @@ try {
     'game/assets/scripts',
     'game/native/engine',
     '.studio/project.json',
-    'gallery/gallery-data.js',
+    'tools/art/gallery-data.js',
   ])
     fs.cpSync(path.join(source, dir), path.join(tmp, dir), { recursive: true })
   if (project.proof.status === 'current') {

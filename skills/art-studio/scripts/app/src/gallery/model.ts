@@ -20,6 +20,16 @@ export interface Asset extends ObjectRecord, File {
   title: string
   recordKind?: string
   star?: number
+  level?: string
+  scenes?: string[]
+  before?: string
+  trigger?: string
+  note?: string
+  category?: string
+  action?: string
+  status?: string
+  poster?: string
+  duration?: number
   gap?: number
 }
 export interface Capture extends Asset {
@@ -46,6 +56,7 @@ export type Annotation = { star?: boolean; note?: string; tags?: string }
 export type Detail = {
   item: Asset | Capture
   annotation: Annotation
+  related?: { id: string; title: string }[]
   incoming: Relation[]
   outgoing: Relation[]
   usage: Usage[]
@@ -57,6 +68,10 @@ export type Result = {
   page: number
   build: string
   play: boolean
+  curated: boolean
+  sections?: string[]
+  importAtlas?: string
+  facets: Record<string, string[]>
   types: { type: string; n: number }[]
   origins: string[]
 }

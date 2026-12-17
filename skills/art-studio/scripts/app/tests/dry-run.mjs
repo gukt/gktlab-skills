@@ -18,7 +18,7 @@ try {
     'game/assets/scripts',
     'game/native/engine',
     '.studio/project.json',
-    'gallery/gallery-data.js',
+    'tools/art/gallery-data.js',
     'game/build/web-mobile',
   ])
     fs.cpSync(path.join(root, dir), path.join(tmp, dir), { recursive: true })

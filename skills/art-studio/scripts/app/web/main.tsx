@@ -1,3 +1,4 @@
+import { Preview as StudioPreview } from './AssetDetail'
 import { Gallery } from '../src/gallery/Gallery'
 import type { Asset as Original } from '../src/gallery/model'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -55,7 +56,19 @@ async function request(change?: object): Promise<Model> {
 }
 function currentParams() {
   const params = new URLSearchParams(location.search)
-  if (location.pathname === '/gallery') params.set('page', 'gallery')
+  if (
+    location.pathname === '/gallery' ||
+    (!params.has('page') &&
+      (location.hash || ['mode', 'kind', 'scene', 'level', 'id'].some((k) => params.has(k))))
+  ) {
+    params.set('page', 'gallery')
+    if (location.hash) params.set('id', decodeURIComponent(location.hash.slice(1)))
+    if (location.pathname !== '/gallery' || location.hash) {
+      const direct = new URLSearchParams(params)
+      direct.delete('page')
+      history.replaceState(null, '', '/gallery?' + direct)
+    }
+  }
   return params
 }
 function Studio() {
@@ -248,6 +261,13 @@ function Studio() {
     if (page === 'gallery')
       return (
         <Gallery
+          sample={(item) => {
+            if (!['程序绘制', '字体', '动画套件'].includes(item.type)) return null
+            const asset = m.assets.find(
+              (a) => a.id === item.id || (item.path && item.path === 'game/' + a.path),
+            )
+            return asset ? <StudioPreview asset={asset} /> : null
+          }}
           library={() => go('library')}
           actions={(item) => {
             const matches = m.assets.filter(
@@ -473,12 +493,12 @@ function Studio() {
   }
   return (
     <TooltipProvider>
-      {page !== 'canvas' && (
+      {page !== 'canvas' && page !== 'gallery' && (
         <Navigation active={active} model={model} info={info} go={go} jump={jump} />
       )}
       <main
         className={
-          page === 'canvas'
+          page === 'canvas' || page === 'gallery'
             ? ''
             : cn('mx-auto max-w-[1580px] px-4 pb-20 sm:px-8', page !== 'library' && 'pt-6 sm:pt-8')
         }

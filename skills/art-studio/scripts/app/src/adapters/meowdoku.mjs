@@ -74,7 +74,7 @@ function family(path, legacy) {
   )
 }
 export function legacyGallery(root) {
-  const path = join(root, 'gallery/gallery-data.js')
+  const path = join(root, 'tools/art/gallery-data.js')
   if (!existsSync(path)) return { assets: [], audit: { missingOnDisk: [] } }
   return JSON.parse(
     readFileSync(path, 'utf8')

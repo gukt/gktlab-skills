@@ -52,7 +52,7 @@ assert.equal(tasks.filter((t) => t.checks.find((c) => c.name === '棋盘落印')
 const old = new Map(
   JSON.parse(
     fs
-      .readFileSync(root + '/gallery/gallery-data.js', 'utf8')
+      .readFileSync(root + '/tools/art/gallery-data.js', 'utf8')
       .split(' = ')[1]
       .trim()
       .slice(0, -1),

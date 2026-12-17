@@ -19,7 +19,7 @@ try {
         'game/assets/scripts',
         'game/native/engine',
         '.studio/project.json',
-        'gallery/gallery-data.js',
+        'tools/art/gallery-data.js',
       ])
         fs.cpSync(path.join(source, dir), path.join(root, dir), { recursive: true })
       server = createServer(root)

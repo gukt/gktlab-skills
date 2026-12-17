@@ -13,6 +13,8 @@ const mime = {
   webp: 'image/webp',
   gif: 'image/gif',
   mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  flac: 'audio/flac',
   ogg: 'audio/ogg',
   wav: 'audio/wav',
   mp4: 'video/mp4',
@@ -25,15 +27,24 @@ const mime = {
 }
 const parse = (s) => JSON.parse(s)
 const scopes = {
-  media: "kind!='capture' and preview=1",
+  media: "(kind='material' or (kind not in ('capture','level','archive') and preview=1))",
+  archive: "kind='archive'",
+  levels: "kind='level'",
+  package: "kind='object' and preview=1",
   all: "kind!='capture'",
+  featured: 'featured=1',
   play: "kind='capture'",
   gaps: 'gap=1',
   saved: 'id in (select id from notes where star=1)',
 }
 export function gallery(root, server, app) {
   const index = path.join(root, '.studio/cache/index.db')
-  let db, ino, notes
+  const config = path.join(root, '.studio/project.json')
+  const settings = fs.existsSync(config)
+    ? JSON.parse(fs.readFileSync(config, 'utf8')).gallery
+    : null
+  let db, ino, notes, curated, facets, sections
+  const choices = new Map()
   server.on('close', () => {
     db?.close()
     notes?.close()
@@ -54,6 +65,29 @@ export function gallery(root, server, app) {
       'pragma busy_timeout=5000;create table if not exists notes(id text primary key,star integer,tags text,note text)',
     )
     db.prepare('attach database ? as local').run(save)
+    choices.clear()
+    sections = settings?.collection
+      ? db
+          .prepare('select distinct kind from assets')
+          .all()
+          .map((r) => r.kind)
+      : []
+    curated = !!db.prepare('select 1 from assets where featured=1 limit 1').get()
+    facets = {}
+    for (const { key, value } of db
+      .prepare('select distinct key,value from facets order by key,value')
+      .all()) {
+      ;(facets[key] ??= []).push(value)
+    }
+    facets.level = db
+      .prepare("select distinct level from assets where level!='' order by cast(level as integer)")
+      .all()
+      .map((r) => r.level)
+    facets.status = db
+      .prepare("select distinct status from assets where status!='deleted'")
+      .all()
+      .map((r) => r.status)
+    if (facets.status.length < 2) delete facets.status
     ino = next
   }
   function annotate(data, legacy) {
@@ -82,12 +116,42 @@ export function gallery(root, server, app) {
     }
   }
   function list(p) {
-    const where = [Object.hasOwn(scopes, p.tab) ? scopes[p.tab] : scopes.media],
+    const tab = Object.hasOwn(scopes, p.tab) ? p.tab : curated ? 'featured' : 'media'
+    let scope = scopes[tab]
+    if (settings?.collection && tab === 'media') scope = "kind='material'"
+    if (settings?.collection && tab === 'all')
+      scope = sections.includes('object') ? "kind='object'" : "kind in ('material','archive')"
+    if (curated && tab === 'all') scope = "kind!='gap'"
+    if (curated && tab === 'featured') {
+      if (p.status || p.q || p.category || p.asset_status || p.type) scope = "kind!='gap'"
+      else if (p.kind === 'asset' || p.origin === 'original-package') scope = scopes.media
+      if (!p.status) scope += " and status='active'"
+    }
+    const where = [scope, "status!='deleted'"],
       args = []
-    for (const k of ['type', 'origin'])
+    for (const k of ['type', 'origin', 'level', 'status'])
       if (p[k]) {
         where.push(k + '=?')
         args.push(p[k])
+      }
+    for (const k of [
+      'category',
+      'grade',
+      'batch',
+      'tier',
+      'device_group',
+      'asset_status',
+      'scene',
+      'kind',
+    ])
+      if (p[k]) {
+        const values = k === 'scene' ? p[k].split(',').slice(0, 100) : [p[k]]
+        where.push(
+          'id in (select id from facets where key=? and value in (' +
+            values.map(() => '?').join(',') +
+            '))',
+        )
+        args.push(k, ...values)
       }
     if (p.q) {
       where.push(
@@ -100,28 +164,51 @@ export function gallery(root, server, app) {
     const page = Math.max(1, Math.min(Math.ceil(total / 36), parseInt(p.n) || 1))
     const items = db
       .prepare(
-        'select id,title,type,path,origin,gap,id in (select id from notes where star) star' +
+        'select id,title,type,path,origin,gap,level,scenes,status,poster,id in (select id from notes where star) star' +
           sql +
           ' order by rowid limit 36 offset ?',
       )
       .all(...args, (page - 1) * 36)
-    const types = db
-      .prepare(
-        'select type,count(*) n from assets where ' + where[0] + ' group by type order by n desc',
-      )
-      .all()
-    const origins = db
-      .prepare(
-        'select distinct origin from assets where ' + where[0] + ' order by origin limit 500',
-      )
-      .all()
-      .map((x) => x.origin)
+    if (!choices.has(scope) || tab === 'saved') {
+      const types = db
+        .prepare(
+          'select type,count(*) n from assets where ' + scope + ' group by type order by n desc',
+        )
+        .all()
+      const origins = db
+        .prepare('select distinct origin from assets where ' + scope + ' order by origin limit 500')
+        .all()
+        .map((r) => r.origin)
+      const scoped = {}
+      if (sections.length) {
+        for (const { key, value } of db
+          .prepare(
+            'select distinct key,value from facets join assets using(id) where ' +
+              scope +
+              ' order by key,value',
+          )
+          .all()) {
+          ;(scoped[key] ??= []).push(value)
+        }
+        scoped.status = db
+          .prepare('select distinct status from assets where ' + scope)
+          .all()
+          .map((r) => r.status)
+        if (scoped.status.length < 2) delete scoped.status
+        if (['levels', 'play', 'saved'].includes(tab)) scoped.level = facets.level
+      }
+      choices.set(scope, { types, origins, facets: sections.length ? scoped : facets })
+    }
     return {
       total,
       page,
-      items,
-      types,
-      origins,
+      curated,
+      sections,
+      importAtlas:
+        settings?.legacyPort === server.address().port ? settings.legacyStorage : undefined,
+      facets,
+      items: items.map((item) => ({ ...item, scenes: parse(item.scenes) })),
+      ...choices.get(scope),
       project: path.basename(root),
       build: db.prepare('select build from meta').get().build,
       play: !!db.prepare("select 1 from assets where kind='capture'").get(),
@@ -191,7 +278,7 @@ export function gallery(root, server, app) {
       if (
         req.headers.origin !== 'http://' + req.headers.host ||
         req.headers['content-type'] !== 'application/json' ||
-        !['save', 'import'].includes(route)
+        !['save', 'import', 'family'].includes(route)
       )
         return send(403, {})
       let body = ''
@@ -200,10 +287,32 @@ export function gallery(root, server, app) {
         body += chunk
         if (body.length > 8e6) return send(413, {})
       }
+      if (route === 'family') {
+        const { family } = parse(body)
+        if (!family || typeof family !== 'string') return send(400, {})
+        const rows = db
+          .prepare(
+            "select id,tags,note from assets join facets using(id) left join notes using(id) where kind='material' and key='category' and value=?",
+          )
+          .all(family)
+        return send(
+          200,
+          annotate(Object.fromEntries(rows.map((r) => [r.id, { ...r, star: true }])), false),
+        )
+      }
       return send(200, annotate(parse(body), route === 'import'))
     }
     if (route === 'media') return stream(p.path, req, res, send)
     if (route === 'list') return send(200, list(p))
+    if (route === 'selection')
+      return send(
+        200,
+        db
+          .prepare(
+            "select id,title,type,path from assets join notes using(id) where star=1 and kind='material'",
+          )
+          .all(),
+      )
     if (route === 'detail') {
       const row = db.prepare('select detail from details where id=?').get(p.id)
       if (!row) return send(404, { error: '找不到对象' })
@@ -213,6 +322,12 @@ export function gallery(root, server, app) {
       item.recordKind = db.prepare('select kind from assets where id=?').get(p.id).kind
       return send(200, {
         item,
+        related:
+          item.level && ['capture', 'level'].includes(item.recordKind)
+            ? db
+                .prepare('select id,title from assets where level=? and kind=?')
+                .all(String(item.level), item.recordKind === 'level' ? 'capture' : 'level')
+            : [],
         annotation: notes.prepare('select * from notes where id=?').get(p.id) || {},
         usage: db
           .prepare('select detail from usage where id=?')

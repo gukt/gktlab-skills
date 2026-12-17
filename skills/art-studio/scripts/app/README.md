@@ -42,12 +42,14 @@ pnpm dev
 
 | 项目 | 图鉴 | 数据范围 |
 |---|---|---|
-| 108 | [41082](http://127.0.0.1:41082/?page=library) | Cocos 媒体、旧图鉴和程序绘制示意 |
-| 119 | [41193](http://127.0.0.1:41193/?page=library) | Unity 工程媒体 |
-| 120 | [41206](http://127.0.0.1:41206/?page=library) | Unity 工程媒体 |
+| 108 | [41081](http://127.0.0.1:41081/?page=library) | Cocos 媒体、归档对照和程序绘制示意 |
+| 119 | [41191](http://127.0.0.1:41191/?page=library) | Unity 工程媒体、原包对象、关卡及试玩 |
+| 120 | [41201](http://127.0.0.1:41201/gallery) | Unity 工程媒体、原包素材、关卡与试玩记录 |
 | 124 | [41242](http://127.0.0.1:41242/?page=library) | Unity 工程媒体，无关卡页 |
 
-108、119、120 沿用各自的图鉴入口。124 使用 [Studio 图鉴](http://127.0.0.1:41242/gallery)。
+[108](http://127.0.0.1:41081/gallery)、[119](http://127.0.0.1:41191/gallery)、[120](http://127.0.0.1:41201/gallery) 与 [124](http://127.0.0.1:41242/gallery) 共用本应用。
+
+有审核清单的项目用 `just prepare-gallery` 生成 `.studio/cache/review/{items,gaps}.json` 和预览文件。项目配置中的 `gallery.reviewed` 可防止缓存缺失时展示未入选原件。旧浏览器标注仅在配置匹配的项目端口导入。120 的回归命令为 `node tests/gallery-reviewed.mjs`。
 
 ## 接入另一款 Cocos 游戏
 
@@ -60,7 +62,7 @@ pnpm dev --project "../my-game" --port 4189
 
 打开[第二个项目的图鉴](http://127.0.0.1:4189/?page=library)。每个服务绑定一个工程。并行使用时请分配不同端口。收藏、笔记和草稿按工程区分。默认 108 保留原来的浏览器记录，其他工程按路径区分，移动目录后需重新建立浏览器记录。
 
-[适配器接入说明](docs/adapters.md)介绍扫描、预览、实景采集和测试。108 的 `just gallery` 仍打开旧图鉴。
+[适配器接入说明](docs/adapters.md)介绍扫描、预览、实景采集和测试。108 和 119 在启动前用 `just prepare-gallery` 生成项目媒体清单。两者启动后运行 `node tests/gallery-collections.mjs` 验证。
 
 ## 从画布开始
 

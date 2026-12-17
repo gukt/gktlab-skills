@@ -22,7 +22,7 @@ test('老图鉴编号只按当前允许的头像映射，不会误取排行榜�
   const newPath = 'assets/content/profile/sprites/avatars/head_0009.png'
   const other = 'assets/content/gameplay/sprites/rank_activity/avatars/head_0009.png'
   write(
-    'gallery/gallery-data.js',
+    'tools/art/gallery-data.js',
     'window.ATLAS_DATA = ' + JSON.stringify({ assets: [], audit: { missingOnDisk: [old] } }) + ';',
   )
   write('assets/scripts/Profile.ts', 'const PROFILE_AVATAR_IDS = [9, 10];')
