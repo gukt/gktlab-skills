@@ -16,9 +16,10 @@ def main():
     shutil.copytree(source, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
     for entry in dest.glob("*/SKILL.md"):
         content = entry.read_text(encoding="utf-8")
-        entry.write_text(
-            content.replace("---\n", "---\ndisable-model-invocation: true\n", 1), encoding="utf-8"
-        )
+        if not content.startswith("---\n") or "\n---\n" not in content:
+            cli.error(f"missing frontmatter: {entry}")
+        head, rest = content[4:].split("\n---\n", 1)
+        entry.write_text(f"---\n{head}\ndisable-model-invocation: true\n---\n{rest}", encoding="utf-8")
 
 
 if __name__ == "__main__":

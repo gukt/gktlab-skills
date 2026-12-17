@@ -196,6 +196,10 @@ def inspect(project):
         if rel.startswith("docs/migration/"):
             continue
         body = p.read_text(errors="replace")
+        if p.is_relative_to(base) and p.suffix != ".md" and re.search(
+            r"\.agents/skills|\.codex/skills|gktlab-skills/", body
+        ):
+            issues.append(f"{rel} 引用技能目录，请复制进项目 tools/ 并登记")
         if inventory or p.suffix == ".md" and (
             p.is_relative_to(base) or rel.startswith("docs/") or p == project / "README.md"
         ):

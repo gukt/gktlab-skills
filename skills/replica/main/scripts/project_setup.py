@@ -1,17 +1,15 @@
 """Inspect and bootstrap only missing Replica project files."""
 
 import hashlib
+import json
 import os
 import re
 import subprocess
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-import interaction_path_csv
-from artifact_fingerprint import canonical
-from file_operations import assignments, locked, publish
-from interaction_paths import inspect_table
-from record_validation import text
+import paths as path_table
+from safe_write import assignments, locked, publish
 
 DEFAULT = {
     "readme": "README.md",
@@ -21,8 +19,7 @@ DEFAULT = {
     "paths": "docs/replica/interaction-paths.md",
     "toolchain": "docs/replica/toolchain.md",
 }
-REFERENCES = Path(__file__).resolve().parents[1] / "references"
-GLOSSARY = REFERENCES / "glossary"
+TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 README_LINKS = ("glossary", "scope", "paths", "toolchain")
 IGNORE = (
     "/.studio/*\n!/.studio/project.json\n"
@@ -79,13 +76,9 @@ def discover(root, overrides):
                 path = checked(root, f"docs/adr/{max(ids, default=0) + 1:04d}-scope.md")
         files[key] = path
     guide = files["paths"]
-    content = guide.read_text() if guide.exists() else ""
-    candidates = [checked(root, guide.with_suffix(ext).relative_to(root)) for ext in (".tsv", ".csv")]
-    tables = [p for p in candidates if p.exists() or f"]({quote(p.name)})" in content]
-    if len(tables) > 1:
-        raise ValueError("ambiguous path tables: both TSV and CSV found")
-    if tables or not guide.exists():
-        files["path_data"] = tables[0] if tables else candidates[0]
+    data = checked(root, guide.with_suffix(".tsv").relative_to(root))
+    if data.exists() or not guide.exists():
+        files["path_data"] = data
     for p in files.values():
         if any(p in other.parents for other in files.values()):
             raise ValueError("overlapping project paths")
@@ -95,9 +88,9 @@ def discover(root, overrides):
 
 
 def glossary(terms):
-    content = (GLOSSARY / "GLOSSARY.md").read_text()
+    content = (TEMPLATES / "glossary.md").read_text()
     if terms:
-        blocks = (GLOSSARY / "levels.md").read_text().strip().split("\n\n")
+        blocks = (TEMPLATES / "glossary-levels.md").read_text().strip().split("\n\n")
         available = {b.split("（")[0][2:]: b for b in blocks if b.startswith("**")}
         if set(terms) - available.keys():
             raise ValueError(f"unknown term, choose from {list(available)}")
@@ -175,9 +168,9 @@ def plan(root, args):
         "readme": f"# {name}\n\n{args.goal or '项目目标待定，按范围决策补齐。'}\n\n"
         f"[术语表]({link('glossary')}) · [范围决策]({link('scope')}) · [交互路径表]({link('paths')}) · [工具选型]({link('toolchain')})\n",
         "ignore": rules,
-        "paths": interaction_path_csv.guide(quote(path_data.name)),
-        "path_data": interaction_path_csv.write([], sep=interaction_path_csv.delimiter(path_data)),
-        "toolchain": (REFERENCES / "toolchain.md").read_text(),
+        "paths": path_table.GUIDE.format(filename=quote(path_data.name)),
+        "path_data": path_table.write(path_table.FIELDS, [], "\n"),
+        "toolchain": (TEMPLATES / "toolchain.md").read_text(),
         "scope": "# 项目范围\n\n"
         + "".join(
             f"## {label}\n\n{value or '待定，需确认' + label + '。'}\n\n"
@@ -209,11 +202,8 @@ def plan(root, args):
         if key == "paths" and "path_data" in files:
             if f"]({quote(files['path_data'].name)})" not in content:
                 notes.append("核对路径说明与数据表，保留原数据并确认唯一清单")
-        elif key in ("paths", "path_data"):
-            table = inspect_table(content, delimiter=interaction_path_csv.delimiter(path))
-            notes.extend(table["issues"])
-            if any(row["legacy"] for row in table["paths"].values()):
-                notes.append("旧表，保留原列，按接续规则核对")
+        elif key == "path_data":
+            notes.extend(path_table.inspect(content)["issues"])
         if key == "readme":
             links = re.findall(r"\]\(([^)]+)\)", content)
             for target in README_LINKS:
@@ -234,9 +224,9 @@ def plan(root, args):
         if candidates:
             notes.append(f"先核对已有决策，等价范围用 --path scope=实际路径复用 {candidates}")
     required = []
-    if not files["glossary"].exists() and not text(summary):
+    if not files["glossary"].exists() and not (summary or "").strip():
         required.append("--summary")
-    token = hashlib.sha256(canonical([str(root), existing, create])).hexdigest()
+    token = hashlib.sha256(json.dumps([str(root), existing, create], sort_keys=True).encode()).hexdigest()
     return {
         "git_check_ignore": git_review(root, files, rules),
         "ignore_suggestions": sorted(set(rules.splitlines()) - set(files["ignore"].read_text().splitlines()))

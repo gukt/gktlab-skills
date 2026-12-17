@@ -11,7 +11,7 @@ DEFAULT = Path(__file__).resolve().parents[1] / "skills/replica"
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(DEFAULT / "main/scripts"))
-from interaction_paths import STATES, inspect_table
+from paths import STATES, inspect
 
 
 def lint(root):
@@ -91,13 +91,20 @@ def lint(root):
     template = root / "main/references/interaction-paths.md"
     content = template.read_text() if template.is_file() else ""
     example = re.search(r"```tsv\n(.*?)\n```", content, re.DOTALL)
-    parsed = inspect_table(example.group(1) if example else "", delimiter="\t")
+    parsed = inspect(example.group(1) if example else "")
     if not parsed["paths"] or parsed["issues"]:
         yield f"{template}: invalid path example {parsed['issues']}"
     for field, states in STATES.items():
         for state in states:
             if state not in content:
                 yield f"{template}: missing {field} value {state}"
+    for doc in sorted(root.rglob("*.md")):
+        limit = 130 if doc.name == "SKILL.md" else 220
+        body = re.sub(r"^```.*?^``` *$", lambda m: "\n" * m[0].count("\n"), doc.read_text(), flags=re.DOTALL | re.MULTILINE)
+        for n, line in enumerate(body.splitlines(), 1):
+            shown = re.sub(r"\]\([^)]*\)", "]", line)
+            if len(shown) > limit and not line.startswith("|"):
+                yield f"{doc}:{n}: line longer than {limit} characters"
 
 
 if __name__ == "__main__":

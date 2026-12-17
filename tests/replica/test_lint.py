@@ -58,10 +58,8 @@ class LintTest(unittest.TestCase):
 
     def test_delivery_flow(self):
         diagram = (ROOT / "skills/replica/README.md").read_text().split("```mermaid")[-1]
-        for edge in ("build --> layout", "layout --> platform-polish", "expand -->|单条基准验收|",
-                     "inventory -->|仅盘点|", "survey -->|只读检查|"):
+        for edge in ("build --> polish", "implement -->|单条基准验收|", "survey -->|只读检查或仅盘点|"):
             self.assertIn(edge, diagram)
-        self.assertNotIn("build --> platform-polish", diagram)
 
     def test_export_explicit(self):
         with tempfile.TemporaryDirectory() as temp:

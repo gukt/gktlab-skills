@@ -41,6 +41,11 @@ class ToolInventory(unittest.TestCase):
         self.assertEqual(result.returncode, code, result.stderr + result.stdout)
         return json.loads(result.stdout)
 
+    def test_skill_directory_reference_is_an_issue(self):
+        (self.group / "b.py").write_text("from a import parse\nP = '~/.agents/skills/x/run.py'\n")
+        data = self.run_check(1)
+        self.assertTrue(any("引用技能目录" in issue for issue in data["issues"]))
+
     def test_dependencies_and_review(self):
         before = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
         data = self.run_check()
