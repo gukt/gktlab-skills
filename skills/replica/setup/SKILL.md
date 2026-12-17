@@ -26,5 +26,5 @@ description: 初始化 Replica 项目，接续已有项目，或只读检查项�
 2. README 写项目目标，链接术语表、范围 ADR、路径说明和[工具链记录](../main/references/toolchain.md)。已有启动入口再写命令。ADR 记决定和待定项，工具选型只填有依据的结论。
 3. 按[术语约定](../main/references/glossary/README.md)补游戏名、玩法、通用及已启用词条。[旧表](../main/references/interaction-paths.md#接续旧表)保留格式、ID、进度和证据，不另建 TSV。新表用 Markdown 相对链接同名 TSV，无依据只建表头。
 4. 首次建组才建[工具索引](../main/references/project-tools.md)，已有工具核对两级 README。首次写入数据时按[数据目录](../main/references/project-layout.md#数据目录)维护 `data/README.md`。其他目录按需建。
-5. Git 项目用 `git check-ignore -v --no-index` 抽查文档、[本地输入与产物](../main/references/project-layout.md#管理规则)和跟踪例外。按已定引擎核对 `--engine` 的缓存建议，保留跟踪例外。忽略 `.studio/*` 和 `data/local/`，保留 `.studio/project.json`。新工程用公共 Gallery，不复制前端，按需初始化 Studio。[原型](../main/references/prototypes.md)保留源码和任务记录，按需忽略产物与缓存。
+5. Git 项目用 `git check-ignore -v --no-index` 抽查文档、[本地输入与产物](../main/references/project-layout.md#管理规则)和跟踪例外。按已定引擎核对 `--engine` 的缓存建议，保留跟踪例外。忽略 `.studio/*` 和 `data/local/`，保留 `.studio/project.json`。新工程按[项目目录](../main/references/project-layout.md#创建时机)配置工作台与图鉴入口，制作配置按需初始化。[原型](../main/references/prototypes.md)保留源码和任务记录，按需忽略产物与缓存。
 6. 同输入重跑应无变化。向各会话简报新增、复用、待定项及首批路径或待勘察项。单独调用到此停，全流程交回主入口。

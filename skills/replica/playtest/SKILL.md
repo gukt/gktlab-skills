@@ -24,6 +24,6 @@ description: 在真机或模拟器试玩原版，采集截图与录像，按路�
 
 ## 交接
 
-1. “待采集”和“需补采”另开批次，保留实现和精修进度。追加证据，覆盖完整才标“已采集”。回填[动态触发条件和结果](../main/references/interaction-paths.md#缺口交接)，按需更新已有[图鉴](../implement/references/gallery.md)。
+1. “待采集”和“需补采”另开批次，保留实现和精修进度。追加证据，覆盖完整才标“已采集”。回填[动态触发条件和结果](../main/references/interaction-paths.md#缺口交接)，更新设备采集清单，供[图鉴](../implement/references/gallery.md)读取。
 2. 按参考范围分别核对界面、动效、引导、串联路径的证据。分报通关数、单页数、已走路径和缺口。录像须可解析，列出丢失片段。未实测项有代码依据标 `derived-from-code`，其余待查。
 3. 按存档与网络规则收尾，[交接](../main/references/interaction-paths.md#批次与交接)后释放设备，通知请求方复查。

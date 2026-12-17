@@ -69,7 +69,7 @@
 | 时机 | 创建或复用 |
 |---|---|
 | [项目初始化](../../setup/SKILL.md) | 根目录的 README、.gitignore、GLOSSARY，范围 ADR、交互路径说明与 TSV、工具选型记录。旧表按[接续规则](interaction-paths.md#接续旧表)处理。 |
-| 用户同意首次接入[图鉴](workflow.md#并行选择) | 用 `just gallery` 调用Art Studio 的 /gallery，工程只提供数据和端口。 |
+| 新项目配置本地命令 | 在 ports.json 分配 studio 端口。`just studio` 打开工作台，`just gallery` 直达[图鉴](workflow.md#图鉴)。首次启动自动部署到 `.studio/`。 |
 | 出现协作或导航需求 | 项目有专属约定时补 AGENTS.md，需统一命令时补 justfile，文档需分组导航时补 docs/README.md。首次建工具组时补[两级索引](project-tools.md#两级登记)。 |
 | 发现差异或风险 | 已确认的偏差记入 gaps.md，尚待验证的行为记入 risks.md。验证后更新结论，确认有偏差时链接对应差异。 |
 | 执行任务 | 随盘点、采集、产出或跨会话工作创建相应记录。其余目录按需建立，技术栈配置随工程维护。 |
@@ -120,7 +120,7 @@
 ## 游戏项目入口
 
 - 编号项目在 AGENTS.md 用一行指向 `~/projects/README.md` 的「本地端口」和项目 `ports.json`。统一提供 `just dev`、`just build`、`just preview`、`just gallery`、`just check`、`just test` 和 `just ports`。
-- 新工程复用公共 Gallery，无需复制前端或安装依赖。按需启用 Art Studio，用 init 按实际引擎初始化，已有配置保留，再提供 `just studio`。仅关卡类游戏按需接入关卡图鉴。
+- 新工程复用公共应用，无需复制前端或安装依赖。需要制作时才按实际引擎用 init 初始化，已有配置保留。仅关卡类游戏按需接入关卡图鉴。
 
 ## 专项规范
 

@@ -9,19 +9,24 @@
 | 新项目 / 接续 | 新项目先 setup，再 survey。只做初始化时在 setup 后停止。接续按[旧表规则](interaction-paths.md#接续旧表)复用有效结果。 |
 | [gktlab-replica-survey](../../survey/SKILL.md) | 只读检查报告后停止。其余按[并行选择](#并行选择)安排试玩。 |
 | [全量盘点](../../survey/references/data-inventory.md#全量盘点) | 复用有效清单，补齐全部授权范围和已知缺口。仅盘点时交接后停止。 |
-| [全量提取](../../survey/references/data-extraction.md#全量提取) | 清单和缺口齐备后提取。启动时按[图鉴选择](#并行选择)询问。逐类核对并交接，单独勘察到此停。 |
+| [全量提取](../../survey/references/data-extraction.md#全量提取) | 清单和缺口齐备后提取。逐类核对并交接，按需[查看图鉴](#图鉴)，单独勘察到此停。 |
 | 某一资源类别就绪 | gktlab-replica-implement 先接共享依赖。目标构建通过[样本验证](../../implement/references/asset-integration.md#恢复验证)后批量接入同一类别的资源，按路径扩展。[缺口另交接](interaction-paths.md#缺口交接)。 |
 | 单条基准验收 | 默认进入 [gktlab-replica-ui-polish](../../ui-polish/SKILL.md)。复用有效证据，补查遗漏和受影响项，缺实机证据交 gktlab-replica-playtest。 |
 | 范围内全部[放行](interaction-paths.md#精修) | 主入口按[冻结规则](interaction-paths.md#冻结)复核，全部通过才打标签。`check-freeze` 只校验。仅做基线时到此停。 |
 
 ## 并行选择
 
-只读检查跳过本节。仅盘点可询问试玩，交接清单后停止，不进入提取。主入口和单项勘察共用决定。每项只问一次，沿用已有答复。同意后另开会话，暂缓或未答复时只推进原任务。
+只读检查跳过本节。仅盘点可询问试玩，交接清单后停止，不进入提取。主入口和单项勘察沿用同一份试玩决定，只问一次。同意后另开试玩会话，暂缓或未答复时只推进原任务。
 
 | 时机 | 询问 | 同意后 |
 |---|---|---|
 | 刚确认原版版本和启动入口 | 现在可以边盘点边试玩。要立即开始试玩吗？ | gktlab-replica-playtest 与盘点并行 |
-| 全量提取刚启动、尚未进入实现 | 现在可以并行接入本机图鉴，边提取边接入资源。要立即开始吗？ | 默认复用 $gktlab-art-studio 内置图鉴，制作阶段按需初始化工程配置，按支持范围[接入或更新图鉴](../../implement/references/gallery.md)，提取与实现无需等待 |
+
+## 图鉴
+
+新项目复用 $gktlab-art-studio 的[内置图鉴](../../implement/references/gallery.md)。提取交付已校验的对象索引，试玩交付设备采集清单。任一来源就绪即可按需查看，无需询问是否开发图鉴或另开会话。提取、实现和路径验收均无需等待图鉴。
+
+只读检查和仅盘点沿用原停止点。查看图鉴不授权试玩、采集、初始化制作配置或建单。存量项目沿用现有入口，另有迁移要求时再切换。
 
 ## 选择变体
 

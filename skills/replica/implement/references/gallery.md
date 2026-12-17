@@ -1,6 +1,6 @@
 # 图鉴（Gallery）
 
-图鉴在本机展示素材、关卡和实机记录。按[并行选择](../../main/references/workflow.md#并行选择)启动。复用公共组件和已有条目 ID，按盘点清单逐批同步资源与证据。未恢复的页面、场景和引用标为待验证。
+图鉴在本机展示素材、关卡和实机记录。按[工作流程](../../main/references/workflow.md#图鉴)使用。保留源条目 ID，直接读取已交接的索引与清单。未恢复的页面、场景和引用标为待验证。
 
 ## 数据来源
 
@@ -12,15 +12,15 @@
 
 ## 缓存与启动
 
-新项目在 ports.json 分配 studio 端口。`just studio` 调用 `~/.agents/skills/gktlab-art-studio/scripts/gktlab-art-studio open --project .`。`just gallery` 给同一命令加 `--gallery`。图鉴无需初始化制作配置。
+新项目在 ports.json 分配 studio 端口。`just studio` 调用 `~/.agents/skills/gktlab-art-studio/scripts/gktlab-art-studio open --project .`。`just gallery` 给同一命令加 `--gallery`。查看图鉴无需初始化制作配置。批次发布后再次执行 `just gallery` 检查输入变化，按需重建索引。只更新源清单，不手改 SQLite。
 
 索引位于 `.studio/cache/`，用 `gktlab-art-studio check --project .` 核验，使用 rebuild 重建。收藏、标签和笔记位于 `.studio/annotations/`，单独备份。存量工程先核对 ID、引用、预览集合和标注，再切换入口。
 
 ## 展示与验收
 
-遵循[条目规范](gallery-schema.md)和[界面规范](gallery-ui.md)。按需启用[关卡页](gallery-levels.md)。
+扩展公共应用时遵循[条目规范](gallery-schema.md)和[界面规范](gallery-ui.md)。按需启用[关卡页](gallery-levels.md)。
 
-服务只监听本机。独立 Gallery 无需初始化 Studio。启用 Studio 时，分别停止其中一个服务，验证另一个仍能查询、预览和读取同一项目的标注。
+接入验收时依次运行 `just studio` 和 `just gallery`。核对项目路径、同一端口和进程，服务只监听本机。验证 `/gallery` 深链接及工作台内的图鉴能查看相同条目和标注。在临时项目验证无制作配置也能浏览，重建缓存后标注仍在。stop 会关闭两个入口共用的服务。
 
 整页与组成素材可互跳，视频可播放。同名对象按“包或序列化文件 + 对象 ID”区分。无法预览的素材不计已查看。缺证据标“待采集”或“待验证”。分报入库完整性与采集覆盖。
 

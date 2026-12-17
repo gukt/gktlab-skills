@@ -62,10 +62,8 @@ flowchart TD
     inventory -->|完整勘察且清单与缺口齐备| extract[全量提取]
     survey -->|非只读且版本与入口已确认| choice{现在并行试玩？}
     choice -.->|用户同意| playtest["gktlab-replica-playtest"]
-    extract -->|提取启动后| gallery-choice{现在并行开发图鉴？}
-    gallery-choice -.->|用户同意| gallery[本机图鉴开发与增量接入]
-    extract -.->|逐批同步资源| gallery
-    playtest -.->|逐批同步证据| gallery
+    extract -.->|已校验的对象索引| gallery["gktlab-art-studio<br/>按需查看图鉴 · just gallery"]
+    playtest -.->|设备采集清单| gallery
     extract -->|按资源类别交接| implement["gktlab-replica-implement<br/>共享依赖与样本验证"]
     implement -->|该类别的资源样本通过验证| expand[按路径扩展]
     playtest -.->|仅交接证据| expand
