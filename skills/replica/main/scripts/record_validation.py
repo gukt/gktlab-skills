@@ -16,9 +16,16 @@ def unique_object(pairs):
     return result
 
 
+def parse_json_record(raw):
+    def invalid_constant(value):
+        raise ValueError(f"invalid JSON constant: {value}")
+
+    return json.loads(raw, object_pairs_hook=unique_object, parse_constant=invalid_constant)
+
+
 def read_json(path):
     raw = sys.stdin.read() if str(path) == "-" else Path(path).read_text(encoding="utf-8")
-    return json.loads(raw, object_pairs_hook=unique_object)
+    return parse_json_record(raw)
 
 
 def text(value):
