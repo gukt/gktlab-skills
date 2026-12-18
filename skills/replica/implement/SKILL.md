@@ -10,7 +10,7 @@ description: 实现复刻基线、调试控制台，逐条验收玩法、关卡�
 ## 步骤
 
 1. 复用已有工程、survey 的盘点和依赖索引。[行为与入口分析](references/reverse-engineering.md)可与提取并行，留代码证据，新入口追加到路径表。
-2. 先接共享项（字体、公共布局、控件、相机、渲染设置），[代表样本通过验证](references/asset-integration.md#恢复验证)后再按路径扩展。动效见[动效](references/animation-and-vfx.md)，道具见[道具](references/boosters.md)。
+2. 首批只做一条代表性路径，确认共享项可复用，再扩展。先接共享项（字体、公共布局、控件、相机、渲染设置），[代表样本通过验证](references/asset-integration.md#恢复验证)后再按路径扩展。动效见[动效](references/animation-and-vfx.md)，道具见[道具](references/boosters.md)。
 3. 先实现代码和配置明确的部分，收到实机证据再核对。代码直接证实的标 `code-verified`，代码推导的标 `derived-from-code`，其余标 `unverified` 并写入 `docs/replica/risks.md`。
 4. 缺共用功能时记入工具选型记录，在公共应用里处理。
 

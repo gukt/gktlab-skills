@@ -13,7 +13,7 @@ description: 只读检查现有资料、盘点授权范围内的资源，或完�
 
 ## 步骤
 
-1. 核对游戏、平台、版本、入口和授权，缺授权再问，决定记入 ADR。版本和入口确认后，按[并行规则](../main/references/workflow.md#并行与串行)询问是否同时试玩。
+1. 核对游戏、平台、入口和授权，缺授权再问，决定记入 ADR。完整勘察前按[版本一致](../main/references/workflow.md#共用约定)核对包与实机。版本和入口确认后，按[并行规则](../main/references/workflow.md#并行与串行)询问是否同时试玩。
 2. 查已有工程、源文件、清单和脚本，只重做失效项。[取包](references/package-acquisition.md)时留只读副本。
 3. 用两项独立证据确认原引擎、版本和代码后端。按[工具选型](references/tool-selection.md)读已知对象，在 `docs/replica/toolchain.md` 分别记资源、字段、方法体的可读性与证据。目标引擎未定时先补决策。
 4. [全量盘点](references/data-inventory.md)：补齐授权范围内的输入与缺口，登记广告、分析、远程配置 SDK 和配置键。商业入口进路径表。

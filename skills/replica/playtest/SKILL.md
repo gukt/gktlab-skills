@@ -9,7 +9,7 @@ description: 在真机或模拟器试玩原版，采集截图与录像，按路�
 
 ## 开始前
 
-- 核对版本、入口和参考范围，真机与模拟器分组。
+- 按[版本一致](../main/references/workflow.md#共用约定)核对包与实机，补采和单独调用同样适用。再核对入口和参考范围，真机与模拟器分组。
 - 操作期间独占设备，优先用 `gktlab-shared-iphone`。
 - 按[存档与网络](references/save-data-and-network.md)保留设备配置、存档和远端状态。重置、重装、改网络须有本次授权。
 
