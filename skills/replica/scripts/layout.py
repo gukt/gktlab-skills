@@ -147,10 +147,37 @@ def exceptions(root):
     return [p.strip("/") for p in found]
 
 
+def hollow(path):
+    """A folder holding only generated leftovers, such as a stray __pycache__, counts as absent."""
+    if not path.is_dir():
+        return False
+    return not any(f.is_file() and not any(part in GENERATED or part.startswith(".")
+                                           for part in f.relative_to(path).parts[:-1])
+                   for f in path.rglob("*"))
+
+
 def children(path):
     if not path.is_dir():
         return []
-    return sorted(p for p in path.iterdir() if not p.name.startswith(".") and p.name not in SKIP)
+    return sorted(p for p in path.iterdir()
+                  if not p.name.startswith(".") and p.name not in SKIP and not hollow(p))
+
+
+def collapse(issues, limit=5):
+    """Fold more than `limit` issues of one kind under one folder into a single line."""
+    groups = {}
+    for issue in issues:
+        m = re.match(r"(\w[\w-]*): (\S+) — (.*)", issue)
+        key = (m[1], m[2].rsplit("/", 1)[0], m[3]) if m and "/" in m[2] else issue
+        groups.setdefault(key, []).append(issue)
+    out = []
+    for key, items in groups.items():
+        if isinstance(key, tuple) and len(items) > limit:
+            sample = ", ".join(re.match(r"\S+ (\S+)", i)[1].rsplit("/", 1)[1] for i in items[:3])
+            out.append(f"{key[0]}: {key[1]}/ — {len(items)} entries ({sample}, …); {key[2]}")
+        else:
+            out += items
+    return out
 
 
 def check(root):
@@ -195,6 +222,10 @@ def check(root):
                 or (form and not form.fullmatch(device.name))):
             report("naming", device, "<device> is a model name, emu-<os>-<version> or devtools-<target>")
             continue
+        if not form and re.match(r"(android|ios|harmony)-", device.name):
+            report("naming", device, "emulators are emu-<os>-<version>; real devices use the model name")
+        elif not form and re.search(r"[a-z]\d", device.name):
+            report("naming", device, "separate model words from numbers, e.g. iphone-13")
         for child in children(device):
             if child.name not in CAPTURE_DIRS:
                 report("unregistered", child, f"capture device folders hold {sorted(CAPTURE_DIRS)}")
@@ -212,6 +243,8 @@ def check(root):
         for child in children(root / "artifacts" / sub):
             if child.is_dir() and not pattern.fullmatch(child.name):
                 report("naming", child, hint)
+            elif sub == "builds" and child.name.endswith("-original"):
+                report("naming", child, "the original look is skin default, which is left out of the name")
 
     for child in children(root / "prototypes"):
         if child.is_dir() and not NAME.fullmatch(child.name):
@@ -221,7 +254,7 @@ def check(root):
 
     scanned = [root / "justfile", *(root / "tools").rglob("*")]
     for path in scanned:
-        if generated(path, root) or not path.is_file() or path.suffix not in TEXT:
+        if generated(path, root) or not path.is_file() or path.suffix not in TEXT or path.suffix == ".md":
             continue
         if path.stat().st_size > 1_000_000:
             continue
@@ -259,4 +292,4 @@ def check(root):
         issues.append("version: data/extracted/manifest.json needs a top-level app_version")
 
     issues += git_issues(root)
-    return {"root": str(root), "exceptions": allowed_paths, "versions": found, "issues": issues}
+    return {"root": str(root), "exceptions": allowed_paths, "versions": found, "issues": collapse(issues)}

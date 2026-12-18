@@ -81,10 +81,13 @@ class Project(unittest.TestCase):
         (self.root / "docs/replica/table.csv").write_text("a,b\n")
         (self.root / "GLOSSARY.md").write_text("# g\n")
         (self.root / "artifacts/builds/Web").mkdir(parents=True)
+        (self.root / "artifacts/builds/Web/f.txt").write_text("x")
         (self.root / "data/extracted").mkdir(parents=True)
         (self.root / "data/extracted/manifest.json").write_text("{}")
         (self.root / "data/captures/emu-android").mkdir(parents=True)
+        (self.root / "data/captures/emu-android/f.txt").write_text("x")
         (self.root / "prototypes/probe").mkdir(parents=True)
+        (self.root / "prototypes/probe/f.txt").write_text("x")
         (self.root / "tools/tools.tsv").write_text("工具\t状态\n")
         (self.root / ".gitignore").write_text("")
         (self.root / "data/raw").mkdir()
@@ -96,9 +99,26 @@ class Project(unittest.TestCase):
                      "data/raw/original.apk should be ignored", "should stay out of Git"):
             self.assertIn(word, issues)
 
+    def test_hollow_folder_and_collapse(self):
+        self.init()
+        (self.root / "tools/services/__pycache__").mkdir(parents=True)
+        (self.root / "tools/services/__pycache__/a.pyc").write_text("x")
+        for n in range(7):
+            (self.root / f"artifacts/checks/run{n}").mkdir(parents=True)
+            (self.root / f"artifacts/checks/run{n}/r.json").write_text("{}")
+        (self.root / "data/captures/iphone13").mkdir(parents=True)
+        (self.root / "data/captures/iphone13/f.txt").write_text("x")
+        (self.root / "tools/README.md").write_text("公共图鉴由 gktlab-skills/skills/ 维护\n")
+        issues = replica("layout", self.root, code=1)["issues"]
+        self.assertFalse([i for i in issues if "services" in i or "skill-ref" in i], issues)
+        self.assertEqual(len([i for i in issues if "artifacts/checks" in i]), 1, issues)
+        self.assertIn("7 entries", "\n".join(issues))
+        self.assertIn("iphone-13", "\n".join(issues))
+
     def test_exception_is_honoured(self):
         self.init()
         (self.root / "notes").mkdir()
+        (self.root / "notes/f.txt").write_text("x")
         self.assertTrue(replica("layout", self.root, code=1)["issues"])
         with (self.root / "docs/README.md").open("a") as f:
             f.write("- `notes/` — 临时笔记\n")
