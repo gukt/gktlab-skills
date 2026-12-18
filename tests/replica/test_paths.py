@@ -37,6 +37,8 @@ class Inspect(unittest.TestCase):
             "state": HEADER + A.replace("待采集", "采完了"),
             "evidence": HEADER + A.replace("待采集", "已采集"),
             "reason": HEADER + A.replace("\t否\t", "\t不可达\t"),
+            "skip": HEADER + A.replace("待精修", "已跳过"),
+            "na": HEADER + A.replace("待精修", "不适用"),
             "columns": HEADER + "A\t首页\n",
         }
         for name, content in bad.items():
@@ -91,7 +93,8 @@ class Update(unittest.TestCase):
     def test_add_and_new_variant_column(self):
         args = ("--id", "C", "--add", "--set", "交互路径=结算")
         self.run_cli(*args, "--apply", self.run_cli(*args)["plan_sha256"])
-        args = ("--id", "C", "--set", "微信=已构建")
+        self.run_cli("--id", "C", "--set", "微信=已构建", code=2)
+        args = ("--id", "C", "--set", "微信=已构建", "--new-column", "微信")
         self.run_cli(*args, "--apply", self.run_cli(*args)["plan_sha256"])
         info = paths.inspect(self.table.read_text())
         self.assertEqual(info["issues"], [])
@@ -99,7 +102,7 @@ class Update(unittest.TestCase):
         self.assertEqual(info["paths"]["A"]["微信"], "—")
 
     def test_any_writer_may_reset_variant_column(self):
-        args = ("--id", "A", "--set", "微信=—")
+        args = ("--id", "A", "--set", "微信=—", "--new-column", "微信")
         self.run_cli(*args, "--apply", self.run_cli(*args)["plan_sha256"])
 
     def test_id_is_immutable(self):

@@ -79,7 +79,9 @@ def plan(args):
         commit = ""
     date = datetime.date.today().isoformat()
     tag = args.tag or f"baseline-{args.slice}-{date}"
-    if git(root, "rev-parse", "-q", "--verify", f"refs/tags/{tag}")[0] == 0:
+    if git(root, "check-ref-format", f"refs/tags/{tag}")[0]:
+        issues.append(f"tag {tag!r} is not a valid Git tag name")
+    elif git(root, "rev-parse", "-q", "--verify", f"refs/tags/{tag}")[0] == 0:
         issues.append(f"tag {tag} already exists; pass --tag")
     doc = adr(root)
     if doc is None:
@@ -108,8 +110,9 @@ def freeze(args):
     for step in (("add", "--", str(doc)), ("commit", "-q", "-m", message), ("tag", "-a", tag, "-m", message)):
         code, out = git(root, *step)
         if code:
-            if step[0] != "tag":
-                git(root, "reset", "-q", "--", str(doc))
-                doc.write_bytes(original.encode())
+            if step[0] == "tag":
+                git(root, "reset", "-q", "--soft", "HEAD~1")
+            git(root, "reset", "-q", "--", str(doc))
+            doc.write_bytes(original.encode())
             raise RuntimeError(out or f"git {step[0]} failed")
     return result | {"applied": True}

@@ -91,11 +91,11 @@ replica paths update "$T" --id A --set 采集=已采集 --set 动态证据=E1
 replica freeze <project> --slice <name> --ids A,B  # 预览冻结，加 --apply 才记 ADR、提交并打标签
 ```
 
-`paths update` 默认只预览。核对差异后取返回的 `plan_sha256`，原命令加 `--apply "$SHA"` 才写入，`--add` 新建一行。写入带文件锁，多会话可同时用。
+`paths update` 默认只预览。核对差异后取返回的 `plan_sha256`，原命令加 `--apply "$SHA"` 才写入，`--add` 新建一行。写入带文件锁。
 
 ## 常见错误
 
-- 已有等价目录时另建平行目录。不在契约里的新目录，先在 `docs/README.md` 的"例外"一节登记。
+- 已有等价目录时另建平行目录。新目录先登记例外，`replica layout` 会提示。
 - 构建成功、Web 版通过、调试预设通过，被当成玩法或真机通过。
 - 把最大关号当成关卡总数，或用试玩样本推算全量。
 - 子技能不要冻结，也不要打标签。冻结只由本技能做。

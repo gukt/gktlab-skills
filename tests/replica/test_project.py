@@ -99,6 +99,26 @@ class Project(unittest.TestCase):
                      "data/raw/original.apk should be ignored", "should stay out of Git"):
             self.assertIn(word, issues)
 
+    def test_bad_tag_is_caught_in_preview(self):
+        self.init()
+        (self.root / "docs/replica/interaction-paths.tsv").write_text(HEADER + DONE)
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "init")
+        issues = replica("freeze", self.root, "--slice", "a", "--ids", "A", "--tag", "bad tag..", code=1)["issues"]
+        self.assertIn("not a valid Git tag", "\n".join(issues))
+
+    def test_layout_checks_engine_rules_and_path_table(self):
+        (self.root / "game/ProjectSettings").mkdir(parents=True)
+        (self.root / "game/ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.0.1f1\n")
+        self.init()
+        self.assertEqual(replica("layout", self.root)["issues"], [])
+        ignore = self.root / ".gitignore"
+        ignore.write_text(ignore.read_text().replace("/game/[Ll]ibrary/\n", ""))
+        (self.root / "docs/replica/interaction-paths.tsv").write_text(HEADER + "A\t首页\n")
+        issues = "\n".join(replica("layout", self.root, code=1)["issues"])
+        self.assertIn("lacks unity rules", issues)
+        self.assertIn("paths: line 2", issues)
+
     def test_hollow_folder_and_collapse(self):
         self.init()
         (self.root / "tools/services/__pycache__").mkdir(parents=True)

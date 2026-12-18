@@ -1,21 +1,14 @@
 """Create only the missing skeleton files of a Replica project. Preview by default; never overwrite."""
 
 import hashlib
-import json
 from pathlib import Path
 
 import layout
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "main/templates"
 GENRES = sorted(p.stem.removeprefix("glossary-") for p in TEMPLATES.glob("glossary-*.md"))
-ENGINES = ("unity", "cocos", "godot", "web")
+ENGINES = tuple(layout.ENGINE_IGNORE)
 
-ENGINE_OUTPUTS = {
-    "unity": ("[Ll]ibrary", "[Tt]emp", "[Oo]bj", "[Ll]ogs", "[Uu]ser[Ss]ettings"),
-    "cocos": ("library", "temp", "local", "build"),
-    "godot": (".godot",),
-    "web": ("dist",),
-}
 def template(name):
     return (TEMPLATES / name).read_text(encoding="utf-8")
 
@@ -25,27 +18,6 @@ def glossary(genre):
     if genre:
         text = text.rstrip() + "\n\n" + template(f"glossary-{genre}.md").replace("## ", "### ") + "\n"
     return text
-
-
-def detect(root):
-    game = root / "game"
-    if (game / "ProjectSettings/ProjectVersion.txt").is_file():
-        return "unity"
-    if (game / "project.godot").is_file():
-        return "godot"
-    if (game / "assets").is_dir() and ((game / "project.json").is_file() or creator(game / "package.json")):
-        return "cocos"
-    if (game / "package.json").is_file() or (game / "index.html").is_file():
-        return "web"
-    return None
-
-
-def creator(package):
-    """Cocos Creator 3 marks package.json with a creator block."""
-    try:
-        return "creator" in json.loads(package.read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError):
-        return False
 
 
 def files(root, name, genre):
@@ -73,12 +45,12 @@ def ignore_lines(root, engine):
     path = root / ".gitignore"
     existing = [l.rstrip() for l in path.read_text(encoding="utf-8-sig", errors="replace").splitlines()] \
         if path.is_file() else []
-    outputs = ENGINE_OUTPUTS.get(engine, ())
-    rules = layout.IGNORE + [f"/game/{d}/" for d in outputs] + [f"/prototypes/*/game/{d}/" for d in outputs]
+    rules = layout.IGNORE + layout.engine_rules(engine)
     missing = [r for r in rules if r not in existing]
-    # Git applies the last matching rule, so re-append negations after any newly added ignore.
-    if any(not r.startswith("!") for r in missing):
-        missing += [r for r in rules if r.startswith("!") and r not in missing]
+    # Git applies the last matching rule, so a negation goes after any newly added ignore that covers it.
+    added = [r.rstrip("*") for r in missing if not r.startswith("!")]
+    missing += [r for r in rules if r.startswith("!") and r not in missing
+                and any(r[1:].startswith(a) for a in added)]
     return missing
 
 
@@ -86,13 +58,14 @@ def init(args):
     root = Path(args.root).resolve()
     if args.genre and args.genre not in GENRES:
         raise ValueError(f"--genre is one of {GENRES}")
-    engine = args.engine or detect(root)
+    engine = args.engine or layout.detect(root)
     name = args.name or root.name
     create = files(root, name, args.genre)
     dirs = [d for d in ("data", "game", "docs/adr") if not (root / d).is_dir()]
     ignore = ignore_lines(root, engine)
     digest = hashlib.sha256(repr((str(root), sorted(create.items()), dirs, ignore)).encode()).hexdigest()
-    result = {"root": str(root), "engine": engine, "create": sorted(create), "mkdir": dirs,
+    result = {"root": str(root), "engine": engine,
+              **({} if engine else {"note": "engine not detected; pass --engine or rerun init after game/ exists"}), "create": sorted(create), "mkdir": dirs,
               "gitignore_add": ignore, "plan_sha256": digest}
     if not args.apply:
         return result | {"issues": []}

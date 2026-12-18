@@ -63,8 +63,9 @@ def inspect(content):
                 issues.append(f"{key}: invalid {column} {row[column]!r}")
         if state(row["采集"], STATES["采集"]) == "已采集" and row["动态证据"].strip() in ("", "—", "待采集"):
             issues.append(f"{key}: 已采集 requires 动态证据")
-        if row["直达"].strip() == "不可达":
-            issues.append(f"{key}: 不可达 requires a reason, write 不可达（原因）")
+        for column, bare in (("直达", "不可达"), ("精修", "不适用"), ("精修", "已跳过")):
+            if row[column].strip() == bare:
+                issues.append(f"{key}: {bare} requires a reason, write {bare}（原因）")
         paths[key] = row
     return {
         "table_sha256": sha(content),
@@ -123,6 +124,8 @@ def edit(args):
             if column not in names:
                 if column in FIELDS:
                     raise ValueError(f"missing column {column}")
+                if column not in args.new_column:
+                    raise ValueError(f"no column {column!r}; pass --new-column {column} to add it")
                 names = [*names, column]
                 for row in table:
                     row.setdefault(column, "—")

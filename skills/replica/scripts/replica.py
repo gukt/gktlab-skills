@@ -55,6 +55,8 @@ def parser():
     update.add_argument("--id", required=True)
     update.add_argument("--set", action="append", default=[], metavar="列=值")
     update.add_argument("--add", action="store_true", help="create a new ID")
+    update.add_argument("--new-column", action="append", default=[], metavar="列",
+                        help="allow --set to add this column, e.g. a variant column")
     update.add_argument("--apply", metavar="PLAN_SHA256", help="without this argument only preview")
     slice_ = commands.add_parser("freeze", help="freeze a release slice")
     slice_.add_argument("root", type=Path)

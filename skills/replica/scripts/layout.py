@@ -6,6 +6,8 @@ import re
 import subprocess
 from pathlib import Path
 
+import paths
+
 GLOSSARY = Path(__file__).resolve().parents[1] / "main/templates/glossary.md"
 
 KEBAB = r"[a-z0-9]+(?:-[a-z0-9]+)*"
@@ -85,6 +87,41 @@ def generated(path, root):
     return any(p in GENERATED or p.startswith(".") for p in parts[:-1])
 
 
+ENGINE_IGNORE = {
+    "unity": ["[Ll]ibrary/", "[Tt]emp/", "[Oo]bj/", "[Ll]ogs/", "[Uu]ser[Ss]ettings/", "[Bb]uild/", "[Bb]uilds/",
+              ".vs/", "*.csproj", "*.sln"],
+    "cocos": ["library/", "temp/", "local/", "build/"],
+    "godot": [".godot/", ".import/"],
+    "web": ["dist/", "build/", ".vite/"],
+}
+
+
+def engine_rules(engine):
+    outputs = ENGINE_IGNORE.get(engine, [])
+    return [f"/game/{d}" for d in outputs] + [f"/prototypes/*/game/{d}" for d in outputs]
+
+
+def detect(root):
+    game = Path(root) / "game"
+    if (game / "ProjectSettings/ProjectVersion.txt").is_file():
+        return "unity"
+    if (game / "project.godot").is_file():
+        return "godot"
+    if (game / "assets").is_dir() and ((game / "project.json").is_file() or creator(game / "package.json")):
+        return "cocos"
+    if (game / "package.json").is_file() or (game / "index.html").is_file():
+        return "web"
+    return None
+
+
+def creator(package):
+    """Cocos Creator 3 marks package.json with a creator block."""
+    try:
+        return "creator" in json.loads(package.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return False
+
+
 def git_issues(root):
     def git(*args):
         return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
@@ -94,6 +131,13 @@ def git_issues(root):
     for sample, ignored in IGNORE_SAMPLES:
         if (git("check-ignore", "-q", "--no-index", sample).returncode == 0) != ignored:
             issues.append(f"git: {sample} should be {'ignored' if ignored else 'tracked'}; run replica init")
+    def sample(rule):
+        path = re.sub(r"\[(\w)\w\]", r"\1", rule.lstrip("/")).replace("*", "a")
+        return path + "x" if path.endswith("/") else path
+    lacking = [r for r in engine_rules(detect(root))
+               if git("check-ignore", "-q", "--no-index", sample(r)).returncode != 0]
+    if lacking:
+        issues.append(f"git: .gitignore lacks {detect(root)} rules {lacking[:4]}; run replica init")
     tracked = [p for p in git("ls-files", "-z", "--", *NEVER_TRACKED).stdout.split("\0") if p]
     if tracked:
         issues.append(f"git: {len(tracked)} tracked files that should stay out of Git, e.g. {tracked[0]}; "
@@ -296,5 +340,8 @@ def check(root):
     if (root / "data/extracted").is_dir() and not found["extracted"]:
         issues.append("version: data/extracted/receipt.json needs a top-level app_version")
 
+    table = root / "docs/replica/interaction-paths.tsv"
+    if table.is_file():
+        issues += [f"paths: {i}" for i in paths.inspect(table.read_text(encoding="utf-8", errors="replace"))["issues"]]
     issues += git_issues(root)
     return {"root": str(root), "exceptions": allowed_paths, "versions": found, "issues": collapse(issues)}
