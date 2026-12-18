@@ -12,10 +12,10 @@
 - `receipt.json` 含 app_version、inputs（输入标识到 SHA-256）、tools（工具到版本或指纹）、counts。counts 包含 objects、references（数据行数）、states（按 decode_status 统计，仅列出现过的状态）。保留历史回执、失败原因和缺口。新回执不反向引用最终清单。按原始输入、构建和项目隔离不同版本。
 - 在新目录写完数据、回执，最后生成清单。执行校验并核对旧 ID、引用、失败项、可见集合和输入指纹。失败时保留旧入口。发布采用完整目录切换或停写后切换并保留可回退快照。中间文件、残缺清单和未验收结果不得供正式查询使用。
 
-运行 `gktlab-art-studio` 技能的 `check_object_index.py` 校验器。省略 --index 时读取项目正式目录。成功输出统计，失败以非零状态退出。校验器逐文件复算 entries 和 indexes，inputs 中的外部输入指纹由项目提取或转换工具复核。
+在 survey 技能目录运行[对象索引校验器](../scripts/check_object_index.py)。省略 --index 时读取项目正式目录。成功输出统计，失败以非零状态退出。校验器逐文件复算 entries 和 indexes，inputs 中的外部输入指纹由项目提取或转换工具复核。
 
 ```sh
-python3 -B <art-studio 技能目录>/scripts/check_object_index.py /项目根目录 --index /演练目录
+python3 -B scripts/check_object_index.py /项目根目录 --index /演练目录
 ```
 
 ## 对象记录

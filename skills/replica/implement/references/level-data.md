@@ -24,7 +24,7 @@
 
 关卡内界面按机制族做，路径表不按每关一行。代表关逐项测量，其余关检查渲染、边界、数量。另核对实现范围内各关能否加载、所需机制是否支持，单列实际试玩范围。
 
-道具见[道具](boosters.md)。加速推关、关卡工作台和编辑器见[求解与验证](level-solver.md)。图鉴关卡页见 `gktlab-art-studio` 的 `gallery-levels.md`。
+道具见[道具](boosters.md)。加速推关、关卡工作台和编辑器见[求解与验证](level-solver.md)。图鉴关卡页沿用[项目图鉴](../../main/references/project-files.md)的入口与关卡编号。
 
 ## 完成
 

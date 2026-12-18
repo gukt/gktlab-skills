@@ -32,7 +32,7 @@
 │  ├─ comparison/<批次>/      # 对比图与差异报告
 │  ├─ levels/                 # 关卡成果（关卡类游戏）
 │  └─ art/<皮肤>/             # 素材：assets.json、gen、candidates、approved、retired
-├─ .studio/                   # 图鉴与美术工作台，见 art-studio
+├─ gallery/                   # 项目独立图鉴（按需）
 ├─ .cache/                    # 可重建的中间数据
 └─ .work/                     # 临时与跨会话文件
 ```
@@ -49,14 +49,14 @@
 | 发现差异或风险 | 已确认偏差记入 `gaps.md`，待验证行为记入 `risks.md` |
 | 其余 | 随任务按需创建 |
 
-新项目在 `ports.json` 分配 studio 端口，`just studio` 打开工作台，`just gallery` 直达图鉴。
+需要图鉴时在项目根目录维护独立的 `gallery/`，用 `just gallery` 启动。端口沿用工作区 README 和已有分配，先查占用。编号项目默认编号加 4000，多服务再乘 10 后从末位 0 递增。
 
 ## 保留规则
 
 用一条规则代替生命周期分级：
 
 - **永不删除**：原包、提取结果、原始录像、实机证据、ADR、人工标注。
-- **可重建后清理**：`.cache/`、`.studio/cache/`、过期构建、`gen/` 和 `candidates/` 中已被取代的素材。保留当前和一个回滚候选。
+- **可重建后清理**：`.cache/`、过期构建、`gen/` 和 `candidates/` 中已被取代的素材。保留当前和一个回滚候选。
 - 删除前查全引用，禁止仅凭目录名、日期或 Git 忽略规则判断。
 - 被取代的素材标 `replaced`，确认零引用后移入 `retired/`。
 
@@ -71,7 +71,7 @@
 ## Git
 
 - 跟踪：`data/README.md`、总清单、设备清单、截图、精选片段、采集回执。
-- 忽略：原包、提取目录及其清单、`data/local/`、原始录像、`artifacts/`、`.work/`、`.cache/`、`.studio/*`（保留 `.studio/project.json`）。
+- 忽略：原包、提取目录及其清单、`data/local/`、原始录像、`artifacts/`、`.work/`、`.cache/`。
 - 主题文档不带日期，一次性记录用 `YYYY-MM-DD-说明.md`。
 
 ## 项目工具

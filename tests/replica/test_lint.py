@@ -61,6 +61,13 @@ class LintTest(unittest.TestCase):
         for edge in ("build --> polish", "implement -->|单条基准验收|", "survey -->|只读检查或仅盘点|"):
             self.assertIn(edge, diagram)
 
+    def test_replica_independent_of_archived_studio(self):
+        root = ROOT / "skills/replica"
+        for path in root.rglob("*"):
+            if path.suffix in {".md", ".py"}:
+                for legacy in ("gktlab-art-studio", "just studio", "ports.json", "/.studio/"):
+                    self.assertNotIn(legacy, path.read_text(), str(path))
+
     def test_export_explicit(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "replica"
