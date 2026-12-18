@@ -19,3 +19,7 @@
 
 - **[gktlab-game-naming](./game-naming/SKILL.md)** — 给游戏起名，比较候选名，检查重名风险和平台限制。
 - **[游戏复刻](./replica/README.md)** — 从 [gktlab-replica](./replica/main/SKILL.md) 开始规划项目，或按任务选择试玩、实现、验收和平台适配等技能。
+
+## 草稿（未启用）
+
+- **[gktlab-review](./review/SKILL.draft.md)** — 独立评审、反例验证与限次复验。尚未经过深度验证，暂不投入使用。
