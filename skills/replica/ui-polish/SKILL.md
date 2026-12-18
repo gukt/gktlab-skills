@@ -11,7 +11,7 @@ description: 精修已通过单条基准验收的页面和动效，修复并记�
 
 ## 步骤
 
-1. 标"精修中"。先查 `docs/replica/gaps.md` 和已有报告，设备、状态、构建都匹配且证据达标就复用，只补查遗漏和受影响项。
+1. 标"精修中"。先查 `GAP.md` 和已有报告，设备、状态、构建都匹配且证据达标就复用，只补查遗漏和受影响项。
 2. 用 [compare](../compare/SKILL.md) 比同设备同状态的无损 PNG。验[动效参数与播放](../implement/references/animation-and-vfx.md#精修时怎么核对)、入口、操作反馈、返回和异常分支。按范围 ADR 判定，未单列精修容差时沿用首次验收标准。
 3. 复刻端缺图或录像，按[谁采集](../playtest/references/media-capture.md#谁采集)补采。原版缺证据时保持"精修中"，在缺口列写"需补采 + 原因"交 playtest。无法直达时补[控制台预设](../implement/references/debug-console.md)。平台差异交 [platform](../platform/SKILL.md)。
 4. 按需修复。多页同类差异修共享项并复查。改已冻结的基线，先按[冻结规则](../main/references/interaction-paths.md#基线冻结)处理。
