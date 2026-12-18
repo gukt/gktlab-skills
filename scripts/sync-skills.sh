@@ -96,9 +96,11 @@ BIN="${AGENT_BIN_DIR:-$HOME/.local/bin}"
 COMMANDS=("replica:$SRC/replica/scripts/replica.py")
 for entry in "${COMMANDS[@]}"; do
   cmd="${entry%%:*}"; script="${entry#*:}"; link="$BIN/$cmd"
+  real_src="$(cd "$SRC" && pwd -P)"
+  target="$(readlink -f "$link" 2>/dev/null || true)"
   if [ -L "$link" ] && [ "$(readlink "$link")" = "$script" ]; then
     kept=$((kept + 1))
-  elif [ -e "$link" ] || [ -L "$link" ] && [[ "$(readlink "$link" 2>/dev/null)" != "$SRC"/* ]]; then
+  elif { [ -e "$link" ] || [ -L "$link" ]; } && [[ "$target" != "$real_src"/* ]] && [[ "$(readlink "$link" 2>/dev/null)" != "$SRC"/* ]]; then
     echo "跳过: $link 已存在且不指向本仓库"; skipped=$((skipped + 1))
   else
     run mkdir -p "$BIN"; run ln -sfn "$script" "$link"; echo "命令: $cmd -> $script"; added=$((added + 1))

@@ -88,7 +88,10 @@ if __name__ == "__main__":
         sys.exit(delegate(sys.argv[1:]) or 0)
     if sys.argv[1:2] in (["capture"], ["index"]):
         actions = sorted(a for g, a in DELEGATED if g == sys.argv[1])
-        sys.exit(f"replica {sys.argv[1]}: choose one of {actions}")
+        asked = sys.argv[2:3] in (["-h"], ["--help"])
+        print(f"usage: replica {sys.argv[1]} {{{','.join(actions)}}} ...  (replica {sys.argv[1]} <action> --help)",
+              file=sys.stdout if asked else sys.stderr)
+        sys.exit(0 if asked else 2)
     try:
         result = run(parser().parse_args())
         print(json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2))

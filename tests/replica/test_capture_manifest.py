@@ -64,6 +64,19 @@ class Captures(unittest.TestCase):
                 ]
             )
 
+    def test_paths_and_hashes_are_normalised(self):
+        self.assertEqual(self.verify([dict(self.row, file="./a.png", sha256=self.row["sha256"].upper())]), 1)
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            self.verify([self.row, dict(self.row, file="./a.png")])
+
+    def test_symlink_and_name_suffix_rejected(self):
+        root = self.manifest.parent
+        (root / "link.png").symlink_to(root / "a.png")
+        (root / "notes.txt").write_bytes(b"123")
+        for name in ("link.png", "notes.txt"):
+            with self.subTest(name), self.assertRaisesRegex(ValueError, "symlink or unsupported"):
+                self.verify([dict(self.row, file=name)])
+
     def test_batch_metadata(self):
         self.verify([dict(self.row, batch="2026-12-12-01", device="iPhone 13", date="2026-12-12")])
         for invalid in (" ", None, 1):

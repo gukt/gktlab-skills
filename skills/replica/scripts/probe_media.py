@@ -48,7 +48,7 @@ def main() -> int:
     parser.add_argument('directory', type=Path)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    if args.output.expanduser().resolve().name == "manifest.json":
+    if args.output.expanduser().resolve().name.casefold() == "manifest.json":
         parser.error("Use receipts/<batch>.json for probe output. manifest.json is reserved for capture records.")
     root = args.directory.expanduser().resolve()
     if not root.is_dir():

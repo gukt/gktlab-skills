@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import posixpath
 import re
 import sys
 from datetime import date, datetime
@@ -95,7 +96,7 @@ def check(manifest, *, previous=None, audit=False):
         for old in read_rows(previous):
             if not isinstance(old, dict) or not isinstance(old.get("file"), str) or old["file"] in legacy:
                 raise ValueError("invalid or duplicate file in previous manifest")
-            legacy[old["file"]] = old
+            legacy[posixpath.normpath(old["file"])] = old
     rows = read_rows(manifest)
     warnings = {}
     seen = set()
@@ -115,6 +116,9 @@ def check(manifest, *, previous=None, audit=False):
                 or ".." in Path(name).parts
             ):
                 raise ValueError("expected a device-relative file")
+            name = posixpath.normpath(name)
+            if (root / name).is_symlink() or Path(name).suffix.lower() not in MEDIA:
+                raise ValueError(f"symlink or unsupported file name: {name}")
             path = (root / name).resolve()
             if not path.is_relative_to(root) or not path.is_file() or path.suffix.lower() not in MEDIA:
                 raise ValueError(f"missing, external or unsupported file: {name}")
@@ -129,7 +133,7 @@ def check(manifest, *, previous=None, audit=False):
                 or row["bytes"] != path.stat().st_size
             ):
                 raise ValueError(f"invalid bytes: {name}")
-            if digest(path) != row.get("sha256"):
+            if not isinstance(row.get("sha256"), str) or digest(path) != row["sha256"].lower():
                 raise ValueError(f"invalid sha256: {name}")
             if (
                 "level" in row
@@ -145,7 +149,7 @@ def check(manifest, *, previous=None, audit=False):
                 if not audit and not unchanged:
                     raise ValueError("missing " + ", ".join(missing))
                 warnings.setdefault(missing, []).append(number)
-            registered[name] = row["sha256"]
+            registered[name] = row["sha256"].lower()
             if row.get("sourceFile") and row.get("sourceSha256"):
                 derived.append((number, row["sourceFile"], row["sourceSha256"]))
         except (ValueError, TypeError, OSError, RuntimeError) as error:
@@ -153,7 +157,8 @@ def check(manifest, *, previous=None, audit=False):
     for name in legacy.keys() - registered.keys():
         errors.append(f"previous record removed or invalid: {name}")
     for number, source, sha in derived:
-        if source in registered and registered[source] != sha.lower():
+        source = posixpath.normpath(source) if isinstance(source, str) else source
+        if source in registered and registered[source] != str(sha).lower():
             errors.append(f"row {number}: sourceSha256 differs from {source}")
     for missing, numbers in warnings.items():
         sample = ", ".join(map(str, numbers[:5]))
