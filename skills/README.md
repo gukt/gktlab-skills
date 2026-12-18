@@ -7,6 +7,10 @@
 - **[gktlab-codebase-hygiene](./codebase-hygiene/SKILL.md)** — 审查过期代码、文档和堆积的产物，支持[反向引用和索引检查](./codebase-hygiene/references/audit.md#专项检查)。
 - **[gktlab-shared-iphone](./shared-iphone/SKILL.md)** — 协调多个会话轮流使用同一台 iPhone，记录占用和交接情况。
 
+## 技能维护
+
+- **[gktlab-refine-skills](./refine-skills/SKILL.md)** — 审查并重构已有技能或技能组：先读官方资料，再瘦身、合并、去重、防漂移。仅限 Claude 使用，只链接到 `~/.claude/skills`。
+
 ## 阅读与写作
 
 - **[gktlab-restate](./restate/SKILL.md)** — 用自己的话复述用户的目标和想解决的问题，等用户确认后再继续。

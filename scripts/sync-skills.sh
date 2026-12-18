@@ -11,6 +11,8 @@
 #   scripts/sync-skills.sh --dry-run  只打印要做什么，不改动
 #
 # 目标目录默认 ~/.agents/skills，可用环境变量 AGENT_SKILLS_DIR 改。
+# 技能目录里有 .claude-only 标记文件时，只链接到 ~/.claude/skills
+# （可用 CLAUDE_SKILLS_DIR 改），并从 ~/.agents/skills 移除，Codex 读不到。
 # 只动指向本仓库的链接。名字被其他文件或其他位置的链接占用时，跳过并提示。
 
 set -euo pipefail
@@ -18,6 +20,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="$REPO/skills"
 DEST="${AGENT_SKILLS_DIR:-$HOME/.agents/skills}"
+CLAUDE_DEST="${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}"
 LEGACY_DIRS=("$HOME/.codex/skills")
 DRY=0
 [ "${1:-}" = "--dry-run" ] && DRY=1
@@ -38,7 +41,17 @@ while IFS= read -r skill_md; do
     echo "无效的技能名称: $skill_md" >&2
     exit 1
   fi
-  link="$DEST/$name"
+  target_dir="$DEST"
+  other_dir=""
+  if [ -e "$dir/.claude-only" ]; then
+    target_dir="$CLAUDE_DEST"; other_dir="$DEST"
+    run mkdir -p "$target_dir"
+    # 只带 Claude 标记的技能不应出现在 Codex 读取的目录
+    if [ -L "$other_dir/$name" ] && [[ "$(readlink "$other_dir/$name")" == "$SRC"/* ]]; then
+      run rm "$other_dir/$name"; echo "移出共享目录: $name"; migrated=$((migrated + 1))
+    fi
+  fi
+  link="$target_dir/$name"
   if [ -L "$link" ]; then
     current="$(readlink "$link")"
     if [ "$current" = "$dir" ]; then
@@ -56,7 +69,7 @@ while IFS= read -r skill_md; do
 done < <(find "$SRC" -name SKILL.md -not -path '*/node_modules/*' | sort)
 
 # 2. 清掉目标目录里指向本仓库、目标已不存在的链接
-for link in "$DEST"/*; do
+for link in "$DEST"/* "$CLAUDE_DEST"/*; do
   [ -L "$link" ] || continue
   [ -e "$link" ] && continue
   target="$(readlink "$link")"

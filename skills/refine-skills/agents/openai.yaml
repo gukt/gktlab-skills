@@ -1,0 +1,5 @@
+interface:
+  display_name: "[gktlab] Refine Skills"
+  short_description: "审查并重构已有技能：瘦身、合并、去重、防漂移（仅限 Claude）"
+policy:
+  allow_implicit_invocation: false
