@@ -1,7 +1,6 @@
 """Create only the missing skeleton files of a Replica project. Preview by default; never overwrite."""
 
 import hashlib
-import subprocess
 from pathlib import Path
 
 import layout
@@ -10,27 +9,12 @@ TEMPLATES = Path(__file__).resolve().parents[1] / "main/templates"
 GENRES = sorted(p.stem.removeprefix("glossary-") for p in TEMPLATES.glob("glossary-*.md"))
 ENGINES = ("unity", "cocos", "godot", "web")
 
-IGNORE = [
-    "/data/raw/", "/data/local/", "/data/extracted/*", "!/data/extracted/manifest.json",
-    "!/data/extracted/receipt.json", "/data/captures/*/videos/",
-    "/artifacts/", "/.cache/", "/.work/", "/.locks/",
-    "/gallery/dist/", "/gallery/node_modules/", "node_modules/", "__pycache__/",
-]
 ENGINE_OUTPUTS = {
     "unity": ("[Ll]ibrary", "[Tt]emp", "[Oo]bj", "[Ll]ogs", "[Uu]ser[Ss]ettings"),
     "cocos": ("library", "temp", "local", "build"),
     "godot": (".godot",),
     "web": ("dist",),
 }
-# Samples for `git check-ignore`: (path, should be ignored)
-IGNORE_SAMPLES = [
-    ("data/raw/original.apk", True), ("data/local/key.txt", True), ("artifacts/builds/x", True),
-    ("data/captures/iphone-13/videos/a.mov", True), ("data/extracted/assets/images/a.png", True),
-    ("data/extracted/manifest.json", False), ("data/captures/iphone-13/manifest.json", False),
-    ("data/captures/iphone-13/screenshots/a.png", False), ("docs/replica/interaction-paths.tsv", False),
-]
-
-
 def template(name):
     return (TEMPLATES / name).read_text(encoding="utf-8")
 
@@ -69,26 +53,15 @@ def files(root, name, genre):
         "docs/replica/toolchain.md": template("toolchain.md"),
         "data/README.md": "# 原版资料\n\n只读。版本见 `extracted/manifest.json` 的 `app_version`。\n",
         "tools/README.md": "# 项目工具\n\n登记表见 [tools.tsv](tools.tsv)。脚本放 `tools/<purpose>/`。\n\n## 已退役\n\n",
-        "tools/tools.tsv": "工具\t状态\t用途\t命令\t输入\t输出\t退出条件\n",
+        "tools/tools.tsv": "\t".join(layout.TOOL_COLUMNS) + "\n",
     }
     return {k: v for k, v in wanted.items() if v is not None and not (root / k).exists()}
 
 
 def ignore_lines(root, engine):
     existing = (root / ".gitignore").read_text(encoding="utf-8").splitlines() if (root / ".gitignore").is_file() else []
-    rules = IGNORE + [f"/game/{d}/" for d in ENGINE_OUTPUTS.get(engine, ())]
+    rules = layout.IGNORE + [f"/game/{d}/" for d in ENGINE_OUTPUTS.get(engine, ())]
     return [r for r in rules if r not in existing]
-
-
-def ignore_review(root):
-    if subprocess.run(["git", "-C", str(root), "rev-parse"], capture_output=True).returncode:
-        return ["not a Git work tree; .gitignore samples not checked"]
-    wrong = []
-    for sample, ignored in IGNORE_SAMPLES:
-        hit = subprocess.run(["git", "-C", str(root), "check-ignore", "-q", "--no-index", sample]).returncode == 0
-        if hit != ignored:
-            wrong.append(f"gitignore: {sample} should be {'ignored' if ignored else 'tracked'}")
-    return wrong
 
 
 def init(args):
@@ -116,5 +89,5 @@ def init(args):
         path = root / ".gitignore"
         old = path.read_text(encoding="utf-8") if path.is_file() else ""
         path.write_text(old + ("" if not old or old.endswith("\n") else "\n") + "\n".join(ignore) + "\n", encoding="utf-8")
-    issues = ignore_review(root) + layout.check(root)["issues"]
+    issues = layout.check(root)["issues"]
     return result | {"applied": True, "issues": issues}

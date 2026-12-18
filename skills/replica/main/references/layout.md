@@ -2,7 +2,7 @@
 
 所有复刻项目共用同一套骨架，打开任何一个项目都能在同一位置找到同类东西。骨架之内，引擎相关的子结构由 agent 按需决定。
 
-`replica layout <project>` 检查本文的骨架、命名、例外登记、工具登记、TSV 格式、通用术语和版本字段，报错信息会说明怎么改。下面的表供新建时参考，以脚本为准。
+`replica init` 建骨架，`replica layout` 检查骨架、命名、例外、工具登记、TSV、通用术语、版本字段和 `.gitignore`，报错会说明怎么改。本文给出建目录时要知道的取值和含义。
 
 ## 骨架
 
@@ -39,12 +39,13 @@
 └─ .work/<task>/         一次性或跨会话的临时文件
 ```
 
-- 缺口和风险统一写在 `docs/replica/gaps.md`：只留未解决项，写问题、影响、复验条件。复验通过就删。
-- 以点开头的目录（如 `.ruff_cache`）不受检查，但项目自己的临时文件只放 `.cache/` 和 `.work/`。
+- 缺口只留未解决项，写问题、影响、复验条件，复验通过就删。
+- 以点开头的目录不受检查，但项目自己的临时文件只放 `.cache/` 和 `.work/`。
+- 不在骨架里的目录，在 `docs/README.md` 的"例外"一节登记一行再建，如 ``- `artifacts/prepared/` — 图鉴切图，由 tools/gallery 生成``。
 
 ## 命名
 
-所有目录名只用小写英文字母、数字和连字符（kebab-case），不用中文、空格和下划线。占位符按下表取值，表中没有的值先在 `docs/README.md` 的"例外"一节登记再用。
+目录名用 kebab-case。占位符按下表取值，表外的值先登记例外。
 
 | 占位符 | 格式 | 取值 | 例子 |
 |---|---|---|---|
@@ -59,7 +60,7 @@
 
 `<portal>` 是 Web 分发门户，取 `itch`、`crazygames`、`poki`、`gamedistribution`、`xiaohongshu`。
 
-表格数据一律用 TSV（UTF-8、制表符分隔、首行是表头），不用 CSV。逐条追加的记录用 JSONL，单个对象用 JSON。
+表格用 TSV（首行是表头），逐条追加的记录用 JSONL，单个对象用 JSON。主题文档不带日期，一次性记录用 `YYYY-MM-DD-<topic>.md`。
 
 ## data/extracted/
 
@@ -91,37 +92,16 @@ data/captures/<device>/
 - 同一设备跨版本沿用同一目录。
 - 四个子目录内若再分批，子目录名用 `<batch>`。
 
-## 例外
-
-骨架放不下的目录或文件，在 `docs/README.md` 的"例外"一节登记一行，目录检查据此放行：
-
-```markdown
-## 例外
-
-- `artifacts/prepared/` — 图鉴的预处理切图，由 tools/gallery 生成
-```
-
 ## 保留与清理
 
 - **永不删除**：原包、提取结果、原始录像、实机证据、ADR、人工标注。
 - **可清理**：`.cache/`、过期构建、已被取代的生成素材。构建保留当前和一个回滚候选。
-- 删除前查全引用，不凭目录名、日期或 `.gitignore` 判断。清理 `.cache/` 前确认能从记录的输入和脚本重建。
+- 删除前查全引用，不凭目录名、日期或 `.gitignore` 判断。
 
-## Git
+## 工具与原型
 
-- 跟踪：`data/README.md`、各级 `manifest.json`、截图、精选片段、采集回执。
-- 忽略：`data/raw/`、`data/extracted/` 的内容、`data/local/`、原始录像、`artifacts/`、`.cache/`、`.work/`。
-- 主题文档不带日期。一次性记录用 `YYYY-MM-DD-<topic>.md`。
-
-## 工具
-
-- 先查 `tools/README.md` 复用。一次性分析放 `.work/<task>/`，需要复用或重建的放 `tools/<purpose>/`。
-- `tools/` 根目录只放 `README.md` 和 `tools.tsv`，脚本一律放进子目录。每个脚本在 `tools/tools.tsv` 登记一行，列为：工具、状态（在用、按需、待退役）、用途、命令、输入、输出、退出条件。命令从项目根运行。
-- 退役前核对引用，用相同输入验证替代结果，再在 `tools/README.md` 的"已退役"记原路径和替代入口。
-
-## 技术原型
-
-`prototypes/<name>/` 下放 `README.md`（用途、运行方法、结果、状态）、`game/`、`tools/`、`output/`。原包和提取结果从 `data/` 只读引用。正式脚本不得依赖原型。清理前确认唯一材料已归档、无外部引用，并在 `docs/replica/` 留一行收尾记录。
+- 先查 `tools/README.md` 复用。一次性分析放 `.work/<task>/`，要复用或重建的放 `tools/<purpose>/` 并在 `tools.tsv` 登记，命令从项目根运行。退役前用相同输入验证替代结果，在 `tools/README.md` 的"已退役"记原路径和替代入口。
+- `prototypes/<name>/` 自带 `README.md`、`game/`、`tools/`、`output/`，从 `data/` 只读引用。正式脚本不得依赖原型。清理前确认唯一材料已归档。
 
 ## 端口
 

@@ -3,6 +3,7 @@
 import csv
 import json
 import re
+import subprocess
 from pathlib import Path
 
 GLOSSARY = Path(__file__).resolve().parents[1] / "main/templates/glossary.md"
@@ -15,6 +16,28 @@ VARIANT = re.compile(rf"(?:{PRODUCTS})-(?:{TARGETS})(?:-{KEBAB})?")
 BATCH = re.compile(rf"\d{{4}}-\d{{2}}-\d{{2}}-{KEBAB}")
 NAME = re.compile(KEBAB)
 SERIAL = re.compile(r"emulator-\d+|unknown|device\d*")
+# A real device is a model name; emulators and developer tools have fixed forms.
+DEVICE_FORMS = {"emu": re.compile(r"emu-(?:android|ios|harmony)-\d+(?:-\d+)*"),
+                "devtools": re.compile(rf"devtools-(?:{TARGETS})")}
+TOOL_COLUMNS = ["工具", "状态", "用途", "命令", "输入", "输出", "退出条件"]
+
+# Git: originals, local inputs, extracted content, raw recordings, builds and caches stay out;
+# manifests, screenshots, clips and receipts are tracked. init writes these rules, layout samples them.
+IGNORE = [
+    "/data/raw/", "/data/local/", "/data/extracted/*", "!/data/extracted/manifest.json",
+    "!/data/extracted/receipt.json", "/data/captures/*/videos/",
+    "/artifacts/", "/.cache/", "/.work/", "/.locks/",
+    "/gallery/dist/", "/gallery/node_modules/", "node_modules/", "__pycache__/",
+]
+IGNORE_SAMPLES = [
+    ("data/raw/original.apk", True), ("data/local/key.txt", True), ("artifacts/builds/x", True),
+    ("data/captures/iphone-13/videos/a.mov", True), ("data/extracted/assets/images/a.png", True),
+    (".cache/x", True), (".work/x/y", True),
+    ("data/extracted/manifest.json", False), ("data/captures/iphone-13/manifest.json", False),
+    ("data/captures/iphone-13/screenshots/a.png", False), ("data/captures/iphone-13/clips/a.mp4", False),
+    ("docs/replica/interaction-paths.tsv", False),
+]
+NEVER_TRACKED = ("data/raw", "data/local", "artifacts", ".cache", ".work")
 
 REQUIRED = [
     "README.md", "AGENTS.md", "GLOSSARY.md", "docs/README.md",
@@ -47,10 +70,31 @@ SCRIPTS = {".py", ".sh", ".js", ".mjs", ".cjs", ".ts", ".cs", ".swift", ".gd", "
 AUTHORED = ("docs", "tools", "artifacts", "data/annotations", "data/captures")
 
 
+def git_issues(root):
+    def git(*args):
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+    if git("rev-parse").returncode:
+        return []
+    issues = []
+    for sample, ignored in IGNORE_SAMPLES:
+        if (git("check-ignore", "-q", "--no-index", sample).returncode == 0) != ignored:
+            issues.append(f"git: {sample} should be {'ignored' if ignored else 'tracked'}; run replica init")
+    tracked = git("ls-files", "--", *NEVER_TRACKED).stdout.split()
+    if tracked:
+        issues.append(f"git: {len(tracked)} tracked files under {NEVER_TRACKED}, e.g. {tracked[0]}; git rm --cached")
+    return issues
+
+
 def core_terms():
     """Bold terms of the shared glossary template, e.g. **原版（Original）** -> 原版."""
     text = GLOSSARY.read_text(encoding="utf-8")
     return re.findall(r"^\*\*([^*（(]+)", text, re.MULTILINE)
+
+
+def tool_header(root):
+    table = root / "tools/tools.tsv"
+    lines = table.read_text(encoding="utf-8").splitlines() if table.is_file() else []
+    return lines[0].split("\t") if lines else []
 
 
 def registered_tools(root):
@@ -132,7 +176,9 @@ def check(root):
     for device in children(captures):
         if device.name == "README.md":
             continue
-        if not device.is_dir() or not NAME.fullmatch(device.name) or SERIAL.fullmatch(device.name):
+        form = DEVICE_FORMS.get(device.name.split("-")[0])
+        if (not device.is_dir() or not NAME.fullmatch(device.name) or SERIAL.fullmatch(device.name)
+                or (form and not form.fullmatch(device.name))):
             report("naming", device, "<device> is a model name, emu-<os>-<version> or devtools-<target>")
             continue
         for child in children(device):
@@ -156,6 +202,8 @@ def check(root):
     for child in children(root / "prototypes"):
         if child.is_dir() and not NAME.fullmatch(child.name):
             report("naming", child, "<name> is kebab-case")
+        elif child.is_dir() and not (child / "README.md").is_file():
+            report("missing", child / "README.md", "say purpose, how to run, result and status")
 
     scanned = [root / "justfile", *(root / "tools").rglob("*")]
     for path in scanned:
@@ -166,6 +214,9 @@ def check(root):
         if SKILL_REFS.search(path.read_text(encoding="utf-8", errors="ignore")):
             report("skill-ref", path, "projects must not reference skill folders; copy the script into tools/")
 
+    lacking = [c for c in TOOL_COLUMNS if (root / "tools/tools.tsv").is_file() and c not in tool_header(root)]
+    if lacking:
+        issues.append(f"tool: tools/tools.tsv lacks columns {lacking}")
     registered = registered_tools(root)
     for path in sorted((root / "tools").rglob("*")):
         if SKIP & set(path.parts) or not path.is_file() or path.suffix not in SCRIPTS:
@@ -193,4 +244,5 @@ def check(root):
     if (root / "data/extracted").is_dir() and not found["extracted"]:
         issues.append("version: data/extracted/manifest.json needs a top-level app_version")
 
+    issues += git_issues(root)
     return {"root": str(root), "exceptions": allowed_paths, "versions": found, "issues": issues}

@@ -65,9 +65,17 @@ class Project(unittest.TestCase):
         (self.root / "artifacts/builds/Web").mkdir(parents=True)
         (self.root / "data/extracted").mkdir(parents=True)
         (self.root / "data/extracted/manifest.json").write_text("{}")
+        (self.root / "data/captures/emu-android").mkdir(parents=True)
+        (self.root / "prototypes/probe").mkdir(parents=True)
+        (self.root / "tools/tools.tsv").write_text("工具\t状态\n")
+        (self.root / ".gitignore").write_text("")
+        (self.root / "data/raw").mkdir()
+        (self.root / "data/raw/a.apk").write_text("x")
+        git(self.root, "add", "-f", "data/raw/a.apk")
         issues = "\n".join(replica("layout", self.root, code=1)["issues"])
         for word in ("tools/x.py", "tools/level/solve.py", "TSV", "GLOSSARY.md lacks", "artifacts/builds/Web",
-                     "app_version"):
+                     "app_version", "emu-android", "prototypes/probe/README.md", "lacks columns",
+                     "data/raw/original.apk should be ignored", "tracked files under"):
             self.assertIn(word, issues)
 
     def test_exception_is_honoured(self):
