@@ -38,4 +38,4 @@
 2. 原始数据放 `data/extracted/levels/`，保留原编号、字段、对象关系、生成参数和种子来源。
 3. 关卡用到的背景、棋盘、元素图、专属动画复用同批产物，在清单里标明所属关卡或机制。
 
-这里只导出。解析、计数对账和代表关见 baseline 的[玩法与关卡](../../rebuild/references/mechanics.md#关卡数据)。
+这里只导出。解析、计数对账和代表关见 rebuild 的[玩法与关卡](../../rebuild/references/mechanics.md#关卡数据)。

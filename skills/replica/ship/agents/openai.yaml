@@ -1,6 +1,6 @@
 interface:
-  display_name: "[gktlab] Replica Variant"
-  short_description: "从冻结的基线派生变体：产品方案、换皮、平台适配、构建与交付"
+  display_name: "[gktlab] Replica Ship"
+  short_description: "交付：从冻结的基线派生变体，做产品方案、换皮、平台适配和构建，直到可提审"
   default_prompt: "使用 $gktlab-replica-ship，确认变体名和依赖的冻结切片，再按产品、皮肤、目标平台逐项推进。"
 policy:
   allow_implicit_invocation: false
