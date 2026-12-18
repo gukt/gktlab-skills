@@ -7,10 +7,6 @@
 - **[gktlab-codebase-hygiene](./codebase-hygiene/SKILL.md)** — 审查过期代码、文档和堆积的产物，支持[反向引用和索引检查](./codebase-hygiene/references/audit.md#专项检查)。
 - **[gktlab-shared-iphone](./shared-iphone/SKILL.md)** — 协调多个会话轮流使用同一台 iPhone，记录占用和交接情况。
 
-## 技能维护
-
-- **[gktlab-refine-skills](./refine-skills/SKILL.md)** — 审查并重构已有技能或技能组：先读官方资料，再瘦身、合并、去重、防漂移。仅限 Claude 使用，只链接到 `~/.claude/skills`。
-
 ## 阅读与写作
 
 - **[gktlab-restate](./restate/SKILL.md)** — 用自己的话复述用户的目标和想解决的问题，等用户确认后再继续。
@@ -22,8 +18,9 @@
 ## 游戏开发
 
 - **[gktlab-game-naming](./game-naming/SKILL.md)** — 给游戏起名，比较候选名，检查重名风险和平台限制。
-- **[游戏复刻](./replica/README.md)** — 从 [gktlab-replica](./replica/main/SKILL.md) 开始规划项目，或按任务选择试玩、实现、验收和平台适配等技能。
+- **[游戏复刻](./replica/README.md)** — 从 [gktlab-replica](./replica/main/SKILL.md) 开始规划项目，按阶段调用勘察、试玩、复建和交付四个技能。
 
 ## 草稿（未启用）
 
 - **[gktlab-review](./review/SKILL.draft.md)** — 独立评审、反例验证与限次复验。尚未经过深度验证，暂不投入使用。
+- **[gktlab-refine-skills](./refine-skills/SKILL.draft.md)** — 审查并重构已有技能或技能组：先读官方资料，再瘦身、合并、去重、防漂移。仅限 Claude，启用后只链接到 `~/.claude/skills`。尚未经过深度验证，暂不投入使用。

@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica Implement"
-  short_description: "按范围实现 Baseline 的界面、玩法、关卡、动效与控制台"
-  default_prompt: "使用 $gktlab-replica-implement，复用勘察结果，先验共享依赖和代表样本，再按路径实现并验收。"
-policy:
-  allow_implicit_invocation: false

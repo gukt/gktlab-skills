@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-MEDIA = Path(__file__).resolve().parents[2] / "skills/replica/playtest/scripts"
+MEDIA = Path(__file__).resolve().parents[2] / "skills/replica/scripts"
 
 
 class Media(unittest.TestCase):

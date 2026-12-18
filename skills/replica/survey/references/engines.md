@@ -1,0 +1,41 @@
+# 引擎与工具
+
+按原版引擎选默认工具。每个工具先用已知对象核对字段、数组长度和引用，再批量处理。选型和实测结果记在 `docs/replica/toolchain.md`，区分"已安装""官方声明支持""样本实测通过"，没实测的留在候选表。
+
+通用工具失败时，先查输入、版本和导出选项。仍有缺口，才为失败的格式写专用解析器，并保留失败样本。
+
+## Unity
+
+| 需要 | 默认工具 |
+|---|---|
+| 对象清单、反查引用 | UnityDataTools |
+| 场景、Prefab、Animator、材质、整份工程 | AssetRipper，导出到 `data/extracted/project/` |
+| 批量读字段、补导出 | UnityPy 或 AssetsTools.NET |
+| 少量异常对象 | UABEA |
+| Mono 托管代码 | ILSpy 或 ilspycmd |
+| IL2CPP | 记 metadata 版本，用同一构建的原生程序和 metadata。类型和地址用 Il2CppInspector Redux 或 Il2CppDumper，重点方法用 Cpp2IL |
+
+- 缺 TypeTree：先找同构建、同类型、结构哈希匹配的类型树。自定义组件用 UnityPy 配 TypeTreeGeneratorAPI 生成字段结构。
+- 导出的空类先查输入与后端。类型桩只用于恢复结构，行为另查方法体。
+- 目标也是 Unity 时，在 Editor 加载代表场景或 Prefab，核对实际用到的包（uGUI、TMP 等）、缺失脚本、Animator 绑定、Canvas 模式、相机。
+
+## Cocos Creator
+
+- 核对 Creator 版本、构建平台和资源包配置。有原工程时用对应版本的编辑器。
+- 按 UUID 串联场景、预制体、脚本组件、图集和动画。区分本地包、远程包和动态加载，保留 `.meta` 映射。
+- 先读可用的 TypeScript 或 JavaScript 源码。运行时创建的节点，记加载条件和实际绑定。
+
+## Godot
+
+尚未在项目中实测，以下是候选，实测后再更新本节。
+
+- 确认引擎大版本（3.x 或 4.x）和 `.pck` 是否加密。
+- 用 GDRE Tools（gdsdecomp）恢复工程到 `data/extracted/project/`，核对脚本是源码还是字节码，以及资源导入设置是否保留。
+
+## 其他引擎和原生代码
+
+先查对应编辑器和格式工具。只有原生代码时用 REA 辅助，疑点再用 Ghidra 或 IDA 核对。
+
+## 行为核对的追踪链
+
+沿"画面部件 → 节点或预制体 → 组件或脚本 → 资源 → 触发事件"一路追到方法体或配置，再记参数。读到符号、读到实现、实际启用，三者分开记。

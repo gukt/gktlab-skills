@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica Build"
-  short_description: "每个变体一个构建目录，确认设备上跑的就是这次构建"
-  default_prompt: "使用 $gktlab-replica-build，核对构建复用、指纹与设备实际版本。"
-policy:
-  allow_implicit_invocation: false

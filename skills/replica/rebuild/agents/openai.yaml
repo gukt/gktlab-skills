@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Baseline"
+  short_description: "实现并精修复刻基线：资源、玩法、关卡、界面、动效与调试控制台"
+  default_prompt: "使用 $gktlab-replica-rebuild，复用勘察结果，先验共享依赖和代表样本，再按路径实现、验收并精修。"
+policy:
+  allow_implicit_invocation: false

@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPTS = ROOT / "skills/replica/main/scripts"
+SCRIPTS = ROOT / "skills/replica/scripts"
 CLI = SCRIPTS / "replica.py"
 sys.path.insert(0, str(SCRIPTS))
 import paths
@@ -61,12 +61,12 @@ class Update(unittest.TestCase):
 
     def test_preview_does_not_write(self):
         before = self.table.read_bytes()
-        plan = self.run_cli("--actor", "playtest", "--id", "A", "--set", "采集=已采集", "--set", "动态证据=E2")
+        plan = self.run_cli("--id", "A", "--set", "采集=已采集", "--set", "动态证据=E2")
         self.assertIn("plan_sha256", plan)
         self.assertEqual(before, self.table.read_bytes())
 
     def test_apply_changes_only_that_row(self):
-        args = ("--actor", "playtest", "--id", "A", "--set", "采集=已采集", "--set", "动态证据=E2")
+        args = ("--id", "A", "--set", "采集=已采集", "--set", "动态证据=E2")
         plan = self.run_cli(*args)["plan_sha256"]
         self.assertTrue(self.run_cli(*args, "--apply", plan)["applied"])
         lines = self.table.read_text().splitlines()
@@ -74,38 +74,34 @@ class Update(unittest.TestCase):
         self.assertEqual(lines[2], B.rstrip("\n"))
 
     def test_stale_plan_rejected(self):
-        args = ("--actor", "ui-polish", "--id", "A", "--set", "精修=精修中")
+        args = ("--id", "A", "--set", "精修=精修中")
         plan = self.run_cli(*args)["plan_sha256"]
         self.table.write_text(HEADER + A + B + "C\tx\t—\t1\t待采集\t未实现\t否\t待精修\t—\t—\t—\n")
         self.run_cli(*args, "--apply", plan, code=2)
 
-    def test_ownership(self):
-        self.run_cli("--actor", "playtest", "--id", "A", "--set", "实现=已实现", code=2)
-        self.run_cli("--actor", "ui-polish", "--id", "A", "--set", "采集=已采集", code=2)
-        self.run_cli("--actor", "playtest", "--id", "A", "--set", "缺口=需补采 截图")
-        self.run_cli("--actor", "nobody", "--id", "A", "--set", "缺口=x", code=2)
-
     def test_bad_state_and_unknown_id(self):
-        self.run_cli("--actor", "implement", "--id", "A", "--set", "实现=差不多", code=2)
-        self.run_cli("--actor", "implement", "--id", "Z", "--set", "实现=已实现", code=2)
+        self.run_cli("--id", "A", "--set", "实现=差不多", code=2)
+        self.run_cli("--id", "Z", "--set", "实现=已实现", code=2)
 
     def test_add_and_new_variant_column(self):
-        args = ("--actor", "implement", "--id", "C", "--add", "--set", "交互路径=结算")
+        args = ("--id", "C", "--add", "--set", "交互路径=结算")
         self.run_cli(*args, "--apply", self.run_cli(*args)["plan_sha256"])
-        args = ("--actor", "platform", "--id", "C", "--set", "微信=已构建")
+        args = ("--id", "C", "--set", "微信=已构建")
         self.run_cli(*args, "--apply", self.run_cli(*args)["plan_sha256"])
         info = paths.inspect(self.table.read_text())
         self.assertEqual(info["issues"], [])
         self.assertEqual(info["paths"]["C"]["微信"], "已构建")
         self.assertEqual(info["paths"]["A"]["微信"], "—")
 
-    def test_build_may_only_reset_variant_column(self):
-        self.run_cli("--actor", "build", "--id", "A", "--set", "微信=已构建", code=2)
-        args = ("--actor", "build", "--id", "A", "--set", "微信=—")
+    def test_any_writer_may_reset_variant_column(self):
+        args = ("--id", "A", "--set", "微信=—")
         self.run_cli(*args, "--apply", self.run_cli(*args)["plan_sha256"])
 
+    def test_id_is_immutable(self):
+        self.run_cli("--id", "A", "--set", "ID=Z", code=2)
+
     def test_duplicate_add_rejected(self):
-        self.run_cli("--actor", "implement", "--id", "A", "--add", "--set", "交互路径=x", code=2)
+        self.run_cli("--id", "A", "--add", "--set", "交互路径=x", code=2)
 
 
 class Template(unittest.TestCase):

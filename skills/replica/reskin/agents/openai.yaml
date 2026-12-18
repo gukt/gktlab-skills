@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica Reskin"
-  short_description: "换皮：盘点并制作新素材与文案，审批后替换进工程"
-  default_prompt: "使用 $gktlab-replica-reskin，盘点原版素材与文案，生产并批准替代素材，再替换、扫描引用并回归。"
-policy:
-  allow_implicit_invocation: false

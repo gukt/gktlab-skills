@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'skills/replica/survey/scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'skills/replica/scripts'))
 from check_object_index import digest, validate
 
 

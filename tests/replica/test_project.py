@@ -1,0 +1,107 @@
+"""replica init, layout and freeze on a throwaway project."""
+
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+CLI = Path(__file__).resolve().parents[2] / "skills/replica/scripts/replica.py"
+HEADER = "ID\t交互路径\t前置条件\t批次\t采集\t实现\t直达\t精修\t静态线索\t动态证据\t缺口\n"
+DONE = "A\t首页 → 开局\t—\t1\t已采集\t基准验收\t是\t已通过\t—\tE1\t—\n"
+OPEN = "B\t设置\t—\t1\t待采集\t未实现\t否\t待精修\t—\t—\t—\n"
+
+
+def replica(*args, code=0):
+    result = subprocess.run([sys.executable, CLI, *map(str, args)], capture_output=True, text=True)
+    assert result.returncode == code, result.stdout + result.stderr
+    return json.loads(result.stdout or result.stderr)
+
+
+def git(root, *args):
+    subprocess.run(["git", "-C", root, *args], check=True, capture_output=True)
+
+
+class Project(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name) / "200-demo"
+        self.root.mkdir()
+        git(self.root, "init", "-q")
+        git(self.root, "config", "user.email", "t@example.com")
+        git(self.root, "config", "user.name", "t")
+
+    def init(self, *extra):
+        plan = replica("init", self.root, *extra)
+        return replica("init", self.root, *extra, "--apply", plan["plan_sha256"])
+
+    def test_init_is_idempotent_and_passes_layout(self):
+        result = self.init("--genre", "levels", "--engine", "unity")
+        self.assertEqual(result["issues"], [])
+        self.assertIn("关卡工作台", (self.root / "GLOSSARY.md").read_text())
+        self.assertIn("/game/[Ll]ibrary/", (self.root / ".gitignore").read_text())
+        again = replica("init", self.root, "--genre", "levels", "--engine", "unity")
+        self.assertEqual((again["create"], again["mkdir"], again["gitignore_add"]), ([], [], []))
+
+    def test_init_keeps_existing_files(self):
+        (self.root / "README.md").write_text("mine\n")
+        self.init()
+        self.assertEqual((self.root / "README.md").read_text(), "mine\n")
+
+    def test_stale_init_plan_rejected(self):
+        plan = replica("init", self.root)["plan_sha256"]
+        (self.root / "AGENTS.md").write_text("x\n")
+        replica("init", self.root, "--apply", plan, code=2)
+
+    def test_layout_reports_drift(self):
+        self.init()
+        (self.root / "tools/x.py").write_text("")
+        (self.root / "tools/level").mkdir()
+        (self.root / "tools/level/solve.py").write_text("")
+        (self.root / "docs/replica/table.csv").write_text("a,b\n")
+        (self.root / "GLOSSARY.md").write_text("# g\n")
+        (self.root / "artifacts/builds/Web").mkdir(parents=True)
+        (self.root / "data/extracted").mkdir(parents=True)
+        (self.root / "data/extracted/manifest.json").write_text("{}")
+        issues = "\n".join(replica("layout", self.root, code=1)["issues"])
+        for word in ("tools/x.py", "tools/level/solve.py", "TSV", "GLOSSARY.md lacks", "artifacts/builds/Web",
+                     "app_version"):
+            self.assertIn(word, issues)
+
+    def test_exception_is_honoured(self):
+        self.init()
+        (self.root / "notes").mkdir()
+        self.assertTrue(replica("layout", self.root, code=1)["issues"])
+        with (self.root / "docs/README.md").open("a") as f:
+            f.write("- `notes/` — 临时笔记\n")
+        self.assertEqual(replica("layout", self.root)["issues"], [])
+
+    def test_freeze(self):
+        self.init()
+        (self.root / "docs/replica/interaction-paths.tsv").write_text(HEADER + DONE + OPEN)
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "init")
+        refused = replica("freeze", self.root, "--slice", "first", code=1)
+        self.assertIn("B: not released", "\n".join(refused["issues"]))
+        plan = replica("freeze", self.root, "--slice", "first", "--ids", "A")
+        done = replica("freeze", self.root, "--slice", "first", "--ids", "A", "--apply", plan["plan_sha256"])
+        self.assertTrue(done["applied"])
+        tags = subprocess.run(["git", "-C", self.root, "tag"], capture_output=True, text=True).stdout
+        self.assertIn(plan["tag"], tags)
+        self.assertIn(f"| first | A | {plan['tag']} |", (self.root / "docs/adr/0001-scope.md").read_text())
+        replica("freeze", self.root, "--slice", "first", "--ids", "A", code=1)
+
+    def test_freeze_requires_clean_tree(self):
+        self.init()
+        (self.root / "docs/replica/interaction-paths.tsv").write_text(HEADER + DONE)
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "init")
+        (self.root / "README.md").write_text("changed\n")
+        self.assertIn("commit tracked changes before freezing",
+                      replica("freeze", self.root, "--slice", "first", code=1)["issues"])
+
+
+if __name__ == "__main__":
+    unittest.main()

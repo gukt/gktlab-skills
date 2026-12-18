@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 GROUP = Path(__file__).resolve().parents[2] / "skills/replica"
-sys.path.insert(0, str(GROUP / "playtest/scripts"))
+sys.path.insert(0, str(GROUP / "scripts"))
 from check_capture_manifest import check
 
 

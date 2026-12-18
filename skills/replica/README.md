@@ -1,79 +1,118 @@
 # 游戏复刻
 
-完整流程从 **[gktlab-replica](./main/SKILL.md)** 开始。新项目先初始化，已有项目接续有效进度。只加载当前游戏需要的技能。
+把一款原版游戏复刻成内部验证用的**基线**，再派生出可发布的**变体**（如 `iaa-wechat`、`premium-steam`）。所有工作从 **[gktlab-replica](./main/SKILL.md)** 开始，它负责立项、调度和冻结，其他技能按阶段被调用。
+
+## 流程
+
+进度按交互路径逐条推进，不等整个阶段做完：某类资源提取出来、某条路径采集完，就可以交给复建。实线是主流程，虚线是有条件的交接或回退。图鉴是各阶段共用的审阅工具，人在这里看素材、关卡、采集和对照结果。
+
+```mermaid
+flowchart TD
+  subgraph S1["① 立项 · gktlab-replica"]
+    direction LR
+    A1[读现状<br/>README、Git、已有调研] --> A2[补目录骨架]
+    A2 --> A3[拷贝术语表<br/>通用 + 品类]
+    A3 --> A4[范围 ADR<br/>路径表、工具选型]
+    A4 --> A5[目录检查 layout]
+  end
+
+  subgraph S2["② 勘察 · survey"]
+    direction LR
+    B1[取包<br/>核对版本一致] --> B2[识别引擎<br/>选提取工具]
+    B2 --> B3[盘点<br/>资源类别与数量]
+    B3 --> B4[提取<br/>素材、关卡、符号、配置]
+    B4 --> B5[对象索引<br/>校验与回执]
+  end
+
+  subgraph S3["② 试玩 · playtest（可派多个子 agent 并行）"]
+    direction LR
+    C1[核对版本<br/>占用设备] --> C2[遍历入口与边界]
+    C2 --> C3[采集<br/>截图、录像]
+    C3 --> C4[筛图、裁剪<br/>清单校验]
+    C4 --> C5[路径表登记<br/>采集、动态证据]
+  end
+
+  G[(图鉴 gallery<br/>原版素材 · 关卡 · 采集 · 对照)]
+
+  subgraph S4["③ 复建 · rebuild"]
+    direction LR
+    D1[接共享依赖<br/>代表样本验证] --> D2[按路径实现<br/>玩法、关卡、界面、调试预设]
+    D2 --> D3[与原版比较<br/>基准验收]
+    D3 --> D4[精修<br/>界面与动效]
+    D4 --> D5[单条放行]
+  end
+
+  subgraph S5["④ 冻结切片 · gktlab-replica"]
+    direction LR
+    E1{切片内全部放行?} -->|是| E2[freeze<br/>打标签、记 ADR]
+  end
+
+  subgraph S6["⑤ 交付 · ship（每个变体一轮，可按工作项派子 agent 并行）"]
+    F0[定变体名<br/>product-target-skin<br/>读目标平台说明]
+    F0 -->|产品不是 baseline| F1[产品方案<br/>IAA、买断、内购] --> F1a{用户确认方案?} -->|是| F1b[按差异表改造]
+    F0 -->|皮肤不是 default| F2[换皮<br/>素材与文案] --> F2a{素材获批?} -->|是| F2b[替换并核对引用]
+    F0 --> F3[平台适配<br/>接口、布局、安全区]
+    F1b --> F4[构建<br/>核对设备上的版本]
+    F2b --> F4
+    F3 --> F4
+    F4 --> F5[打磨<br/>包体、内存、性能]
+    F5 --> F6[真机验证<br/>写变体列]
+    F6 --> F7[合规与提审材料]
+    F7 --> F8[/停下，由用户提交/]
+  end
+
+  A5 --> B1
+  A5 -.版本和入口确认后<br/>问用户是否开启.-> C1
+  B4 -->|按资源类别交接| D1
+  C5 -->|按路径交接| D2
+  B4 --> G
+  C4 --> G
+  D3 --> G
+  D3 -.缺实机证据：需补采.-> C1
+  D2 -.缺数据、解析失败.-> B3
+  D5 --> E1
+  E1 -->|否| D2
+  D5 -.可提前适配该路径.-> F3
+  E2 --> F0
+  F1b -.改了界面或文案：变体列退回 —.-> F3
+  F2b -.素材尺寸变化：变体列退回 —.-> F3
+```
+
+流程图在主技能里只保留一份简版，改动以这张为准。
 
 ## 技能
 
-**① 立项**
+| 技能 | 做什么 |
+|---|---|
+| [gktlab-replica](./main/SKILL.md) | 立项（目录骨架、术语、范围、路径表），调度其他技能，冻结发布切片 |
+| [gktlab-replica-survey](./survey/SKILL.md) | 勘察引擎，盘点并提取原版资源和数据 |
+| [gktlab-replica-playtest](./playtest/SKILL.md) | 在真机或模拟器试玩原版，采集截图和录像。可派多个子 agent 并行 |
+| [gktlab-replica-rebuild](./rebuild/SKILL.md) | 按路径实现基线，与原版比较验收，再精修界面和动效 |
+| [gktlab-replica-ship](./ship/SKILL.md) | 派生变体：产品方案（IAA、买断、内购）、换皮、平台适配、构建，直到可提审 |
 
-- **[gktlab-replica-setup](./setup/SKILL.md)** — 初始化或接续项目，确定范围，补齐基础文件。也可以只检查差异。
+支持的目标平台：微信与抖音小游戏、TapTap、Android 与 iOS、Steam、Web 门户（itch、CrazyGames、Poki、GameDistribution、小红书）。每个平台一页说明，在 [ship/references/targets/](./ship/references/targets/)。
 
-**② 取证**
+## 项目长什么样
 
-- **[gktlab-replica-survey](./survey/SKILL.md)** — 只读检查现有资料，或勘察引擎、盘点并提取资源。
-- **[gktlab-replica-playtest](./playtest/SKILL.md)** — 在真机或模拟器试玩原版，记录交互路径、截图和录像。
+所有复刻项目用同一套目录骨架，便于同时推进多个项目时一眼看懂。骨架、命名枚举和例外登记方法见[目录契约](./main/references/layout.md)，路径表的列和状态见[路径表](./main/references/paths.md)，通用术语见[术语模板](./main/templates/glossary.md)。
 
-**③ 基线**
+检查一个项目是否符合契约：
 
-- **[gktlab-replica-implement](./implement/SKILL.md)** — 先接共享依赖，用样本验证，再按路径实现玩法、关卡、界面和调试预设。
-- **[gktlab-replica-ui-polish](./ui-polish/SKILL.md)** — 基准验收后逐条检查页面和动效，达标直接通过，有差异再修。
+```sh
+replica layout ~/projects/<project>
+```
 
-**④ 变体**
+## 代码
 
-- **[gktlab-replica-iaa](./iaa/SKILL.md)** — 先写产品文档并确认，再按文档裁剪功能、接入广告。
-- **[gktlab-replica-reskin](./reskin/SKILL.md)** — 盘点并制作新素材与文案，审批后替换进工程。
-- **[gktlab-replica-platform](./platform/SKILL.md)** — 平台适配（接口、布局、安全区），再到包体、内存、真机和提审准备。
-
-**⑤ 交付**
-
-- 用 [build](./build/SKILL.md) 核对最终构建，由 [platform](./platform/SKILL.md) 完成打磨、真机验证和提审准备。提交前停止。
-
-**共用工具**（任何阶段可单独调用）
-
-- **[gktlab-replica-build](./build/SKILL.md)** — 构建，判断能否复用，核对设备上的版本。
-- **[gktlab-replica-compare](./compare/SKILL.md)** — 对齐状态，比较画面和交互，生成差异报告。
-
-## 参考
-
-[工作流程](main/references/workflow.md) · [交互路径表](main/references/interaction-paths.md) · [证据](main/references/evidence.md) · [项目文件](main/references/project-files.md) · [命令行](main/references/cli.md) · [术语模板](main/templates/glossary.md)
-
-图鉴按项目独立维护，见[项目文件](main/references/project-files.md)。
+技能组的全部代码在 [scripts/](./scripts/)，只通过 `replica` 命令调用，`replica --help` 列出全部子命令。仓库的 `scripts/sync-skills.sh` 会把它链接到 `~/.local/bin/replica`。各技能目录下不放脚本。仓库根目录的 `scripts/` 是另一回事，放的是 lint、同步这类仓库维护脚本。
 
 ## 维护
 
-在仓库根目录运行（Python 3.10+，仅用标准库）：
+在仓库根目录运行（Python 3.10+，只用标准库）：
 
 ```sh
 python3 -B scripts/lint-skills.py
 python3 -B -m unittest discover -s tests/replica
 ```
 
-## 流程图
-
-交互路径可并行推进。虚线表示有条件的交接。产品、平台、皮肤可组合，按需选择变体工作。国内 IAA 是产品选择，微信小游戏、抖音小游戏是候选运行平台，TapTap 可作为候选分发渠道。详见 [IAA 产品文档模板](iaa/references/product-template.md)。
-
-```mermaid
-flowchart TD
-    setup["① 立项 · setup"] --> survey["② 取证 · survey<br/>勘察、盘点、提取"]
-    setup --> playtest["② 取证 · playtest<br/>试玩采集"]
-    survey -->|只读检查或仅盘点| stop[报告后停止]
-    survey -.->|按资源类别交接| implement["③ 基线 · implement<br/>按交互路径实现"]
-    playtest -.->|按路径交接证据| implement
-    implement -->|单条基准验收| ui["ui-polish · 精修"]
-    ui -->|已通过、已跳过或不适用| path[单条放行]
-    path -.->|可提前适配该路径| platform["④ platform · 平台适配"]
-    path -->|范围内全部放行| freeze["基线冻结 · 标签与范围 ADR"]
-    freeze --> iaa["④ iaa · IAA 产品文档"]
-    iaa -->|确认后| change[按差异表改造]
-    freeze --> reskin["④ reskin · 换皮"]
-    freeze --> platform
-    change --> build["build · 变体构建可运行"]
-    reskin --> build
-    platform --> build
-    build --> polish["⑤ 交付 · platform<br/>冻结后打磨、真机验证、提审准备"]
-    polish --> submit[提交前停止，由用户提交]
-    implement -.->|缺实机证据| playtest
-    ui -.->|需补采| playtest
-```
-
-[build](./build/SKILL.md) 与 [compare](./compare/SKILL.md) 可在各阶段调用。单条放行允许提前适配，进入交付仍需基线冻结并核对最终构建。
+新规则写进技能组前要满足准入条件，见主技能的"规则准入"一节。

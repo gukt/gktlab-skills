@@ -91,4 +91,18 @@ for legacy in "${LEGACY_DIRS[@]}"; do
   done
 done
 
+# 4. 技能组的命令行入口，链接到 PATH 上的目录
+BIN="${AGENT_BIN_DIR:-$HOME/.local/bin}"
+COMMANDS=("replica:$SRC/replica/scripts/replica.py")
+for entry in "${COMMANDS[@]}"; do
+  cmd="${entry%%:*}"; script="${entry#*:}"; link="$BIN/$cmd"
+  if [ -L "$link" ] && [ "$(readlink "$link")" = "$script" ]; then
+    kept=$((kept + 1))
+  elif [ -e "$link" ] || [ -L "$link" ] && [[ "$(readlink "$link" 2>/dev/null)" != "$SRC"/* ]]; then
+    echo "跳过: $link 已存在且不指向本仓库"; skipped=$((skipped + 1))
+  else
+    run mkdir -p "$BIN"; run ln -sfn "$script" "$link"; echo "命令: $cmd -> $script"; added=$((added + 1))
+  fi
+done
+
 echo "完成：新增或更新 ${added}，删除失效 ${removed}，移出旧位置 ${migrated}，已正确 ${kept}，跳过 ${skipped}"

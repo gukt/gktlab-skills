@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica Platform"
-  short_description: "平台适配与打磨：布局、接口、构建，再到包体、内存、真机和提审"
-  default_prompt: "使用 $gktlab-replica-platform，做平台适配、布局验证，以及包体、内存、真机联调和提审准备。"
-policy:
-  allow_implicit_invocation: false
