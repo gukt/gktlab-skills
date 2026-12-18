@@ -78,11 +78,4 @@ for legacy in "${LEGACY_DIRS[@]}"; do
   done
 done
 
-# 4. 安装命令行工具（art-studio-cli）
-if [ "$DRY" = 1 ]; then
-  "$REPO/scripts/install-cli.sh" --dry-run || true
-else
-  "$REPO/scripts/install-cli.sh" || true
-fi
-
 echo "完成：新增或更新 ${added}，删除失效 ${removed}，移出旧位置 ${migrated}，已正确 ${kept}，跳过 ${skipped}"
