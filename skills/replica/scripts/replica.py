@@ -59,7 +59,7 @@ def parser():
     slice_ = commands.add_parser("freeze", help="freeze a release slice")
     slice_.add_argument("root", type=Path)
     slice_.add_argument("--slice", required=True, help="slice name, kebab-case")
-    slice_.add_argument("--ids", help="comma-separated path IDs; default is every row")
+    slice_.add_argument("--ids", required=True, help="comma-separated path IDs of the slice")
     slice_.add_argument("--tag", help="default baseline-<slice>-<date>")
     slice_.add_argument("--pending", default="—", help="待核实项 and how to recheck them")
     slice_.add_argument("--apply", metavar="PLAN_SHA256", help="without this argument only preview")

@@ -1,4 +1,4 @@
-"""Freeze a release slice: every path released, tracked changes committed, then a Git tag and a row in the scope ADR."""
+"""Freeze a release slice: every listed path released and the tree clean, then commit a row in the scope ADR and tag it."""
 
 import datetime
 import hashlib
@@ -40,18 +40,20 @@ def plan(args):
     table = root / "docs/replica/interaction-paths.tsv"
     report = paths.inspect(table.read_text(encoding="utf-8"))
     issues = list(report["issues"])
-    ids = args.ids.split(",") if args.ids else list(report["paths"])
+    ids = list(dict.fromkeys(i.strip() for i in args.ids.split(",") if i.strip()))
+    if not ids:
+        issues.append("--ids lists no path IDs")
     for key in ids:
         row = report["paths"].get(key)
         if row is None:
             issues.append(f"{key}: not in the path table")
         elif not paths.state(row["实现"], ("基准验收",)) or not paths.state(row["精修"], RELEASED_POLISH):
             issues.append(f"{key}: not released (实现={row['实现']}, 精修={row['精修']})")
-    code, dirty = git(root, "status", "--porcelain", "--untracked-files=no")
+    code, dirty = git(root, "status", "--porcelain")
     if code:
         issues.append("not a Git work tree")
     elif dirty:
-        issues.append("commit tracked changes before freezing")
+        issues.append("commit or ignore all changes, including untracked files, before freezing")
     _, commit = git(root, "rev-parse", "--short", "HEAD")
     date = datetime.date.today().isoformat()
     tag = args.tag or f"baseline-{args.slice}-{date}"
@@ -73,8 +75,14 @@ def freeze(args):
         return result
     if args.apply != result["plan_sha256"]:
         raise ValueError("plan changed since preview; rerun without --apply")
-    code, out = git(root, "tag", "-a", tag, "-m", f"freeze slice {args.slice}")
-    if code:
-        raise RuntimeError(out or f"git tag {tag} failed")
-    doc.write_text(append_row(doc.read_text(encoding="utf-8"), row), encoding="utf-8")
-    return result | {"applied": True, "next": f"commit {doc.relative_to(root)}"}
+    original = doc.read_text(encoding="utf-8")
+    doc.write_text(append_row(original, row), encoding="utf-8")
+    message = f"freeze slice {args.slice}: {', '.join(result['paths'])}"
+    for step in (("add", "--", str(doc)), ("commit", "-q", "-m", message), ("tag", "-a", tag, "-m", message)):
+        code, out = git(root, *step)
+        if code:
+            if step[0] != "tag":
+                git(root, "reset", "-q", "--", str(doc))
+                doc.write_text(original, encoding="utf-8")
+            raise RuntimeError(out or f"git {step[0]} failed")
+    return result | {"applied": True}

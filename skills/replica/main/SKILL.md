@@ -90,7 +90,7 @@ replica init <project>                   # 预览要补的骨架文件，加 --a
 replica layout <project>                 # 只读，检查目录契约
 replica paths inspect "$T"               # 只读，检查路径表
 replica paths update "$T" --id A --set 采集=已采集 --set 动态证据=E1
-replica freeze <project> --slice <name>  # 预览冻结，加 --apply 才打标签、记 ADR
+replica freeze <project> --slice <name> --ids A,B  # 预览冻结，加 --apply 才记 ADR、提交并打标签
 ```
 
 `paths update` 默认只预览。核对差异后取返回的 `plan_sha256`，原命令加 `--apply "$SHA"` 才写入，`--add` 新建一行。写入带文件锁，多会话可同时用。

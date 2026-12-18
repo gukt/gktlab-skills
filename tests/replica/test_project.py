@@ -45,6 +45,24 @@ class Project(unittest.TestCase):
         again = replica("init", self.root, "--genre", "levels", "--engine", "unity")
         self.assertEqual((again["create"], again["mkdir"], again["gitignore_add"]), ([], [], []))
 
+    def test_init_creates_missing_root(self):
+        self.root = self.root / "201-new"
+        self.init()
+        self.assertTrue((self.root / "GLOSSARY.md").is_file())
+        self.assertTrue((self.root / "docs/replica/interaction-paths.tsv").is_file())
+
+    def test_negation_follows_new_ignore(self):
+        (self.root / ".gitignore").write_text("!/data/extracted/manifest.json\n")
+        self.init()
+        lines = (self.root / ".gitignore").read_text().splitlines()
+        self.assertGreater(lines.index("!/data/extracted/manifest.json", 1), lines.index("/data/extracted/*"))
+
+    def test_bom_tools_table(self):
+        self.init()
+        table = self.root / "tools/tools.tsv"
+        table.write_text("\ufeff" + table.read_text())
+        self.assertEqual(replica("layout", self.root)["issues"], [])
+
     def test_init_keeps_existing_files(self):
         (self.root / "README.md").write_text("mine\n")
         self.init()
@@ -75,7 +93,7 @@ class Project(unittest.TestCase):
         issues = "\n".join(replica("layout", self.root, code=1)["issues"])
         for word in ("tools/x.py", "tools/level/solve.py", "TSV", "GLOSSARY.md lacks", "artifacts/builds/Web",
                      "app_version", "emu-android", "prototypes/probe/README.md", "lacks columns",
-                     "data/raw/original.apk should be ignored", "tracked files under"):
+                     "data/raw/original.apk should be ignored", "should stay out of Git"):
             self.assertIn(word, issues)
 
     def test_exception_is_honoured(self):
@@ -91,24 +109,31 @@ class Project(unittest.TestCase):
         (self.root / "docs/replica/interaction-paths.tsv").write_text(HEADER + DONE + OPEN)
         git(self.root, "add", "-A")
         git(self.root, "commit", "-qm", "init")
-        refused = replica("freeze", self.root, "--slice", "first", code=1)
+        refused = replica("freeze", self.root, "--slice", "first", "--ids", "A,B", code=1)
         self.assertIn("B: not released", "\n".join(refused["issues"]))
-        plan = replica("freeze", self.root, "--slice", "first", "--ids", "A")
+        plan = replica("freeze", self.root, "--slice", "first", "--ids", " A, A ,")
+        self.assertEqual(plan["paths"], ["A"])
         done = replica("freeze", self.root, "--slice", "first", "--ids", "A", "--apply", plan["plan_sha256"])
         self.assertTrue(done["applied"])
-        tags = subprocess.run(["git", "-C", self.root, "tag"], capture_output=True, text=True).stdout
-        self.assertIn(plan["tag"], tags)
-        self.assertIn(f"| first | A | {plan['tag']} |", (self.root / "docs/adr/0001-scope.md").read_text())
-        replica("freeze", self.root, "--slice", "first", "--ids", "A", code=1)
+        tagged = subprocess.run(["git", "-C", self.root, "show", f"{plan['tag']}:docs/adr/0001-scope.md"],
+                                capture_output=True, text=True).stdout
+        self.assertIn(f"| first | A | {plan['tag']} |", tagged)
+        status = subprocess.run(["git", "-C", self.root, "status", "--porcelain"], capture_output=True, text=True)
+        self.assertEqual(status.stdout, "")
+        again = replica("freeze", self.root, "--slice", "first", "--ids", "A", code=1)
+        self.assertEqual(len(again["issues"]), 1, again["issues"])
+        self.assertIn("already exists", again["issues"][0])
+        replica("freeze", self.root, "--slice", "second", "--ids", "A")
 
     def test_freeze_requires_clean_tree(self):
         self.init()
         (self.root / "docs/replica/interaction-paths.tsv").write_text(HEADER + DONE)
         git(self.root, "add", "-A")
         git(self.root, "commit", "-qm", "init")
-        (self.root / "README.md").write_text("changed\n")
-        self.assertIn("commit tracked changes before freezing",
-                      replica("freeze", self.root, "--slice", "first", code=1)["issues"])
+        (self.root / "game/new.cs").write_text("x\n")
+        issues = replica("freeze", self.root, "--slice", "first", "--ids", "A", code=1)["issues"]
+        self.assertIn("including untracked files", "\n".join(issues))
+        replica("freeze", self.root, "--slice", "first", "--ids", " , ", code=1)
 
 
 if __name__ == "__main__":

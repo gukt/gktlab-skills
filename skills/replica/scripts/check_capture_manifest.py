@@ -21,9 +21,9 @@ SIMULATOR = re.compile(r"模拟器|模擬器|(?<![a-z])(?:simulator|emulator|sim
 def check_source(row):
     method = row.get("captureMethod", "")
     simulated = SIMULATOR.search(method) or SIMULATOR.search(row.get("device", ""))
-    if simulated and row["source"] in {"original-device", "project-device"}:
+    if simulated and row.get("source") in {"original-device", "project-device"}:
         raise ValueError("simulator/emulator cannot count as device evidence")
-    if simulated and row["source"] == "original-reference" and (
+    if simulated and row.get("source") == "original-reference" and (
         not SIMULATOR.search(method) or not SIMULATOR.search(str(row.get("limitations", "")))
     ):
         raise ValueError("identify simulator in captureMethod and limitations")

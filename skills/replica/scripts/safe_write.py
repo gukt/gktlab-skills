@@ -46,8 +46,10 @@ def assignments(items):
     result = {}
     for item in items:
         key, sep, value = item.partition("=")
+        key = key.strip()
         if (
             not sep
+            or not key
             or not value.strip()
             or key in result
             or len(item.splitlines()) != 1

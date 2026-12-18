@@ -28,6 +28,7 @@ IGNORE = [
     "!/data/extracted/receipt.json", "/data/captures/*/videos/",
     "/artifacts/", "/.cache/", "/.work/", "/.locks/",
     "/gallery/dist/", "/gallery/node_modules/", "node_modules/", "__pycache__/",
+    "/prototypes/*/output/", "/prototypes/*/.work/", "/prototypes/*/node_modules/",
 ]
 IGNORE_SAMPLES = [
     ("data/raw/original.apk", True), ("data/local/key.txt", True), ("artifacts/builds/x", True),
@@ -36,8 +37,11 @@ IGNORE_SAMPLES = [
     ("data/extracted/manifest.json", False), ("data/captures/iphone-13/manifest.json", False),
     ("data/captures/iphone-13/screenshots/a.png", False), ("data/captures/iphone-13/clips/a.mp4", False),
     ("docs/replica/interaction-paths.tsv", False),
+    ("prototypes/probe/output/a.png", True), ("prototypes/probe/README.md", False),
 ]
-NEVER_TRACKED = ("data/raw", "data/local", "artifacts", ".cache", ".work")
+NEVER_TRACKED = ("data/raw", "data/local", "artifacts", ".cache", ".work", ":(glob)data/captures/*/videos/**",
+                 ":(glob)data/extracted/**", ":(exclude)data/extracted/manifest.json",
+                 ":(exclude)data/extracted/receipt.json", ":(exclude)data/extracted/README.md")
 
 REQUIRED = [
     "README.md", "AGENTS.md", "GLOSSARY.md", "docs/README.md",
@@ -79,9 +83,10 @@ def git_issues(root):
     for sample, ignored in IGNORE_SAMPLES:
         if (git("check-ignore", "-q", "--no-index", sample).returncode == 0) != ignored:
             issues.append(f"git: {sample} should be {'ignored' if ignored else 'tracked'}; run replica init")
-    tracked = git("ls-files", "--", *NEVER_TRACKED).stdout.split()
+    tracked = [p for p in git("ls-files", "-z", "--", *NEVER_TRACKED).stdout.split("\0") if p]
     if tracked:
-        issues.append(f"git: {len(tracked)} tracked files under {NEVER_TRACKED}, e.g. {tracked[0]}; git rm --cached")
+        issues.append(f"git: {len(tracked)} tracked files that should stay out of Git, e.g. {tracked[0]}; "
+                      "git rm --cached them")
     return issues
 
 
@@ -93,7 +98,7 @@ def core_terms():
 
 def tool_header(root):
     table = root / "tools/tools.tsv"
-    lines = table.read_text(encoding="utf-8").splitlines() if table.is_file() else []
+    lines = table.read_text(encoding="utf-8-sig").splitlines() if table.is_file() else []
     return lines[0].split("\t") if lines else []
 
 
@@ -101,7 +106,7 @@ def registered_tools(root):
     table = root / "tools/tools.tsv"
     if not table.is_file():
         return set()
-    rows = csv.reader(table.read_text(encoding="utf-8").splitlines(), delimiter="\t")
+    rows = csv.reader(table.read_text(encoding="utf-8-sig").splitlines(), delimiter="\t")
     next(rows, None)
     return {row[0].strip() for row in rows if row and row[0].strip()}
 
@@ -110,7 +115,7 @@ def versions(root):
     """Extracted app_version and the builds seen in each device's capture manifest."""
     def load(path):
         try:
-            return json.loads(path.read_text(encoding="utf-8"))
+            return json.loads(path.read_text(encoding="utf-8-sig"))
         except (OSError, ValueError):
             return None
     extracted = load(root / "data/extracted/manifest.json")

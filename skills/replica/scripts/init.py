@@ -59,9 +59,15 @@ def files(root, name, genre):
 
 
 def ignore_lines(root, engine):
-    existing = (root / ".gitignore").read_text(encoding="utf-8").splitlines() if (root / ".gitignore").is_file() else []
-    rules = layout.IGNORE + [f"/game/{d}/" for d in ENGINE_OUTPUTS.get(engine, ())]
-    return [r for r in rules if r not in existing]
+    path = root / ".gitignore"
+    existing = path.read_text(encoding="utf-8-sig").splitlines() if path.is_file() else []
+    outputs = ENGINE_OUTPUTS.get(engine, ())
+    rules = layout.IGNORE + [f"/game/{d}/" for d in outputs] + [f"/prototypes/*/game/{d}/" for d in outputs]
+    missing = [r for r in rules if r not in existing]
+    # Git applies the last matching rule, so re-append negations after any newly added ignore.
+    if any(not r.startswith("!") for r in missing):
+        missing += [r for r in rules if r.startswith("!") and r not in missing]
+    return missing
 
 
 def init(args):
@@ -70,7 +76,7 @@ def init(args):
         raise ValueError(f"--genre is one of {GENRES}")
     engine = args.engine or detect(root)
     name = args.name or root.name
-    create = files(root, name, args.genre) if root.is_dir() else {}
+    create = files(root, name, args.genre)
     dirs = [d for d in ("data", "game", "docs/adr") if not (root / d).is_dir()]
     ignore = ignore_lines(root, engine)
     digest = hashlib.sha256(repr((sorted(create.items()), dirs, ignore)).encode()).hexdigest()
@@ -80,6 +86,7 @@ def init(args):
         return result | {"issues": []}
     if args.apply != digest:
         raise ValueError("plan changed since preview; rerun without --apply")
+    root.mkdir(parents=True, exist_ok=True)
     for d in dirs:
         (root / d).mkdir(parents=True, exist_ok=True)
     for rel, text in create.items():
