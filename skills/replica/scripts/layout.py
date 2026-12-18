@@ -15,9 +15,9 @@ TARGETS = f"web-(?:{PORTALS})|web|wechat|douyin|taptap|android|ios|steam"
 VARIANT = re.compile(rf"(?:{PRODUCTS})-(?:{TARGETS})(?:-{KEBAB})?")
 BATCH = re.compile(rf"\d{{4}}-\d{{2}}-\d{{2}}-{KEBAB}")
 NAME = re.compile(KEBAB)
-SERIAL = re.compile(r"emulator-\d+|unknown|device\d*")
+SERIAL = re.compile(r"emulator(?:-.*)?|unknown|device(?:-?\d+)?|[0-9a-f]{8,}|[a-z]+\d{6,}")
 # A real device is a model name; emulators and developer tools have fixed forms.
-DEVICE_FORMS = {"emu": re.compile(r"emu-(?:android|ios|harmony)-\d+(?:-\d+)*"),
+DEVICE_FORMS = {"emu": re.compile(r"emu-[a-z]+-\d+(?:-\d+)*"),
                 "devtools": re.compile(rf"devtools-(?:{TARGETS})")}
 TOOL_COLUMNS = ["工具", "状态", "用途", "命令", "输入", "输出", "退出条件"]
 
@@ -41,7 +41,8 @@ IGNORE_SAMPLES = [
 ]
 NEVER_TRACKED = ("data/raw", "data/local", "artifacts", ".cache", ".work", ":(glob)data/captures/*/videos/**",
                  ":(glob)data/extracted/**", ":(exclude)data/extracted/manifest.json",
-                 ":(exclude)data/extracted/receipt.json", ":(exclude)data/extracted/README.md")
+                 ":(exclude)data/extracted/receipt.json", ":(exclude)data/extracted/README.md",
+                 ":(glob)game/[Ll]ibrary/**", ":(glob)game/[Tt]emp/**", "game/.godot", ":(glob)game/library/**")
 
 REQUIRED = [
     "README.md", "AGENTS.md", "GLOSSARY.md", "docs/README.md",
@@ -66,12 +67,19 @@ TOOL_PURPOSES = ("survey", "extract", "reverse", "capture", "mechanics", "level"
 PURPOSE = re.compile(rf"(?:{'|'.join(TOOL_PURPOSES)})(?:-{KEBAB})?")
 TOOL_FILES = {"README.md", "tools.tsv", "package.json", "pnpm-lock.yaml"}
 SKIP = {"__pycache__", "node_modules"}
+# Generated or vendored trees inside tools/: virtualenvs, build outputs.
+GENERATED = SKIP | {"obj", "bin", "build", "dist", "target", "site-packages"}
 CAPTURE_DIRS = {"manifest.json", "screenshots", "videos", "clips", "receipts"}
 SKILL_REFS = re.compile(r"\.agents/skills|\.codex/skills|\.claude/skills|gktlab-skills/skills")
 TEXT = {".py", ".sh", ".js", ".mjs", ".cjs", ".ts", ".cs", ".md", ".json", ".toml", ".yaml", ".yml", ""}
 SCRIPTS = {".py", ".sh", ".js", ".mjs", ".cjs", ".ts", ".cs", ".swift", ".gd", ".lua"}
 # Project-authored places. Extracted and raw data keep the original package's formats.
 AUTHORED = ("docs", "tools", "artifacts", "data/annotations", "data/captures")
+
+
+def generated(path, root):
+    parts = path.relative_to(root).parts
+    return any(p in GENERATED or p.startswith(".") for p in parts[:-1])
 
 
 def git_issues(root):
@@ -92,13 +100,13 @@ def git_issues(root):
 
 def core_terms():
     """Bold terms of the shared glossary template, e.g. **原版（Original）** -> 原版."""
-    text = GLOSSARY.read_text(encoding="utf-8")
+    text = GLOSSARY.read_text(encoding="utf-8", errors="replace")
     return re.findall(r"^\*\*([^*（(]+)", text, re.MULTILINE)
 
 
 def tool_header(root):
     table = root / "tools/tools.tsv"
-    lines = table.read_text(encoding="utf-8-sig").splitlines() if table.is_file() else []
+    lines = table.read_text(encoding="utf-8-sig", errors="replace").splitlines() if table.is_file() else []
     return lines[0].split("\t") if lines else []
 
 
@@ -106,7 +114,7 @@ def registered_tools(root):
     table = root / "tools/tools.tsv"
     if not table.is_file():
         return set()
-    rows = csv.reader(table.read_text(encoding="utf-8-sig").splitlines(), delimiter="\t")
+    rows = csv.reader(table.read_text(encoding="utf-8-sig", errors="replace").splitlines(), delimiter="\t")
     next(rows, None)
     return {row[0].strip() for row in rows if row and row[0].strip()}
 
@@ -115,7 +123,7 @@ def versions(root):
     """Extracted app_version and the builds seen in each device's capture manifest."""
     def load(path):
         try:
-            return json.loads(path.read_text(encoding="utf-8-sig"))
+            return json.loads(path.read_text(encoding="utf-8-sig", errors="replace"))
         except (OSError, ValueError):
             return None
     extracted = load(root / "data/extracted/manifest.json")
@@ -132,7 +140,8 @@ def versions(root):
 def exceptions(root):
     """Backticked paths listed under the "## 例外" heading of docs/README.md."""
     doc = root / "docs/README.md"
-    text = doc.read_text(encoding="utf-8") if doc.is_file() else ""
+    text = doc.read_text(encoding="utf-8", errors="replace") if doc.is_file() else ""
+    text = re.sub(r"^```.*?^```[ \t]*$", "", text, flags=re.MULTILINE | re.DOTALL)
     section = re.search(r"^## 例外\s*$(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
     found = re.findall(r"^\s*[-*]\s+`([^`]+)`", section[1], re.MULTILINE) if section else []
     return [p.strip("/") for p in found]
@@ -212,7 +221,7 @@ def check(root):
 
     scanned = [root / "justfile", *(root / "tools").rglob("*")]
     for path in scanned:
-        if "node_modules" in path.parts or not path.is_file() or path.suffix not in TEXT:
+        if generated(path, root) or not path.is_file() or path.suffix not in TEXT:
             continue
         if path.stat().st_size > 1_000_000:
             continue
@@ -224,7 +233,7 @@ def check(root):
         issues.append(f"tool: tools/tools.tsv lacks columns {lacking}")
     registered = registered_tools(root)
     for path in sorted((root / "tools").rglob("*")):
-        if SKIP & set(path.parts) or not path.is_file() or path.suffix not in SCRIPTS:
+        if generated(path, root) or not path.is_file() or path.suffix not in SCRIPTS:
             continue
         r = path.relative_to(root / "tools").as_posix()
         if r not in registered and not any(r.startswith(e.rstrip("/") + "/") for e in registered):
@@ -235,13 +244,13 @@ def check(root):
 
     for place in AUTHORED:
         for path in sorted((root / place).rglob("*.csv")):
-            if not SKIP & set(path.parts):
+            if not generated(path, root):
                 report("format", path, "tables are TSV, not CSV")
 
     glossary = root / "GLOSSARY.md"
     if glossary.is_file():
-        text = glossary.read_text(encoding="utf-8")
-        lost = [t for t in core_terms() if t not in text]
+        text = glossary.read_text(encoding="utf-8", errors="replace")
+        lost = [t for t in core_terms() if not re.search(rf"\*\*{re.escape(t)}[（(*]", text)]
         if lost:
             issues.append(f"glossary: GLOSSARY.md lacks shared terms {lost}; copy them from the template")
 
