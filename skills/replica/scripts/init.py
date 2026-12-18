@@ -62,7 +62,7 @@ def files(root, name, genre):
         "docs/replica/interaction-paths.tsv": template("interaction-paths.tsv"),
         "docs/replica/interaction-paths.md": template("interaction-paths.md"),
         "docs/replica/toolchain.md": template("toolchain.md"),
-        "data/README.md": "# 原版资料\n\n只读。版本见 `extracted/manifest.json` 的 `app_version`。\n",
+        "data/README.md": "# 原版资料\n\n只读。版本见 `extracted/receipt.json` 的 `app_version`。\n",
         "tools/README.md": "# 项目工具\n\n登记表见 [tools.tsv](tools.tsv)。脚本放 `tools/<purpose>/`。\n\n## 已退役\n\n",
         "tools/tools.tsv": "\t".join(layout.TOOL_COLUMNS) + "\n",
     }

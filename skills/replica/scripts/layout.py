@@ -11,7 +11,8 @@ GLOSSARY = Path(__file__).resolve().parents[1] / "main/templates/glossary.md"
 KEBAB = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 PRODUCTS = "baseline|iaa|premium|iap"
 PORTALS = "itch|crazygames|poki|gamedistribution|xiaohongshu"
-TARGETS = f"web-(?:{PORTALS})|web|wechat|douyin|taptap|android|ios|steam"
+BASE_TARGETS = ("web", "wechat", "douyin", "taptap", "android", "ios", "steam", "desktop")
+TARGETS = f"web-(?:{PORTALS})|" + "|".join(BASE_TARGETS)
 VARIANT = re.compile(rf"(?:{PRODUCTS})-(?:{TARGETS})(?:-{KEBAB})?")
 BATCH = re.compile(rf"\d{{4}}-\d{{2}}-\d{{2}}-{KEBAB}")
 NAME = re.compile(KEBAB)
@@ -22,10 +23,11 @@ DEVICE_FORMS = {"emu": re.compile(r"emu-[a-z]+-\d+(?:-\d+)*"),
 TOOL_COLUMNS = ["工具", "状态", "用途", "命令", "输入", "输出", "退出条件"]
 
 # Git: originals, local inputs, extracted content, raw recordings, builds and caches stay out;
-# manifests, screenshots, clips and receipts are tracked. init writes these rules, layout samples them.
+# the extraction receipt and README, capture manifests, screenshots, clips and receipts are tracked.
+# data/extracted/manifest.json lists every extracted file and can pass 100 MB, so it stays local. init writes these rules, layout samples them.
 IGNORE = [
-    "/data/raw/", "/data/local/", "/data/extracted/*", "!/data/extracted/manifest.json",
-    "!/data/extracted/receipt.json", "/data/captures/*/videos/",
+    "/data/raw/", "/data/local/", "/data/extracted/*",
+    "!/data/extracted/receipt.json", "!/data/extracted/README.md", "/data/captures/*/videos/",
     "/artifacts/", "/.cache/", "/.work/", "/.locks/",
     "/gallery/dist/", "/gallery/node_modules/", "node_modules/", "__pycache__/",
     "/prototypes/*/output/", "/prototypes/*/.work/", "/prototypes/*/node_modules/",
@@ -34,13 +36,14 @@ IGNORE_SAMPLES = [
     ("data/raw/original.apk", True), ("data/local/key.txt", True), ("artifacts/builds/x", True),
     ("data/captures/iphone-13/videos/a.mov", True), ("data/extracted/assets/images/a.png", True),
     (".cache/x", True), (".work/x/y", True),
-    ("data/extracted/manifest.json", False), ("data/captures/iphone-13/manifest.json", False),
+    ("data/extracted/manifest.json", True), ("data/extracted/receipt.json", False),
+    ("data/captures/iphone-13/manifest.json", False),
     ("data/captures/iphone-13/screenshots/a.png", False), ("data/captures/iphone-13/clips/a.mp4", False),
     ("docs/replica/interaction-paths.tsv", False),
     ("prototypes/probe/output/a.png", True), ("prototypes/probe/README.md", False),
 ]
 NEVER_TRACKED = ("data/raw", "data/local", "artifacts", ".cache", ".work", ":(glob)data/captures/*/videos/**",
-                 ":(glob)data/extracted/**", ":(exclude)data/extracted/manifest.json",
+                 ":(glob)data/extracted/**",
                  ":(exclude)data/extracted/receipt.json", ":(exclude)data/extracted/README.md",
                  ":(glob)game/[Ll]ibrary/**", ":(glob)game/[Tt]emp/**", "game/.godot", ":(glob)game/library/**")
 
@@ -63,7 +66,7 @@ ALLOWED = {
     "artifacts": {"README.md", "builds", "checks", "comparison", "levels", "art"},
 }
 TOOL_PURPOSES = ("survey", "extract", "reverse", "capture", "mechanics", "level", "build", "check",
-                 "compare", "gallery", "art", "platform", "deploy")
+                 "compare", "gallery", "art", "platform", "deploy", "shared")
 PURPOSE = re.compile(rf"(?:{'|'.join(TOOL_PURPOSES)})(?:-{KEBAB})?")
 TOOL_FILES = {"README.md", "tools.tsv", "package.json", "pnpm-lock.yaml"}
 SKIP = {"__pycache__", "node_modules"}
@@ -126,7 +129,9 @@ def versions(root):
             return json.loads(path.read_text(encoding="utf-8-sig", errors="replace"))
         except (OSError, ValueError):
             return None
-    extracted = load(root / "data/extracted/manifest.json")
+    receipt = load(root / "data/extracted/receipt.json")
+    extracted = receipt if isinstance(receipt, dict) and receipt.get("app_version") \
+        else load(root / "data/extracted/manifest.json")
     captures = {}
     for manifest in sorted((root / "data/captures").glob("*/manifest.json")):
         entries = load(manifest)
@@ -289,7 +294,7 @@ def check(root):
 
     found = versions(root)
     if (root / "data/extracted").is_dir() and not found["extracted"]:
-        issues.append("version: data/extracted/manifest.json needs a top-level app_version")
+        issues.append("version: data/extracted/receipt.json needs a top-level app_version")
 
     issues += git_issues(root)
     return {"root": str(root), "exceptions": allowed_paths, "versions": found, "issues": collapse(issues)}

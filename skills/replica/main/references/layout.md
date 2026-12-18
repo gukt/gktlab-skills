@@ -51,11 +51,11 @@
 |---|---|---|---|
 | `<variant>` | `<product>-<target>`，换皮时加 `-<skin>` | 见下面三行 | `baseline-web`、`iaa-wechat`、`iaa-douyin-spring` |
 | `<product>` | 枚举 | `baseline`（内部基线）、`iaa`（广告变现）、`premium`（买断）、`iap`（内购） | `iaa` |
-| `<target>` | 枚举 | `web`、`wechat`、`douyin`、`taptap`、`android`、`ios`、`steam`、`web-<portal>` | `web-poki` |
+| `<target>` | 枚举。`desktop` 只用于内部研究包 | `web`、`wechat`、`douyin`、`taptap`、`android`、`ios`、`steam`、`desktop`、`web-<portal>` | `web-poki` |
 | `<skin>` | 自定 | `default` 表示原皮肤，其余用主题词 | `spring` |
 | `<device>` | 真机用型号；模拟器 `emu-<os>-<version>`；开发者工具 `devtools-<target>` | 不用序列号 | `iphone-13`、`emu-android-34`、`devtools-wechat` |
 | `<batch>` | `YYYY-MM-DD-<topic>` | `<topic>` 用英文短词 | `2026-12-18-pause-flow` |
-| `<purpose>` | 枚举词，可加 `-<sub>` 细分 | `survey`、`extract`、`reverse`、`capture`、`mechanics`、`level`、`build`、`check`、`compare`、`gallery`、`art`、`platform`、`deploy` | `level`、`level-solver` |
+| `<purpose>` | 枚举词，可加 `-<sub>` 细分 | `survey`、`extract`、`reverse`、`capture`、`mechanics`、`level`、`build`、`check`、`compare`、`gallery`、`art`、`platform`、`deploy`、`shared` | `level`、`level-solver` |
 | `<name>`、`<task>` | 自定 | 英文短词 | `shader-probe` |
 
 `<portal>` 是 Web 分发门户，取 `itch`、`crazygames`、`poki`、`gamedistribution`、`xiaohongshu`。
@@ -66,8 +66,8 @@
 
 ```text
 data/extracted/
-├─ manifest.json   当前构建的版本（app_version）、文件清单、指纹
-├─ receipt.json    工具、输入、数量、缺口
+├─ manifest.json   文件清单与指纹，可能很大，不进 Git
+├─ receipt.json    当前构建的版本（app_version）、工具、输入、数量、缺口，进 Git
 ├─ objects.jsonl  references.tsv   对象索引，见 survey 的对象索引规范
 ├─ assets/<category>/  素材、预制体、配置、本地化文本
 ├─ levels/         关卡数据
@@ -95,7 +95,7 @@ data/captures/<device>/
 ## 保留与清理
 
 - **永不删除**：原包、提取结果、原始录像、实机证据、ADR、人工标注。
-- **可清理**：`.cache/`、过期构建、已被取代的生成素材。构建保留当前和一个回滚候选。清 `.cache/` 前先验证空缓存能重建，重建失败就保留并登记缺口。
+- **可清理**：`.cache/`、过期构建、已被取代的生成素材。构建保留当前和一个回滚候选，回滚候选放 `artifacts/builds/<variant>/rollback/`。清 `.cache/` 前先验证空缓存能重建，重建失败就保留并登记缺口。
 - 删除前查全引用，不凭目录名、日期或 `.gitignore` 判断。
 
 ## 工具与原型

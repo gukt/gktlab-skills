@@ -26,7 +26,7 @@
 按 `data/manifest.json` 的类别逐类提取，类别目录见[目录契约](../../main/references/layout.md#dataextracted)。先做字体、图集、布局、配置这类共享依赖。
 
 - 按来源文件和对象 ID 建索引，既能从页面查依赖，也能从共享资源查受影响的页面。同一对象只计一次。
-- `data/extracted/manifest.json` 顶层用 `app_version` 记版本和构建号，例如 `1.26.00 (1326)`，版本未知时记原包 SHA-256。
+- `data/extracted/receipt.json` 顶层用 `app_version` 记版本和构建号，例如 `1.26.00 (1326)`，版本未知时记原包 SHA-256。
 - 在 `data/manifest.json` 里把对象索引、字段读取、资源导出分成三步计数，每步按类别记已发现、成功、失败、跳过。只试读样本时写明样本数，其余记为"未试读"。
 - 提取中新发现的失败项和缺口，回填到同一份清单。
 

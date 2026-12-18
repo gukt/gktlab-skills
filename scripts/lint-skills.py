@@ -169,7 +169,7 @@ def check_layout(root):
     expect = {
         "`<product>`": set(layout.PRODUCTS.split("|")),
         "`<purpose>`": set(layout.TOOL_PURPOSES),
-        "`<target>`": {"web", "wechat", "douyin", "taptap", "android", "ios", "steam", "web-<portal>"},
+        "`<target>`": {*layout.BASE_TARGETS, "web-<portal>"},
     }
     for row, values in expect.items():
         found = cell_values(text, f"| {row} |", 3)

@@ -52,10 +52,10 @@ class Project(unittest.TestCase):
         self.assertTrue((self.root / "docs/replica/interaction-paths.tsv").is_file())
 
     def test_negation_follows_new_ignore(self):
-        (self.root / ".gitignore").write_text("!/data/extracted/manifest.json\n")
+        (self.root / ".gitignore").write_text("!/data/extracted/receipt.json\n")
         self.init()
         lines = (self.root / ".gitignore").read_text().splitlines()
-        self.assertGreater(lines.index("!/data/extracted/manifest.json", 1), lines.index("/data/extracted/*"))
+        self.assertGreater(lines.index("!/data/extracted/receipt.json", 1), lines.index("/data/extracted/*"))
 
     def test_bom_tools_table(self):
         self.init()

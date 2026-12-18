@@ -124,7 +124,7 @@ replica layout ~/projects/<project>
 
 ## 代码
 
-技能组的全部代码在 [scripts/](./scripts/)，只通过 `replica` 命令调用，`replica --help` 列出全部子命令。仓库的 `scripts/sync-skills.sh` 会把它链接到 `~/.local/bin/replica`。各技能目录下不放脚本。仓库根目录的 `scripts/` 是另一回事，放的是 lint、同步这类仓库维护脚本。
+技能组的全部代码在 [scripts/](./scripts/)，只通过 `replica` 命令调用。仓库的 `scripts/sync-skills.sh` 会把它链接到 `~/.local/bin/replica`。各技能目录下不放脚本。仓库根目录的 `scripts/` 是另一回事，放的是 lint、同步这类仓库维护脚本。
 
 ## 维护
 
@@ -134,5 +134,3 @@ replica layout ~/projects/<project>
 python3 -B scripts/lint-skills.py
 python3 -B -m unittest discover -s tests/replica
 ```
-
-新规则写进技能组前要满足准入条件，见主技能的"规则准入"一节。
