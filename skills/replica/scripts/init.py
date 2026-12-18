@@ -1,6 +1,7 @@
 """Create only the missing skeleton files of a Replica project. Preview by default; never overwrite."""
 
 import hashlib
+import json
 from pathlib import Path
 
 import layout
@@ -32,9 +33,19 @@ def detect(root):
         return "unity"
     if (game / "project.godot").is_file():
         return "godot"
-    if (game / "project.json").is_file() and (game / "assets").is_dir():
+    if (game / "assets").is_dir() and ((game / "project.json").is_file() or creator(game / "package.json")):
         return "cocos"
+    if (game / "package.json").is_file() or (game / "index.html").is_file():
+        return "web"
     return None
+
+
+def creator(package):
+    """Cocos Creator 3 marks package.json with a creator block."""
+    try:
+        return "creator" in json.loads(package.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return False
 
 
 def files(root, name, genre):
@@ -60,7 +71,8 @@ def files(root, name, genre):
 
 def ignore_lines(root, engine):
     path = root / ".gitignore"
-    existing = path.read_text(encoding="utf-8-sig").splitlines() if path.is_file() else []
+    existing = [l.rstrip() for l in path.read_text(encoding="utf-8-sig", errors="replace").splitlines()] \
+        if path.is_file() else []
     outputs = ENGINE_OUTPUTS.get(engine, ())
     rules = layout.IGNORE + [f"/game/{d}/" for d in outputs] + [f"/prototypes/*/game/{d}/" for d in outputs]
     missing = [r for r in rules if r not in existing]
@@ -79,7 +91,7 @@ def init(args):
     create = files(root, name, args.genre)
     dirs = [d for d in ("data", "game", "docs/adr") if not (root / d).is_dir()]
     ignore = ignore_lines(root, engine)
-    digest = hashlib.sha256(repr((sorted(create.items()), dirs, ignore)).encode()).hexdigest()
+    digest = hashlib.sha256(repr((str(root), sorted(create.items()), dirs, ignore)).encode()).hexdigest()
     result = {"root": str(root), "engine": engine, "create": sorted(create), "mkdir": dirs,
               "gitignore_add": ignore, "plan_sha256": digest}
     if not args.apply:
@@ -94,7 +106,9 @@ def init(args):
         (root / rel).write_text(text, encoding="utf-8")
     if ignore:
         path = root / ".gitignore"
-        old = path.read_text(encoding="utf-8") if path.is_file() else ""
-        path.write_text(old + ("" if not old or old.endswith("\n") else "\n") + "\n".join(ignore) + "\n", encoding="utf-8")
+        old = path.read_bytes() if path.is_file() else b""
+        nl = b"\r\n" if b"\r\n" in old else b"\n"
+        tail = b"" if not old or old.endswith(b"\n") else nl
+        path.write_bytes(old + tail + nl.join(r.encode() for r in ignore) + nl)
     issues = layout.check(root)["issues"]
     return result | {"applied": True, "issues": issues}

@@ -22,7 +22,7 @@ INITIAL = {"批次": "—", "采集": "待采集", "实现": "未实现", "直�
 def state(value, choices):
     """A cell may carry a reason after the state, e.g. 不可达（缺原版入口）."""
     value = value.strip()
-    return next((c for c in choices if value.startswith(c)), None)
+    return next((c for c in choices if value == c or value.startswith((f"{c}（", f"{c}("))), None)
 
 
 def read(content):
@@ -31,7 +31,8 @@ def read(content):
         names = next(reader, [])
         rows = []
         for values in reader:
-            rows.append((reader.line_num, values))
+            if any(v.strip() for v in values):
+                rows.append((reader.line_num, values))
     except csv.Error as error:
         raise ValueError(f"line {reader.line_num}: {error}") from None
     return names, rows
@@ -100,8 +101,9 @@ def edit(args):
         raw = path.read_bytes()
         content = raw.decode("utf-8")
         names, rows = read(content)
-        if not set(FIELDS) <= set(names):
-            raise ValueError("invalid table header")
+        before = inspect(content)["issues"]
+        if before:
+            raise ValueError(f"fix the table first: {before[:3]}")
         bom = "\ufeff" if content.startswith("\ufeff") else ""
         nl = "\r\n" if "\r\n" in content else "\n"
         table = [dict(zip(names, values)) for _, values in rows]
@@ -135,11 +137,14 @@ def edit(args):
                 content.splitlines(True), result.splitlines(True), "before", "after", n=0
             )
         )
-        plan = hashlib.sha256(json.dumps([str(path), sha(content), sha(result)]).encode()).hexdigest()
+        plan = hashlib.sha256(json.dumps([str(path), sha(content), sha(result)], ensure_ascii=False).encode()).hexdigest()
         if args.apply is None:
             return {"plan_sha256": plan, "diff": diff, "issues": inspect(result)["issues"]}
         if args.apply != plan:
             raise ValueError("stale or wrong --apply, preview again")
+        after = inspect(result)["issues"]
+        if after:
+            raise ValueError(f"edit would leave the table invalid: {after[:3]}")
         if result == content:
             return {"unchanged": True, "issues": []}
         publish(path, result.encode(), previous=raw)

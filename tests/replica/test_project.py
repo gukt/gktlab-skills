@@ -135,6 +135,43 @@ class Project(unittest.TestCase):
         self.assertIn("including untracked files", "\n".join(issues))
         replica("freeze", self.root, "--slice", "first", "--ids", " , ", code=1)
 
+    def test_freeze_needs_a_commit_and_safe_text(self):
+        self.init()
+        (self.root / "docs/replica/interaction-paths.tsv").write_text(HEADER + DONE)
+        issues = "\n".join(replica("freeze", self.root, "--slice", "a", "--ids", "A", code=1)["issues"])
+        self.assertIn("no commit yet", issues)
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "init")
+        issues = replica("freeze", self.root, "--slice", "a", "--ids", "A", "--pending", "x|y", code=1)["issues"]
+        self.assertIn("cannot contain", "\n".join(issues))
+
+    def test_freeze_row_stays_in_table(self):
+        self.init()
+        adr = self.root / "docs/adr/0001-scope.md"
+        adr.write_text(adr.read_text().replace("|---|---|---|---|---|---|\n",
+                                               "|---|---|---|---|---|---|\n\n后记。\n\n| 别的表 |\n"))
+        (self.root / "docs/replica/interaction-paths.tsv").write_text(HEADER + DONE)
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "init")
+        plan = replica("freeze", self.root, "--slice", "a", "--ids", "A")
+        replica("freeze", self.root, "--slice", "a", "--ids", "A", "--apply", plan["plan_sha256"])
+        lines = adr.read_text().splitlines()
+        self.assertTrue(lines[lines.index("|---|---|---|---|---|---|") + 1].startswith("| a | A |"))
+
+    def test_engine_detection(self):
+        game = self.root / "game"
+        (game / "assets").mkdir(parents=True)
+        (game / "package.json").write_text('{"creator": {"version": "3.8.0"}}')
+        self.assertEqual(replica("init", self.root)["engine"], "cocos")
+        (game / "assets").rmdir()
+        self.assertEqual(replica("init", self.root)["engine"], "web")
+
+    def test_plan_is_bound_to_its_root(self):
+        other = self.root.parent / "elsewhere" / self.root.name
+        other.mkdir(parents=True)
+        plan = replica("init", self.root)["plan_sha256"]
+        replica("init", other, "--apply", plan, code=2)
+
 
 if __name__ == "__main__":
     unittest.main()

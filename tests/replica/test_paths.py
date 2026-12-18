@@ -25,6 +25,11 @@ class Inspect(unittest.TestCase):
 
     def test_reasons_may_follow_state(self):
         self.assertEqual(paths.state("不可达（缺入口）", paths.STATES["直达"]), "不可达")
+        self.assertIsNone(paths.state("已通过但没过", paths.STATES["精修"]))
+        self.assertIsNone(paths.state("基准验收还没完", paths.STATES["实现"]))
+
+    def test_blank_lines_are_skipped(self):
+        self.assertEqual(paths.inspect(HEADER + A + "\n" + B)["issues"], [])
 
     def test_problems(self):
         bad = {
@@ -99,6 +104,22 @@ class Update(unittest.TestCase):
 
     def test_id_is_immutable(self):
         self.run_cli("--id", "A", "--set", "ID=Z", code=2)
+
+    def test_blank_line_does_not_break_update(self):
+        self.table.write_text(HEADER + A + "\n" + B)
+        args = ("--id", "A", "--set", "精修=精修中")
+        self.assertTrue(self.run_cli(*args, "--apply", self.run_cli(*args)["plan_sha256"])["applied"])
+
+    def test_invalid_table_is_not_rewritten(self):
+        self.table.write_text(HEADER + A.rstrip("\n") + "\tSECRET\n" + B)
+        self.run_cli("--id", "B", "--set", "精修=精修中", code=2)
+        self.assertIn("SECRET", self.table.read_text())
+
+    def test_edit_that_breaks_rules_is_refused(self):
+        args = ("--id", "A", "--set", "采集=已采集")
+        plan = self.run_cli(*args, code=1)
+        self.assertTrue(plan["issues"])
+        self.run_cli(*args, "--apply", plan["plan_sha256"], code=2)
 
     def test_duplicate_add_rejected(self):
         self.run_cli("--id", "A", "--add", "--set", "交互路径=x", code=2)
