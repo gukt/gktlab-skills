@@ -2,7 +2,7 @@
 
 ## 目录
 
-按设备存放，目录结构和 `<device>` 命名见[目录契约](../../main/references/layout.md#datacaptures)。每台设备一份[采集清单](#采集清单)，首次采集时在 `data/README.md` 链接它。四个子目录的用途：`screenshots/` 截图和录像关键帧，`videos/` 原始录屏，`clips/` 关键交互片段，`receipts/` 采集、裁剪、转码回执。
+按[版本和设备](../../main/references/layout.md#试玩采集)建[采集清单](#采集清单)，在 original/README.md 链接。screenshots/ 存截图和关键帧，videos/ 存录屏，clips/ 存片段，receipts/ 存处理回执，archive/ 存原件。
 
 ## 谁采集
 

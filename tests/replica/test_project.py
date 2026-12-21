@@ -45,6 +45,26 @@ class Project(unittest.TestCase):
         again = replica("init", self.root, "--genre", "levels", "--engine", "unity")
         self.assertEqual((again["create"], again["mkdir"], again["gitignore_add"]), ([], [], []))
 
+    def test_versioned_inputs_and_optional_domains(self):
+        self.init()
+        self.assertFalse((self.root / "data").exists())
+        for rel, text in {
+            "original/baseline.json": '{"version":"1.2"}',
+            "original/extracted/1.2/receipt.json": '{"app_version":"1.2 (45)"}',
+            "original/captures/1.2/iphone-13/manifest.json": '[{"build":"45"}]',
+            "art/gallery/web/main.ts": "", "levels/tools/atlas/export.py": "",
+            "art/gallery/server/run.py": "", "prototypes/stats/README.md": "prototype",
+        }.items():
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        with (self.root / "tools/tools.tsv").open("a") as table:
+            table.write("../levels/tools/atlas/export.py\n../art/gallery/server/run.py\n")
+        result = replica("layout", self.root)
+        self.assertEqual(result["versions"], {"extracted": "1.2 (45)", "captures": {"iphone-13": ["45"]}})
+        (self.root / "original/baseline.json").write_text('{"version":"../bad"}')
+        self.assertIn("baseline.json", str(replica("layout", self.root, code=1)["issues"]))
+
     def test_init_creates_missing_root(self):
         self.root = self.root / "201-new"
         self.init()
@@ -71,6 +91,7 @@ class Project(unittest.TestCase):
             self.assertEqual((self.root / "docs/replica" / name).read_text(), "待合并")
 
     def test_negation_follows_new_ignore(self):
+        (self.root / "data").mkdir()  # Existing unversioned project.
         (self.root / ".gitignore").write_text("!/data/extracted/receipt.json\n")
         self.init()
         lines = (self.root / ".gitignore").read_text().splitlines()
@@ -93,6 +114,7 @@ class Project(unittest.TestCase):
         replica("init", self.root, "--apply", plan, code=2)
 
     def test_layout_reports_drift(self):
+        (self.root / "data").mkdir()  # Existing unversioned project.
         self.init()
         (self.root / "tools/x.py").write_text("")
         (self.root / "tools/level").mkdir()
@@ -139,6 +161,7 @@ class Project(unittest.TestCase):
         self.assertIn("paths: line 2", issues)
 
     def test_hollow_folder_and_collapse(self):
+        (self.root / "data").mkdir()  # Existing unversioned project.
         self.init()
         (self.root / "tools/services/__pycache__").mkdir(parents=True)
         (self.root / "tools/services/__pycache__/a.pyc").write_text("x")

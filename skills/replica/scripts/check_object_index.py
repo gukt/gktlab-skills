@@ -8,6 +8,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import original
 from record_validation import read_json, parse_json_record
 
 HEADER = ['source_id', 'target_id', 'field', 'occurrences', 'evidence']
@@ -64,8 +65,18 @@ def check_object(row, entries, ids, at):
     ids.add(key)
 
 
+def source_dir(root):
+    if original.legacy(root):
+        return root / 'data/extracted'
+    version = original.baseline(root)
+    if not version:
+        raise ValueError("missing original/baseline.json")
+    return root / 'original/extracted' / version
+
+
 def validate(project, directory):
     root = project.resolve()
+    prefix = source_dir(root).relative_to(root).as_posix() + "/"
     manifest = read_json(directory / 'manifest.json')
     require(type(manifest.get('index_version')) is int and manifest['index_version'] == 1,
             'manifest.json', 'unsupported index_version')
@@ -75,7 +86,7 @@ def validate(project, directory):
     for i, entry in enumerate(manifest['entries']):
         name = entry.get('path')
         at = f'manifest.json entries[{i}] {name}'
-        require(text(name) and name.startswith('data/extracted/') and '\\' not in name
+        require(text(name) and name.startswith(prefix) and '\\' not in name
                 and not {'', '.', '..'}.intersection(name.split('/')) and name not in entries,
                 at, 'unsafe or duplicate path')
         path = root / name
@@ -131,10 +142,10 @@ def validate(project, directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('project', type=Path)
-    parser.add_argument('--index', type=Path, help='staged directory (default: PROJECT/data/extracted)')
+    parser.add_argument('--index', type=Path, help='staged directory (default: active extraction directory)')
     args = parser.parse_args()
     try:
-        print(json.dumps(validate(args.project, args.index or args.project / 'data/extracted'), sort_keys=True))
+        print(json.dumps(validate(args.project, args.index or source_dir(args.project)), sort_keys=True))
     except (OSError, ValueError, TypeError, AttributeError, csv.Error, RuntimeError) as exc:
         sys.exit(f'Invalid object index: {exc}')
 

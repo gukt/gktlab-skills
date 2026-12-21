@@ -7,7 +7,7 @@ description: 勘察原版：确认引擎与版本，盘点授权范围内的资�
 
 技能目录可能是软链接，跨技能的相对链接按本文件的真实路径（`realpath`）解析。
 
-把原包变成可查、可复用的资料：`data/manifest.json` 记有什么、缺什么，`data/extracted/` 放提取结果。目录规则见[目录契约](../main/references/layout.md#dataextracted)。
+把原包变成可查、可复用的资料：`original/raw/<version>/manifest.json` 记有什么、缺什么，`original/extracted/<version>/` 放提取结果。目录规则见[目录契约](../main/references/layout.md#提取物)。
 
 ## 三种范围
 

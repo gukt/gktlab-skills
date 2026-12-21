@@ -118,5 +118,6 @@ class ObjectIndex(unittest.TestCase):
         path = self.root / self.entry['path']
         path.parent.mkdir(parents=True)
         self.file.rename(path)
+        (self.root / "original/baseline.json").write_text('{"version":"1"}')
         self.write()
         self.assertEqual(validate(self.root, self.stage)['references'], 1)

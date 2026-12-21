@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 
 import paths
+import original
 
 GLOSSARY = Path(__file__).resolve().parents[1] / "main/templates/glossary.md"
 
@@ -49,17 +50,51 @@ NEVER_TRACKED = ("data/raw", "data/local", "artifacts", ".cache", ".work", ":(gl
                  ":(exclude)data/extracted/receipt.json", ":(exclude)data/extracted/README.md",
                  ":(glob)game/[Ll]ibrary/**", ":(glob)game/[Tt]emp/**", "game/.godot", ":(glob)game/library/**")
 
+VERSION_IGNORE = [
+    "/original/raw/*/", "/original/extracted/*/*", "!/original/extracted/*/receipt.json",
+    "!/original/extracted/*/README.md", "/original/captures/*/*/videos/", "/original/captures/*/*/archive/",
+    "/art/gallery/web/dist/", "/levels/**/bin/", "/levels/**/obj/",
+]
+VERSION_SAMPLES = [
+    ("original/baseline.json", False), ("original/raw/1.2/a.apk", True),
+    ("original/extracted/1.2/manifest.json", True), ("original/extracted/1.2/assets/a.png", True),
+    ("original/extracted/1.2/receipt.json", False), ("original/extracted/1.2/README.md", False),
+    ("original/captures/1.2/iphone-13/manifest.json", False),
+    ("original/captures/1.2/iphone-13/screenshots/a.png", False),
+    ("original/captures/1.2/iphone-13/videos/a.mov", True),
+    ("original/captures/1.2/iphone-13/archive/a.png", True),
+    ("art/gallery/web/node_modules/a.js", True), ("levels/tools/solve/bin/a.dll", True),
+    ("levels/tools/verify/obj/a", True),
+]
+NEVER_TRACKED += ("original/raw", ":(glob)original/extracted/*/**",
+                  ":(exclude,glob)original/extracted/*/receipt.json",
+                  ":(exclude,glob)original/extracted/*/README.md",
+                  ":(glob)original/captures/*/*/videos/**", ":(glob)original/captures/*/*/archive/**",
+                  ":(glob)levels/**/bin/**", ":(glob)levels/**/obj/**", "art/gallery/web/node_modules")
+
+
+def ignore_rules(root):
+    if original.legacy(root):
+        return IGNORE
+    return VERSION_IGNORE + [r for r in IGNORE if not r.lstrip("!").startswith(("/data/", "/gallery/"))]
+
+
 REQUIRED = [
     "README.md", "AGENTS.md", "GLOSSARY.md", "GAP.md", "docs/README.md",
     "docs/replica/interaction-paths.tsv", "docs/replica/toolchain.md",
-    "data", "game", "tools/README.md", "tools/tools.tsv",
+    "game", "tools/README.md", "tools/tools.tsv",
 ]
 # Entries allowed directly under each directory. None means children are free.
 ALLOWED = {
     "": {"README.md", "AGENTS.md", "GLOSSARY.md", "GAP.md", "justfile", "docs", "data", "game", "prototypes",
-         "tools", "artifacts", "gallery", "package.json", "pnpm-lock.yaml", "node_modules",
+         "tools", "artifacts", "gallery", "original", "art", "levels", "package.json", "pnpm-lock.yaml", "node_modules",
          "pyproject.toml", "uv.lock", "LICENSE"},
     "docs": {"README.md", "adr", "research", "replica", "product", "platform"},
+    "original": {"README.md", "baseline.json", "raw", "extracted", "captures", "annotations"},
+    "art": {"README.md", "gallery", "studio", "pipeline"},
+    "art/gallery": {"README.md", "web", "server", "tests"},
+    "levels": {"README.md", "tools", "workbench", "docs", "baselines"},
+    "levels/tools": {"solve", "verify", "evaluate", "design", "research", "atlas"},
     "data": {"README.md", "manifest.json", "raw", "extracted", "captures", "annotations", "local"},
     "data/extracted": {"README.md", "manifest.json", "receipt.json", "objects.jsonl", "references.tsv",
                        "assets", "levels", "symbols", "native", "project", "extra"},
@@ -74,12 +109,12 @@ TOOL_FILES = {"README.md", "tools.tsv", "package.json", "pnpm-lock.yaml"}
 SKIP = {"__pycache__", "node_modules"}
 # Generated or vendored trees inside tools/: virtualenvs, build outputs.
 GENERATED = SKIP | {"obj", "bin", "build", "dist", "target", "site-packages"}
-CAPTURE_DIRS = {"manifest.json", "screenshots", "videos", "clips", "receipts"}
+CAPTURE_DIRS = {"manifest.json", "screenshots", "videos", "clips", "receipts", "archive"}
 SKILL_REFS = re.compile(r"\.agents/skills|\.codex/skills|\.claude/skills|gktlab-skills/skills")
 TEXT = {".py", ".sh", ".js", ".mjs", ".cjs", ".ts", ".cs", ".md", ".json", ".toml", ".yaml", ".yml", ""}
 SCRIPTS = {".py", ".sh", ".js", ".mjs", ".cjs", ".ts", ".cs", ".swift", ".gd", ".lua"}
 # Project-authored places. Extracted and raw data keep the original package's formats.
-AUTHORED = ("docs", "tools", "artifacts", "data/annotations", "data/captures")
+AUTHORED = ("docs", "tools", "artifacts", "original/annotations", "original/captures", "data/annotations", "data/captures")
 
 
 def generated(path, root):
@@ -128,7 +163,10 @@ def git_issues(root):
     if git("rev-parse").returncode:
         return []
     issues = []
-    for sample, ignored in IGNORE_SAMPLES:
+    samples = IGNORE_SAMPLES if original.legacy(root) else [
+        item for item in IGNORE_SAMPLES if not item[0].startswith("data/")
+    ] + VERSION_SAMPLES
+    for sample, ignored in samples:
         if (git("check-ignore", "-q", "--no-index", sample).returncode == 0) != ignored:
             issues.append(f"git: {sample} should be {'ignored' if ignored else 'tracked'}; run replica init")
     def sample(rule):
@@ -166,18 +204,18 @@ def registered_tools(root):
     return {row[0].strip() for row in rows if row and row[0].strip()}
 
 
-def versions(root):
+def versions(root, extracted_dir, captures_dir):
     """Extracted app_version and the builds seen in each device's capture manifest."""
     def load(path):
         try:
             return json.loads(path.read_text(encoding="utf-8-sig", errors="replace"))
         except (OSError, ValueError):
             return None
-    receipt = load(root / "data/extracted/receipt.json")
+    receipt = load(extracted_dir / "receipt.json")
     extracted = receipt if isinstance(receipt, dict) and receipt.get("app_version") \
-        else load(root / "data/extracted/manifest.json")
+        else load(extracted_dir / "manifest.json")
     captures = {}
-    for manifest in sorted((root / "data/captures").glob("*/manifest.json")):
+    for manifest in sorted(captures_dir.glob("*/manifest.json")):
         entries = load(manifest)
         if isinstance(entries, list):
             builds = {e.get("build") for e in entries if isinstance(e, dict) and e.get("build")}
@@ -245,7 +283,25 @@ def check(root):
         if not excepted(p):
             issues.append(f"{kind}: {rel(p)} — {hint}")
 
-    for item in REQUIRED:
+    legacy = original.legacy(root)
+    base = root / ("data" if legacy else "original")
+    version = None
+    if not legacy:
+        try:
+            version = original.baseline(root)
+        except (OSError, ValueError) as exc:
+            issues.append(f"version: original/baseline.json: {exc}")
+        for kind in ("raw", "extracted", "captures"):
+            for folder in children(base / kind):
+                if not version:
+                    issues.append("version: set original/baseline.json before importing inputs")
+                if not folder.is_dir() or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", folder.name):
+                    report("naming", folder, "expected a version without build number")
+        if version and children(base / "extracted") and not (base / "extracted" / version).is_dir():
+            issues.append(f"version: missing original/extracted/{version}")
+    extracted = base / "extracted" / (version or "")
+    captures = base / "captures" / (version or "")
+    for item in [*REQUIRED, base.name if legacy else "original/README.md"]:
         if not (root / item).exists():
             issues.append(f"missing: {item}")
     if (root / "GAP.md").exists() and not (root / "GAP.md").is_file():
@@ -255,7 +311,14 @@ def check(root):
         if misplaced.exists():
             issues.append(f"misplaced: {rel(misplaced)} — merge unresolved items into root GAP.md")
 
-    for parent, names in ALLOWED.items():
+    allowed = ALLOWED.copy()
+    if not legacy:
+        allowed[""] = allowed[""] - {"data", "gallery"}
+        for folder in children(base / "extracted"):
+            allowed[rel(folder)] = (ALLOWED["data/extracted"] - {"native"}) | {"platform", "catalog.json"}
+            allowed[rel(folder / "assets")] = ALLOWED["data/extracted/assets"] | {
+                "effects", "meshes", "prefabs-scenes", "settings", "textures"}
+    for parent, names in allowed.items():
         for child in children(root / parent):
             if child.name not in names:
                 report("unregistered", child, f"not in the contract for {parent or 'root'}/; register under 例外")
@@ -266,8 +329,8 @@ def check(root):
         elif child.is_dir() and not PURPOSE.fullmatch(child.name):
             report("naming", child, f"tools/<purpose> starts with one of {list(TOOL_PURPOSES)}")
 
-    captures = root / "data/captures"
-    for device in children(captures):
+    capture_roots = [captures] if legacy else children(base / "captures")
+    for device in (d for folder in capture_roots for d in children(folder)):
         if device.name == "README.md":
             continue
         form = DEVICE_FORMS.get(device.name.split("-")[0])
@@ -305,7 +368,9 @@ def check(root):
         elif child.is_dir() and not (child / "README.md").is_file():
             report("missing", child / "README.md", "say purpose, how to run, result and status")
 
-    scanned = [root / "justfile", *(root / "tools").rglob("*")]
+    tool_dirs = ("tools", "levels/tools", "levels/workbench", "art/gallery/server", "art/gallery/tests")
+    scripts = [p for place in tool_dirs for p in (root / place).rglob("*")]
+    scanned = [root / "justfile", *scripts]
     for path in scanned:
         if generated(path, root) or not path.is_file() or path.suffix not in TEXT or path.suffix == ".md":
             continue
@@ -318,14 +383,16 @@ def check(root):
     if lacking:
         issues.append(f"tool: tools/tools.tsv lacks columns {lacking}")
     registered = registered_tools(root)
-    for path in sorted((root / "tools").rglob("*")):
+    for path in sorted(scripts):
         if generated(path, root) or not path.is_file() or path.suffix not in SCRIPTS:
             continue
-        r = path.relative_to(root / "tools").as_posix()
+        r = rel(path).removeprefix("tools/") if rel(path).startswith("tools/") else "../" + rel(path)
         if r not in registered and not any(r.startswith(e.rstrip("/") + "/") for e in registered):
             report("tool", path, "register it in tools/tools.tsv (a folder entry like level/ covers its files)")
     for entry in sorted(registered):
-        if not (root / "tools" / entry).exists():
+        if not any((root / "tools" / entry).resolve().is_relative_to(root / place) for place in tool_dirs):
+            issues.append(f"tool: outside registered tool directories: {entry}")
+        elif not (root / "tools" / entry).exists():
             issues.append(f"tool: tools/tools.tsv lists {entry}, which does not exist")
 
     for place in AUTHORED:
@@ -340,9 +407,11 @@ def check(root):
         if lost:
             issues.append(f"glossary: GLOSSARY.md lacks shared terms {lost}; copy them from the template")
 
-    found = versions(root)
-    if (root / "data/extracted").is_dir() and not found["extracted"]:
-        issues.append("version: data/extracted/receipt.json needs a top-level app_version")
+    found = versions(root, extracted, captures)
+    if extracted.is_dir() and not found["extracted"]:
+        issues.append(f"version: {rel(extracted)}/receipt.json needs a top-level app_version")
+    if version and found["extracted"] and str(found["extracted"]).split(" ")[0] != version:
+        issues.append(f"version: extracted app_version must match {version}")
 
     table = root / "docs/replica/interaction-paths.tsv"
     if table.is_file():

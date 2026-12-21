@@ -26,7 +26,7 @@ artifacts/art/<skin>/
 ## 二、替换
 
 1. 对照台账核对目标变体的配置与实际引用。没接入的记"待查"，不算已替换。
-2. 通过皮肤配置接入已批准的素材与文案，按[变体列](../../main/references/paths.md#状态)规则退回受影响路径。保留共用工程、基线和 `data/extracted/` 里的原件。
+2. 通过皮肤配置接入已批准的素材与文案，按[变体列](../../main/references/paths.md#状态)规则退回受影响路径。保留共用工程、基线和 `original/extracted/<version>/` 里的原件。
 3. 被替换项标 `replaced` 并填 `replaced_by`。扫描所有变体确认零引用后，写 `used_in: []` 和 `retired_reason`，再移入 `retired/`。
 4. 构建后按"新皮肤"的规则[比较](../../rebuild/references/compare.md)结构和文本，再查包体与内存。
 5. 列出发布范围内仍在使用原版内容的条目，按[授权表](../../main/references/evidence.md#授权)处理。

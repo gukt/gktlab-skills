@@ -1,6 +1,6 @@
 # 原版对象索引 v1
 
-适用于[提取](extraction.md#提取)。一个目录对应一个构建，文件归游戏仓库，消费者可以随时重建查询缓存。新项目用 `data/extracted/`。已有读者的项目先在 `.work/gallery-v1/<batch>/` 演练，保留旧入口。
+适用于[提取](extraction.md#提取)。一个目录对应一个构建，文件归游戏仓库，消费者可以随时重建查询缓存。新项目用 `original/extracted/<version>/`。已有读者的项目先在 `.work/gallery-v1/<batch>/` 演练，保留旧入口。
 
 字段类型、取值、路径格式和哈希由校验器逐项检查，这里只写它查不到的规则。省略 `--index` 时读项目的正式目录，失败以非零状态退出。
 
@@ -18,7 +18,7 @@ replica index check <project> --index <staging-dir>
 | `receipt.json` | `app_version`、`inputs`（输入到 SHA-256）、`tools`（工具到版本）、`counts` |
 
 ```jsonl
-{"id":"A-1","name":"Coin","type":"Sprite","category":"images","source_file":"Data/resources.assets","object_id":"9223372036854775807","decode_status":"ok","outputs":[{"role":"preview","path":"data/extracted/assets/images/coin.png"}]}
+{"id":"A-1","name":"Coin","type":"Sprite","category":"images","source_file":"Data/resources.assets","object_id":"9223372036854775807","decode_status":"ok","outputs":[{"role":"preview","path":"original/extracted/1/assets/images/coin.png"}]}
 {"id":"N-2","name":"Atlas","type":"NativeFile","category":"native","source_file":"Assets.car","id_kind":"file","object_id":"Assets.car","decode_status":"failed","outputs":[],"errors":["未导出，保留来源"]}
 ```
 
@@ -41,4 +41,4 @@ A-1	N-2		1	static
 
 ## 页面用途
 
-可选的 `data/annotations/usage.tsv`，列为 `build`、`asset_id`、`scene`、`evidence`、`confidence`、`source_path`。静态引用、页面推测和实机观察分开记。人工标注单独保存，跨构建使用前先核对对象身份。
+可选的 `original/annotations/usage.tsv`，列为 `build`、`asset_id`、`scene`、`evidence`、`confidence`、`source_path`。静态引用、页面推测和实机观察分开记。人工标注单独保存，跨构建使用前先核对对象身份。

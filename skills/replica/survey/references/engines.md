@@ -9,7 +9,7 @@
 | 需要 | 默认工具 |
 |---|---|
 | 对象清单、反查引用 | UnityDataTools |
-| 场景、Prefab、Animator、材质、整份工程 | AssetRipper，导出到 `data/extracted/project/` |
+| 场景、Prefab、Animator、材质、整份工程 | AssetRipper，导出到 `original/extracted/<version>/project/` |
 | 批量读字段、补导出 | UnityPy 或 AssetsTools.NET |
 | 少量异常对象 | UABEA |
 | Mono 托管代码 | ILSpy 或 ilspycmd |
@@ -32,7 +32,7 @@
 尚未在项目中实测，以下是候选，实测后再更新本节。
 
 - 确认引擎大版本（3.x 或 4.x）和 `.pck` 是否加密。
-- 用 GDRE Tools（gdsdecomp）恢复工程到 `data/extracted/project/`，核对脚本是源码还是字节码，以及资源导入设置是否保留。
+- 用 GDRE Tools（gdsdecomp）恢复工程到 `original/extracted/<version>/project/`，核对脚本是源码还是字节码，以及资源导入设置是否保留。
 
 ## 其他引擎和原生代码
 

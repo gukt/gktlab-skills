@@ -1,52 +1,25 @@
 # 目录契约
 
-共用项目骨架，引擎子目录按需设置。
-
-`replica init` 补齐骨架，`replica layout` 只读检查并提示修正。
+`replica init` 补缺，`replica layout` 只读检查。
 
 ## 骨架
 
-标 `*` 的必建，其他按需建在指定位置。
+必建 README.md、AGENTS.md、GLOSSARY.md、GAP.md（唯一缺口与风险清单）、game/、original/、tools/{README.md,tools.tsv}、docs/{README.md,replica/}。replica/ 含 interaction-paths.tsv、interaction-paths.md、toolchain.md。
 
-```text
-<project>/
-├─ README.md *  AGENTS.md *  GLOSSARY.md *  justfile  .gitignore
-├─ GAP.md *             项目待办、缺口和待核实风险的唯一清单
-├─ docs/
-│  ├─ README.md *        文档导航，含"例外"一节
-│  ├─ adr/               决策：范围、引擎、授权、例外、冻结（NNNN-<topic>.md）
-│  ├─ research/          原版调研与机制分析
-│  ├─ replica/ *         interaction-paths.tsv 与 .md、toolchain.md
-│  ├─ product/           产品方案，<variant>.md
-│  └─ platform/          分发目标的约束与交付记录，<target>.md
-├─ data/ *               原版资料，只读
-│  ├─ README.md  manifest.json
-│  ├─ raw/               原包只读副本
-│  ├─ extracted/         提取结果，见下文
-│  ├─ captures/<device>/ 实机采集，见下文
-│  ├─ annotations/       人工标注（可选）
-│  └─ local/             本机固定输入，不进 Git，单独备份
-├─ game/ *               正式引擎工程
-├─ prototypes/<name>/    技术原型（可选）
-├─ tools/ *              README.md、tools.tsv、<purpose>/
-├─ artifacts/
-│  ├─ builds/<variant>/  可运行构建
-│  ├─ checks/<batch>/    验证回执、截图、录像
-│  ├─ comparison/<batch>/ 对比报告
-│  ├─ levels/            关卡成果（关卡类游戏）
-│  └─ art/<skin>/        换皮素材
-├─ gallery/              项目图鉴（可选）。rebuild 在首次基准验收后建，只读 data/ 与 artifacts/
-├─ .cache/               可重建的中间数据
-└─ .work/<task>/         一次性或跨会话的临时文件
-```
+其余按需建。
 
-- 现有项目把分散的缺口和 ADR 中未决风险合并到根目录 `GAP.md`，更新链接。已定决策留在 ADR。
-- 以点开头的目录不受检查，但项目自己的临时文件只放 `.cache/` 和 `.work/`。
-- 不在骨架里的目录，在 `docs/README.md` 的"例外"一节登记一行再建，如 ``- `artifacts/prepared/` — 图鉴切图，由 tools/gallery 生成``。
+- 根目录可放 justfile、.gitignore。docs/ 下 adr/ 存编号决策，research/ 存调研，product/ 和 platform/ 按产品和平台记录。
+- original/ 下 raw/<version>/ 存原包及 manifest.json，extracted/ 和 captures/ 见下。annotations/ 存人工标注。
+- levels/ 下 tools/ 按 solve、verify、evaluate、design、research、atlas 分工，workbench/ 放应用，baselines/ 放固定基线，docs/ 放方案。
+- art/gallery/ 含 web/、server/、tests/ 和 README.md。
+- artifacts/ 下 builds/<variant>/ 放构建，checks/<batch>/ 放回执，comparison/<batch>/ 放对比，levels/ 放关卡成果，art/<skin>/ 放换皮素材。
+- .cache/ 放缓存，.work/<task>/ 放临时材料。
+
+- 不在骨架里的目录，在 `docs/README.md` 的"例外"一节登记一行再建，如 ``- `artifacts/prepared/` — 图鉴切图，由项目工具生成``。
 
 ## 命名
 
-目录名用 kebab-case。占位符按下表取值，表外的值先登记例外。
+目录用 kebab-case，表外值登记例外。
 
 | 占位符 | 格式 | 取值 | 例子 |
 |---|---|---|---|
@@ -63,35 +36,40 @@
 
 表格用 TSV（首行是表头），逐条追加的记录用 JSONL，单个对象用 JSON。主题文档不带日期，一次性记录用 `YYYY-MM-DD-<topic>.md`。
 
-## data/extracted/
+## 原版输入
+
+新项目见[原版模板](../templates/original.md)。统一读取 `original/baseline.json`。仅有 data/ 的项目沿用原布局。
+
+## 提取物
 
 ```text
-data/extracted/
-├─ manifest.json   文件清单与指纹，可能很大，不进 Git
-├─ receipt.json    当前构建的版本（app_version）、工具、输入、数量、缺口，进 Git
-├─ objects.jsonl  references.tsv   对象索引，见 survey 的对象索引规范
+original/extracted/<version>/
+├─ manifest.json  文件清单与指纹，可能很大，不进 Git
+├─ receipt.json  当前构建的版本（app_version）、工具、输入、数量、缺口，进 Git
+├─ objects.jsonl  references.tsv  对象索引，见 survey 的对象索引规范
 ├─ assets/<category>/  素材、预制体、配置、本地化文本
-├─ levels/         关卡数据
-├─ symbols/        类、方法、字段等程序符号
-├─ native/         原生程序、元数据和核对样本
-├─ project/        逆向工具恢复出的整份引擎工程（如 AssetRipper、GDRE 的导出）
-└─ extra/<name>/   以上放不下的，在 manifest.json 登记用途
+├─ levels/  关卡数据
+├─ symbols/  类、方法、字段等程序符号
+├─ platform/  平台程序、元数据和核对样本
+├─ catalog.json  原版对象查询索引（可选）
+├─ project/  逆向工具恢复出的整份引擎工程（如 AssetRipper、GDRE 的导出）
+└─ extra/<name>/  以上放不下的，在 manifest.json 登记用途
 ```
 
 `<category>` 取：`images`、`atlases`、`fonts`、`audio`、`animations`、`particles`、`models`、`materials`、`shaders`、`scenes`、`prefabs`、`scripts`、`config`、`localization`。
 
-一级目录和 `<category>` 只能是这些名字，再往下按引擎和工具自由组织。只存当前构建，换版前把旧结果连同清单一起归档到目录外。
+类别内按引擎组织。
 
-## data/captures/
+## 试玩采集
 
 ```text
-data/captures/<device>/
-├─ manifest.json   每个文件一条，字段见 playtest 的媒体采集
-├─ screenshots/  videos/  clips/  receipts/
+original/captures/<version>/<device>/
+├─ manifest.json  每个文件一条，字段见 playtest 的媒体采集
+├─ screenshots/  videos/  clips/  receipts/  archive/
 ```
 
-- 同一设备跨版本沿用同一目录。
-- 四个子目录内若再分批，子目录名用 `<batch>`。
+- 跨版本沿用设备名。
+- 分批用 `<batch>`。
 
 ## 保留与清理
 
@@ -99,10 +77,16 @@ data/captures/<device>/
 - **可清理**：`.cache/`、过期构建、已被取代的生成素材。构建保留当前和一个回滚候选，回滚候选放 `artifacts/builds/<variant>/rollback/`。清 `.cache/` 前先验证空缓存能重建，重建失败就保留并登记缺口。
 - 删除前查全引用，不凭目录名、日期或 `.gitignore` 判断。
 
+## 关卡与美术
+
+关卡工具依赖游戏规则核。验解独立于求解策略。图集由 `levels/tools/atlas/` 生成，图鉴只读图集清单、图片、工程素材和原版输入。只共享机制词表。场景分类归 `tools/capture/`。美术工作界面和批处理分别预留 `art/studio/`、`art/pipeline/`。
+
 ## 工具与原型
 
-- 先查 `tools/README.md` 复用。一次性分析放 `.work/<task>/`，要复用或重建的放 `tools/<purpose>/` 并在 `tools.tsv` 登记，命令从项目根运行。退役前用相同输入验证替代结果，在 `tools/README.md` 的"已退役"记原路径和替代入口。
-- `prototypes/<name>/` 自带 `README.md`、`game/`、`tools/`、`output/`，从 `data/` 只读引用。README 写用途、运行方法、结果、限制、状态和退出条件，并记所用 `data/` 的版本。源码和 README 进 Git，`output/`、`.work/` 和引擎缓存不进。正式脚本不得依赖原型。
+登记表第一列相对 `tools/`。关卡工具和工作台使用 `../levels/`，图鉴服务与测试使用 `../art/gallery/`。图鉴网页不逐文件登记。
+
+- 先查 `tools/README.md` 复用。通用脚本放 `tools/<purpose>/` 并在 `tools.tsv` 登记，命令从项目根运行。退役前用相同输入验证替代结果，在 `tools/README.md` 的"已退役"记原路径和替代入口。
+- `prototypes/<name>/` 自带 `README.md`，按需建 `game/`、`tools/`、`output/`，从 `original/` 只读引用。README 写用途、运行方法、结果、限制、状态和退出条件，并记所用 `original/` 的版本。源码和 README 进 Git，`output/`、`.work/` 和引擎缓存不进。原型不登记，正式脚本不得依赖原型。
 - 清理原型前确认没有引用、已停掉它的进程和录制、唯一材料已归档，预览删除清单，并在 `docs/replica/` 留一份收尾记录。
 
 ## 端口

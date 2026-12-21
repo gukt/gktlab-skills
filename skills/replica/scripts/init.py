@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import layout
+import original
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "main/templates"
 GENRES = sorted(p.stem.removeprefix("glossary-") for p in TEMPLATES.glob("glossary-*.md"))
@@ -25,6 +26,7 @@ def files(root, name, genre):
               "[术语](GLOSSARY.md) · [缺口与风险](GAP.md) · [范围](docs/adr/0001-scope.md) · [路径表](docs/replica/interaction-paths.md)"
               " · [工具选型](docs/replica/toolchain.md) · [项目工具](tools/README.md) · [文档导航](docs/README.md)\n")
     has_scope = any((root / "docs/adr").glob("*scope*.md"))
+    source = "data" if original.legacy(root) else "original"
     wanted = {
         "README.md": readme,
         "AGENTS.md": "# 项目规则\n\n复刻流程由 gktlab-replica 调度。这里只写本项目特有、且 agent 不写就会做错的规则。\n",
@@ -35,8 +37,8 @@ def files(root, name, genre):
         "docs/replica/interaction-paths.tsv": template("interaction-paths.tsv"),
         "docs/replica/interaction-paths.md": template("interaction-paths.md"),
         "docs/replica/toolchain.md": template("toolchain.md"),
-        "data/README.md": "# 原版资料\n\n只读。版本见 `extracted/receipt.json` 的 `app_version`。\n",
-        "tools/README.md": "# 项目工具\n\n登记表见 [tools.tsv](tools.tsv)。脚本放 `tools/<purpose>/`。\n\n## 已退役\n\n",
+        f"{source}/README.md": template("original.md") if source == "original" else "# 原版资料\n\n只读。版本见 `extracted/receipt.json` 的 `app_version`。\n",
+        "tools/README.md": "# 项目工具\n\n登记表见 [tools.tsv](tools.tsv)。通用脚本放 `tools/<purpose>/`。登记路径相对 `tools/`，领域工具使用 `../levels/` 和 `../art/`，原型不登记。\n\n## 已退役\n\n",
         "tools/tools.tsv": "\t".join(layout.TOOL_COLUMNS) + "\n",
     }
     return {k: v for k, v in wanted.items() if v is not None and not (root / k).exists()}
@@ -46,7 +48,7 @@ def ignore_lines(root, engine):
     path = root / ".gitignore"
     existing = [l.rstrip() for l in path.read_text(encoding="utf-8-sig", errors="replace").splitlines()] \
         if path.is_file() else []
-    rules = layout.IGNORE + layout.engine_rules(engine)
+    rules = layout.ignore_rules(root) + layout.engine_rules(engine)
     missing = [r for r in rules if r not in existing]
     # Git applies the last matching rule, so a negation goes after any newly added ignore that covers it.
     added = [r.rstrip("*") for r in missing if not r.startswith("!")]
@@ -62,7 +64,7 @@ def init(args):
     engine = args.engine or layout.detect(root)
     name = args.name or root.name
     create = files(root, name, args.genre)
-    dirs = [d for d in ("data", "game", "docs/adr") if not (root / d).is_dir()]
+    dirs = [d for d in ("data" if original.legacy(root) else "original", "game", "docs/adr") if not (root / d).is_dir()]
     ignore = ignore_lines(root, engine)
     digest = hashlib.sha256(repr((str(root), sorted(create.items()), dirs, ignore)).encode()).hexdigest()
     result = {"root": str(root), "engine": engine,
