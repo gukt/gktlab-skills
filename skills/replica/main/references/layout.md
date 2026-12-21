@@ -29,7 +29,7 @@
 | `<skin>` | 自定 | `default` 表示原皮肤，其余用主题词 | `spring` |
 | `<device>` | 真机用型号；模拟器 `emu-<os>-<version>`；开发者工具 `devtools-<target>` | 不用序列号 | `iphone-13`、`emu-android-34`、`devtools-wechat` |
 | `<batch>` | `YYYY-MM-DD-<topic>` | `<topic>` 用英文短词 | `2026-12-18-pause-flow` |
-| `<purpose>` | 枚举词，可加 `-<sub>` 细分 | `original`、`survey`、`extract`、`reverse`、`capture`、`mechanics`、`level`、`build`、`check`、`compare`、`gallery`、`art`、`platform`、`deploy`、`shared` | `level`、`level-solver` |
+| `<purpose>` | 枚举词，可加 `-<sub>` 细分 | `original`、`game`、`survey`、`extract`、`reverse`、`capture`、`mechanics`、`level`、`build`、`check`、`compare`、`gallery`、`art`、`platform`、`deploy`、`shared` | `level`、`level-solver` |
 | `<name>`、`<task>` | 自定 | 英文短词 | `shader-probe` |
 
 `<portal>` 是 Web 分发门户，取 `itch`、`crazygames`、`poki`、`gamedistribution`、`xiaohongshu`。
@@ -83,7 +83,7 @@ original/captures/<version>/<device>/
 
 ## 工具与原型
 
-原版工具按职责放 `tools/original/{survey,capture,reverse}/`。登记表第一列相对 `tools/`。关卡工具和工作台使用 `../levels/`，图鉴服务与测试使用 `../art/gallery/`。图鉴网页不逐文件登记。
+游戏工程工具放 `tools/game/`，按 assets、editor、build、preview、checks、measure、benchmarks 分组。资源按功能细分。原版工具放 `tools/original/{survey,capture,reverse}/`。登记表第一列相对 `tools/`。关卡工具和工作台使用 `../levels/`，图鉴服务与测试使用 `../art/gallery/`。网页不逐文件登记。
 
 - 先查 `tools/README.md` 复用。通用脚本放 `tools/<purpose>/` 并在 `registry.tsv` 登记，命令从项目根运行。退役前用相同输入验证替代结果，在 `tools/README.md` 的"已退役"记原路径和替代入口。
 - `prototypes/<name>/` 自带 `README.md`，按需建 `game/`、`tools/`、`output/`，从 `original/` 只读引用。README 写用途、运行方法、结果、限制、状态和退出条件，并记所用 `original/` 的版本。源码和 README 进 Git，`output/`、`.work/` 和引擎缓存不进。原型不登记，正式脚本不得依赖原型。

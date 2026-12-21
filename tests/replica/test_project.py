@@ -66,6 +66,16 @@ class Project(unittest.TestCase):
         (self.root / "original/baseline.json").write_text('{"version":"../bad"}')
         self.assertIn("baseline.json", str(replica("layout", self.root, code=1)["issues"]))
 
+    def test_game_build_is_source(self):
+        self.init()
+        script = self.root / "tools/game/build/build.sh"
+        script.parent.mkdir(parents=True)
+        script.write_text("#!/bin/sh")
+        self.assertIn("game/build/build.sh", str(replica("layout", self.root, code=1)["issues"]))
+        with (self.root / "tools/registry.tsv").open("a") as table:
+            table.write("game/build/build.sh\n")
+        self.assertEqual(replica("layout", self.root)["issues"], [])
+
     def test_init_creates_missing_root(self):
         self.root = self.root / "201-new"
         self.init()

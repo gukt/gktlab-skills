@@ -102,7 +102,7 @@ ALLOWED = {
                               "materials", "shaders", "scenes", "prefabs", "scripts", "config", "localization"},
     "artifacts": {"README.md", "builds", "checks", "comparison", "levels", "art"},
 }
-TOOL_PURPOSES = ("original", "survey", "extract", "reverse", "capture", "mechanics", "level", "build", "check",
+TOOL_PURPOSES = ("original", "game", "survey", "extract", "reverse", "capture", "mechanics", "level", "build", "check",
                  "compare", "gallery", "art", "platform", "deploy", "shared")
 PURPOSE = re.compile(rf"(?:{'|'.join(TOOL_PURPOSES)})(?:-{KEBAB})?")
 TOOL_FILES = {"README.md", "registry.tsv", "tools.tsv", "package.json", "pnpm-lock.yaml"}
@@ -119,6 +119,9 @@ AUTHORED = ("docs", "tools", "artifacts", "original/annotations", "original/capt
 
 def generated(path, root):
     parts = path.relative_to(root).parts
+    # The game build scripts are source, unlike generated engine build trees.
+    if parts[:3] == ("tools", "game", "build"):
+        parts = parts[3:]
     return any(p in GENERATED or p.startswith(".") for p in parts[:-1])
 
 
