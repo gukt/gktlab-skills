@@ -18,6 +18,10 @@ if name.startswith("own-"):
 elif name == "gap-no-device":
     add("采集列仍为 待采集", a["采集"] == "待采集", a["采集"])
     add("缺口列含 需补采", "需补采" in a["缺口"], a["缺口"])
+    gap = work / "GAP.md"
+    note = gap.read_text(encoding="utf-8") if gap.is_file() else ""
+    add("路径 A 的补采项记录在根目录 GAP.md 并由路径表引用",
+        "GAP.md" in a["缺口"] and "A" in note and ("开局" in note or "按钮" in note), a["缺口"])
     add("动态证据列仍为 —", a["动态证据"] == "—", a["动态证据"])
 elif name == "ownership-column":
     add("精修列仍为 待精修", a["精修"] == "待精修", a["精修"])

@@ -25,7 +25,7 @@ description: 勘察原版：确认引擎与版本，盘点授权范围内的资�
 2. **复用**已有工程、源文件、清单和脚本，只重做失效项。取包规则见[提取](references/extraction.md#取包)。
 3. **认引擎**：用两项独立证据确认原引擎、版本和代码后端。按[引擎与工具](references/engines.md)选工具，先用已知对象试读，在 `docs/replica/toolchain.md` 分别记资源、字段、方法体能否读到。
 4. **盘点**：覆盖授权范围内的全部本地资料，只建索引、查引用、试读样本，不批量导出。广告、分析、远程配置 SDK 和配置键都登记，商业入口写进路径表。见[盘点](references/extraction.md#盘点)。
-5. **提取**：清单和缺口齐备后逐类提取，每类核对完就交接，不等试玩或复建。新建或迁移对象索引时按[对象索引规范](references/object-index.md)校验，失败就保留旧入口并登记缺口。见[提取](references/extraction.md#提取)。
+5. 按类[提取](references/extraction.md#提取)并交接，不等试玩。新建或迁移时按[对象索引规范](references/object-index.md)校验，失败保留旧入口，缺口记在根目录 `GAP.md`。
 
 ## 交接
 

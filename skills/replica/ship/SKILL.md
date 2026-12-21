@@ -12,7 +12,7 @@ description: 从冻结的基线派生可发布的变体：写产品方案并改�
 
 ## 开始前
 
-1. 确认变体名和它依赖的发布切片。切片未冻结（没有标签或冻结记录）就停止，只有**平台适配**可以在单条路径放行后提前开始。
+1. 在根目录 `GAP.md` 查记交付风险。确认变体名和依赖切片。无标签或冻结记录就停，仅平台适配可在单条路径放行后提前开始。
 2. 读目标平台说明：[微信与抖音小游戏](references/targets/wechat-douyin.md)、[TapTap](references/targets/taptap.md)、[Android 与 iOS](references/targets/mobile-app.md)、[Steam](references/targets/steam.md)、[Web 门户](references/targets/web.md)。把该目标当前的官方限制记进 `docs/platform/<target>.md`，注明文档版本和日期。
 
 ## 四项工作

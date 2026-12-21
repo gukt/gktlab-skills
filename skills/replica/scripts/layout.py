@@ -41,7 +41,7 @@ IGNORE_SAMPLES = [
     ("data/extracted/manifest.json", True), ("data/extracted/receipt.json", False),
     ("data/captures/iphone-13/manifest.json", False),
     ("data/captures/iphone-13/screenshots/a.png", False), ("data/captures/iphone-13/clips/a.mp4", False),
-    ("docs/replica/interaction-paths.tsv", False),
+    ("GAP.md", False), ("docs/replica/interaction-paths.tsv", False),
     ("prototypes/probe/output/a.png", True), ("prototypes/probe/README.md", False),
 ]
 NEVER_TRACKED = ("data/raw", "data/local", "artifacts", ".cache", ".work", ":(glob)data/captures/*/videos/**",
@@ -50,13 +50,13 @@ NEVER_TRACKED = ("data/raw", "data/local", "artifacts", ".cache", ".work", ":(gl
                  ":(glob)game/[Ll]ibrary/**", ":(glob)game/[Tt]emp/**", "game/.godot", ":(glob)game/library/**")
 
 REQUIRED = [
-    "README.md", "AGENTS.md", "GLOSSARY.md", "docs/README.md",
+    "README.md", "AGENTS.md", "GLOSSARY.md", "GAP.md", "docs/README.md",
     "docs/replica/interaction-paths.tsv", "docs/replica/toolchain.md",
     "data", "game", "tools/README.md", "tools/tools.tsv",
 ]
 # Entries allowed directly under each directory. None means children are free.
 ALLOWED = {
-    "": {"README.md", "AGENTS.md", "GLOSSARY.md", "justfile", "docs", "data", "game", "prototypes",
+    "": {"README.md", "AGENTS.md", "GLOSSARY.md", "GAP.md", "justfile", "docs", "data", "game", "prototypes",
          "tools", "artifacts", "gallery", "package.json", "pnpm-lock.yaml", "node_modules",
          "pyproject.toml", "uv.lock", "LICENSE"},
     "docs": {"README.md", "adr", "research", "replica", "product", "platform"},
@@ -248,12 +248,16 @@ def check(root):
     for item in REQUIRED:
         if not (root / item).exists():
             issues.append(f"missing: {item}")
-    if (root / "GAP.md").exists():
-        report("misplaced", root / "GAP.md", "move to docs/replica/gaps.md")
+    if (root / "GAP.md").exists() and not (root / "GAP.md").is_file():
+        issues.append("invalid: GAP.md must be a file")
+    for name in ("gaps.md", "risks.md"):
+        misplaced = root / "docs/replica" / name
+        if misplaced.exists():
+            issues.append(f"misplaced: {rel(misplaced)} — merge unresolved items into root GAP.md")
 
     for parent, names in ALLOWED.items():
         for child in children(root / parent):
-            if child.name not in names and not (parent == "" and child.name == "GAP.md"):
+            if child.name not in names:
                 report("unregistered", child, f"not in the contract for {parent or 'root'}/; register under 例外")
 
     for child in children(root / "tools"):

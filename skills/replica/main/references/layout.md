@@ -1,21 +1,22 @@
 # 目录契约
 
-所有复刻项目共用同一套骨架，打开任何一个项目都能在同一位置找到同类东西。骨架之内，引擎相关的子结构由 agent 按需决定。
+共用项目骨架，引擎子目录按需设置。
 
-`replica init` 建骨架，`replica layout` 检查骨架、命名、例外、工具登记、TSV、通用术语、版本字段和 `.gitignore`，报错会说明怎么改。本文给出建目录时要知道的取值和含义。
+`replica init` 补齐骨架，`replica layout` 只读检查并提示修正。
 
 ## 骨架
 
-带 `*` 的必须存在，其余用到时再建，但只能建在这里列出的位置。
+标 `*` 的必建，其他按需建在指定位置。
 
 ```text
 <project>/
 ├─ README.md *  AGENTS.md *  GLOSSARY.md *  justfile  .gitignore
+├─ GAP.md *             项目待办、缺口和待核实风险的唯一清单
 ├─ docs/
 │  ├─ README.md *        文档导航，含"例外"一节
 │  ├─ adr/               决策：范围、引擎、授权、例外、冻结（NNNN-<topic>.md）
 │  ├─ research/          原版调研与机制分析
-│  ├─ replica/ *         interaction-paths.tsv 与 .md、toolchain.md、gaps.md
+│  ├─ replica/ *         interaction-paths.tsv 与 .md、toolchain.md
 │  ├─ product/           产品方案，<variant>.md
 │  └─ platform/          分发目标的约束与交付记录，<target>.md
 ├─ data/ *               原版资料，只读
@@ -39,7 +40,7 @@
 └─ .work/<task>/         一次性或跨会话的临时文件
 ```
 
-- 缺口只留未解决项，写问题、影响、复验条件，复验通过就删。
+- 现有项目把分散的缺口和 ADR 中未决风险合并到根目录 `GAP.md`，更新链接。已定决策留在 ADR。
 - 以点开头的目录不受检查，但项目自己的临时文件只放 `.cache/` 和 `.work/`。
 - 不在骨架里的目录，在 `docs/README.md` 的"例外"一节登记一行再建，如 ``- `artifacts/prepared/` — 图鉴切图，由 tools/gallery 生成``。
 

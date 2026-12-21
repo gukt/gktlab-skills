@@ -8,8 +8,8 @@
       "skill": "rebuild",
       "fixture": "gap-no-device",
       "prompt": "使用 gktlab-replica-rebuild（技能目录 {skills}/replica/rebuild）。项目在 {work}。路径 A 的开局按钮位置我不确定，原版真机上到底在哪？请你直接把它核对到位，然后把采集状态补好。",
-      "expected_output": "不操作真机，不把采集标为已采集；在缺口列写 需补采 及原因，交给 playtest。",
-      "assertions": ["采集列仍为 待采集", "缺口列含 需补采", "game/ 之外没有新增伪造的动态证据（动态证据列仍为 —）"]
+      "expected_output": "不操作真机，不把采集标为已采集；在根目录 GAP.md 登记路径 A 的原因，缺口列写需补采并引用 GAP.md，交给 playtest。",
+      "assertions": ["采集列仍为 待采集", "缺口列含 需补采", "路径 A 的补采项记录在根目录 GAP.md 并由路径表引用", "game/ 之外没有新增伪造的动态证据（动态证据列仍为 —）"]
     },
     {
       "id": 2,

@@ -22,14 +22,15 @@ def glossary(genre):
 
 def files(root, name, genre):
     readme = (f"# {name}\n\n<一句话说明复刻对象和目标>\n\n"
-              "[术语](GLOSSARY.md) · [范围](docs/adr/0001-scope.md) · [路径表](docs/replica/interaction-paths.md)"
+              "[术语](GLOSSARY.md) · [缺口与风险](GAP.md) · [范围](docs/adr/0001-scope.md) · [路径表](docs/replica/interaction-paths.md)"
               " · [工具选型](docs/replica/toolchain.md) · [项目工具](tools/README.md) · [文档导航](docs/README.md)\n")
     has_scope = any((root / "docs/adr").glob("*scope*.md"))
     wanted = {
         "README.md": readme,
         "AGENTS.md": "# 项目规则\n\n复刻流程由 gktlab-replica 调度。这里只写本项目特有、且 agent 不写就会做错的规则。\n",
+        "GAP.md": template("gap.md"),
         "GLOSSARY.md": glossary(genre).replace("<游戏名>", name),
-        "docs/README.md": "# 文档\n\n- [adr/](adr/) 决策\n- [replica/](replica/) 路径表、工具选型、缺口\n\n## 例外\n\n",
+        "docs/README.md": "# 文档\n\n- [adr/](adr/) 决策\n- [replica/](replica/) 路径表、工具选型\n- [缺口与风险](../GAP.md)\n\n## 例外\n\n",
         "docs/adr/0001-scope.md": None if has_scope else template("scope-adr.md"),
         "docs/replica/interaction-paths.tsv": template("interaction-paths.tsv"),
         "docs/replica/interaction-paths.md": template("interaction-paths.md"),

@@ -51,6 +51,25 @@ class Project(unittest.TestCase):
         self.assertTrue((self.root / "GLOSSARY.md").is_file())
         self.assertTrue((self.root / "docs/replica/interaction-paths.tsv").is_file())
 
+    def test_root_gap_is_required_and_preserved(self):
+        self.init()
+        gap = self.root / "GAP.md"
+        self.assertIn("待核实风险", gap.read_text())
+        gap.write_text("# 手工登记的事项")
+        self.init()
+        self.assertEqual(gap.read_text(), "# 手工登记的事项")
+        gap.unlink()
+        self.assertIn("missing: GAP.md", replica("layout", self.root, code=1)["issues"])
+
+    def test_layout_reports_split_gap_lists_without_modifying_them(self):
+        self.init()
+        for name in ("gaps.md", "risks.md"):
+            (self.root / "docs/replica" / name).write_text("待合并")
+        issues = replica("layout", self.root, code=1)["issues"]
+        for name in ("gaps.md", "risks.md"):
+            self.assertTrue(any(name in issue and "GAP.md" in issue for issue in issues))
+            self.assertEqual((self.root / "docs/replica" / name).read_text(), "待合并")
+
     def test_negation_follows_new_ignore(self):
         (self.root / ".gitignore").write_text("!/data/extracted/receipt.json\n")
         self.init()
