@@ -102,7 +102,7 @@ ALLOWED = {
                               "materials", "shaders", "scenes", "prefabs", "scripts", "config", "localization"},
     "artifacts": {"README.md", "builds", "checks", "comparison", "levels", "art"},
 }
-TOOL_PURPOSES = ("survey", "extract", "reverse", "capture", "mechanics", "level", "build", "check",
+TOOL_PURPOSES = ("original", "survey", "extract", "reverse", "capture", "mechanics", "level", "build", "check",
                  "compare", "gallery", "art", "platform", "deploy", "shared")
 PURPOSE = re.compile(rf"(?:{'|'.join(TOOL_PURPOSES)})(?:-{KEBAB})?")
 TOOL_FILES = {"README.md", "registry.tsv", "tools.tsv", "package.json", "pnpm-lock.yaml"}

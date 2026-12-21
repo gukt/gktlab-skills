@@ -52,6 +52,7 @@ class Project(unittest.TestCase):
             "original/baseline.json": '{"version":"1.2"}',
             "original/extracted/1.2/receipt.json": '{"app_version":"1.2 (45)"}',
             "original/captures/1.2/iphone-13/manifest.json": '[{"build":"45"}]',
+            "tools/original/capture/scenes.py": "",
             "art/docs/README.md": "art", "art/gallery/web/main.ts": "", "levels/tools/atlas/export.py": "",
             "art/gallery/server/run.py": "", "prototypes/stats/README.md": "prototype",
         }.items():
@@ -59,7 +60,7 @@ class Project(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
         with (self.root / "tools/registry.tsv").open("a") as table:
-            table.write("../levels/tools/atlas/export.py\n../art/gallery/server/run.py\n")
+            table.write("original/capture/scenes.py\n../levels/tools/atlas/export.py\n../art/gallery/server/run.py\n")
         result = replica("layout", self.root)
         self.assertEqual(result["versions"], {"extracted": "1.2 (45)", "captures": {"iphone-13": ["45"]}})
         (self.root / "original/baseline.json").write_text('{"version":"../bad"}')
