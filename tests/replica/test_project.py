@@ -52,7 +52,7 @@ class Project(unittest.TestCase):
             "original/baseline.json": '{"version":"1.2"}',
             "original/extracted/1.2/receipt.json": '{"app_version":"1.2 (45)"}',
             "original/captures/1.2/iphone-13/manifest.json": '[{"build":"45"}]',
-            "art/gallery/web/main.ts": "", "levels/tools/atlas/export.py": "",
+            "art/docs/README.md": "art", "art/gallery/web/main.ts": "", "levels/tools/atlas/export.py": "",
             "art/gallery/server/run.py": "", "prototypes/stats/README.md": "prototype",
         }.items():
             path = self.root / rel

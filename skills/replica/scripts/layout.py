@@ -91,7 +91,7 @@ ALLOWED = {
          "pyproject.toml", "uv.lock", "LICENSE"},
     "docs": {"README.md", "adr", "research", "replica", "product", "platform"},
     "original": {"README.md", "baseline.json", "raw", "extracted", "captures", "annotations"},
-    "art": {"README.md", "gallery", "studio", "pipeline"},
+    "art": {"README.md", "docs", "gallery", "studio", "pipeline"},
     "art/gallery": {"README.md", "web", "server", "tests"},
     "levels": {"README.md", "tools", "workbench", "docs", "baselines"},
     "levels/tools": {"solve", "verify", "evaluate", "design", "research", "atlas"},

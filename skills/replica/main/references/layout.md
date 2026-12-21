@@ -11,7 +11,7 @@
 - 根目录可放 justfile、.gitignore。docs/ 下 adr/ 存编号决策，research/ 存调研，product/ 和 platform/ 按产品和平台记录。
 - original/ 下 raw/<version>/ 存原包及 manifest.json，extracted/ 和 captures/ 见下。annotations/ 存人工标注。
 - levels/ 下 tools/ 按 solve、verify、evaluate、design、research、atlas 分工，workbench/ 放应用，baselines/ 放固定基线，docs/ 放方案。
-- art/gallery/ 含 web/、server/、tests/ 和 README.md。
+- art/docs/ 放美术调研和规范。art/gallery/ 含 web/、server/、tests/ 和 README.md。
 - artifacts/ 下 builds/<variant>/ 放构建，checks/<batch>/ 放回执，comparison/<batch>/ 放对比，levels/ 放关卡成果，art/<skin>/ 放换皮素材。
 - .cache/ 放缓存，.work/<task>/ 放临时材料。
 
