@@ -4,7 +4,7 @@
 
 ## 骨架
 
-必建 README.md、AGENTS.md、GLOSSARY.md、GAP.md（唯一缺口与风险清单）、game/、original/、tools/{README.md,tools.tsv}、docs/{README.md,replica/}。replica/ 含 interaction-paths.tsv、interaction-paths.md、toolchain.md。
+必建 README.md、AGENTS.md、GLOSSARY.md、GAP.md（唯一缺口与风险清单）、game/、original/、tools/{README.md,registry.tsv}、docs/{README.md,replica/}。replica/ 含 interaction-paths.tsv、interaction-paths.md、toolchain.md。
 
 其余按需建。
 
@@ -85,7 +85,7 @@ original/captures/<version>/<device>/
 
 登记表第一列相对 `tools/`。关卡工具和工作台使用 `../levels/`，图鉴服务与测试使用 `../art/gallery/`。图鉴网页不逐文件登记。
 
-- 先查 `tools/README.md` 复用。通用脚本放 `tools/<purpose>/` 并在 `tools.tsv` 登记，命令从项目根运行。退役前用相同输入验证替代结果，在 `tools/README.md` 的"已退役"记原路径和替代入口。
+- 先查 `tools/README.md` 复用。通用脚本放 `tools/<purpose>/` 并在 `registry.tsv` 登记，命令从项目根运行。退役前用相同输入验证替代结果，在 `tools/README.md` 的"已退役"记原路径和替代入口。
 - `prototypes/<name>/` 自带 `README.md`，按需建 `game/`、`tools/`、`output/`，从 `original/` 只读引用。README 写用途、运行方法、结果、限制、状态和退出条件，并记所用 `original/` 的版本。源码和 README 进 Git，`output/`、`.work/` 和引擎缓存不进。原型不登记，正式脚本不得依赖原型。
 - 清理原型前确认没有引用、已停掉它的进程和录制、唯一材料已归档，预览删除清单，并在 `docs/replica/` 留一份收尾记录。
 

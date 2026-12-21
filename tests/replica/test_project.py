@@ -58,7 +58,7 @@ class Project(unittest.TestCase):
             path = self.root / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
-        with (self.root / "tools/tools.tsv").open("a") as table:
+        with (self.root / "tools/registry.tsv").open("a") as table:
             table.write("../levels/tools/atlas/export.py\n../art/gallery/server/run.py\n")
         result = replica("layout", self.root)
         self.assertEqual(result["versions"], {"extracted": "1.2 (45)", "captures": {"iphone-13": ["45"]}})
@@ -97,9 +97,20 @@ class Project(unittest.TestCase):
         lines = (self.root / ".gitignore").read_text().splitlines()
         self.assertGreater(lines.index("!/data/extracted/receipt.json", 1), lines.index("/data/extracted/*"))
 
+    def test_single_registry(self):
+        self.init()
+        current = self.root / "tools/registry.tsv"
+        previous = self.root / "tools/tools.tsv"
+        self.assertIn("(registry.tsv)", (self.root / "tools/README.md").read_text())
+        current.rename(previous)
+        self.assertEqual(self.init()["issues"], [])
+        self.assertFalse(current.exists())
+        current.write_bytes(previous.read_bytes())
+        self.assertIn("duplicate registries", str(replica("layout", self.root, code=1)["issues"]))
+
     def test_bom_tools_table(self):
         self.init()
-        table = self.root / "tools/tools.tsv"
+        table = self.root / "tools/registry.tsv"
         table.write_text("\ufeff" + table.read_text())
         self.assertEqual(replica("layout", self.root)["issues"], [])
 
@@ -129,7 +140,7 @@ class Project(unittest.TestCase):
         (self.root / "data/captures/emu-android/f.txt").write_text("x")
         (self.root / "prototypes/probe").mkdir(parents=True)
         (self.root / "prototypes/probe/f.txt").write_text("x")
-        (self.root / "tools/tools.tsv").write_text("工具\t状态\n")
+        (self.root / "tools/registry.tsv").write_text("工具\t状态\n")
         (self.root / ".gitignore").write_text("")
         (self.root / "data/raw").mkdir()
         (self.root / "data/raw/a.apk").write_text("x")

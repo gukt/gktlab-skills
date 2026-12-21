@@ -27,6 +27,7 @@ def files(root, name, genre):
               " · [工具选型](docs/replica/toolchain.md) · [项目工具](tools/README.md) · [文档导航](docs/README.md)\n")
     has_scope = any((root / "docs/adr").glob("*scope*.md"))
     source = "data" if original.legacy(root) else "original"
+    registry = layout.registry(root).name
     wanted = {
         "README.md": readme,
         "AGENTS.md": "# 项目规则\n\n复刻流程由 gktlab-replica 调度。这里只写本项目特有、且 agent 不写就会做错的规则。\n",
@@ -38,8 +39,8 @@ def files(root, name, genre):
         "docs/replica/interaction-paths.md": template("interaction-paths.md"),
         "docs/replica/toolchain.md": template("toolchain.md"),
         f"{source}/README.md": template("original.md") if source == "original" else "# 原版资料\n\n只读。版本见 `extracted/receipt.json` 的 `app_version`。\n",
-        "tools/README.md": "# 项目工具\n\n登记表见 [tools.tsv](tools.tsv)。通用脚本放 `tools/<purpose>/`。登记路径相对 `tools/`，领域工具使用 `../levels/` 和 `../art/`，原型不登记。\n\n## 已退役\n\n",
-        "tools/tools.tsv": "\t".join(layout.TOOL_COLUMNS) + "\n",
+        "tools/README.md": f"# 项目工具\n\n登记表见 [{registry}]({registry})。通用脚本放 `tools/<purpose>/`。登记路径相对 `tools/`，领域工具使用 `../levels/` 和 `../art/`，原型不登记。\n\n## 已退役\n\n",
+        f"tools/{registry}": "\t".join(layout.TOOL_COLUMNS) + "\n",
     }
     return {k: v for k, v in wanted.items() if v is not None and not (root / k).exists()}
 

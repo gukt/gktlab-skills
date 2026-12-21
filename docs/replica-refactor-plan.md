@@ -14,7 +14,7 @@
 | 回执 | 按批次或任务写一份,不再每次执行一份 |
 | 原型 | 保留规则,缩成一页,设为可选 |
 | `task.json` | 取消独立文件,状态和退出条件写进原型 `README.md` |
-| 工具登记 `tools.tsv` | 保留 |
+| 工具登记 `registry.tsv` | 保留 |
 | 技能合并 | 轻度:14 个合并为 11 个 |
 | 脚本 | 瘦身:只留真在用的 |
 
@@ -186,7 +186,7 @@ TSV/CSV 引号规则、ICC/sRGB 常识、ffmpeg/ffprobe 用法、`git init/check
 | `paths inspect`、`paths update`(基础字段读写、文件锁) | 四个项目都在用路径表 |
 | `setup inspect/plan/apply` | 立项 |
 | `check_object_index.py` | 对象索引校验,`art-studio` 依赖(**待核实**) |
-| `check_tools.py` | 配合保留的 `tools.tsv` |
+| `check_tools.py` | 配合保留的 `registry.tsv` |
 | `check_capture_manifest.py`、`probe_media.py`、`suggest_trim.py` | playtest 脚本 |
 | `records`(evidence/gallery/asset) | **待核实 art-studio 是否调用**,再定去留 |
 

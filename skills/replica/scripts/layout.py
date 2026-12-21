@@ -82,7 +82,7 @@ def ignore_rules(root):
 REQUIRED = [
     "README.md", "AGENTS.md", "GLOSSARY.md", "GAP.md", "docs/README.md",
     "docs/replica/interaction-paths.tsv", "docs/replica/toolchain.md",
-    "game", "tools/README.md", "tools/tools.tsv",
+    "game", "tools/README.md",
 ]
 # Entries allowed directly under each directory. None means children are free.
 ALLOWED = {
@@ -105,7 +105,7 @@ ALLOWED = {
 TOOL_PURPOSES = ("survey", "extract", "reverse", "capture", "mechanics", "level", "build", "check",
                  "compare", "gallery", "art", "platform", "deploy", "shared")
 PURPOSE = re.compile(rf"(?:{'|'.join(TOOL_PURPOSES)})(?:-{KEBAB})?")
-TOOL_FILES = {"README.md", "tools.tsv", "package.json", "pnpm-lock.yaml"}
+TOOL_FILES = {"README.md", "registry.tsv", "tools.tsv", "package.json", "pnpm-lock.yaml"}
 SKIP = {"__pycache__", "node_modules"}
 # Generated or vendored trees inside tools/: virtualenvs, build outputs.
 GENERATED = SKIP | {"obj", "bin", "build", "dist", "target", "site-packages"}
@@ -189,14 +189,18 @@ def core_terms():
     return re.findall(r"^\*\*([^*（(]+)", text, re.MULTILINE)
 
 
-def tool_header(root):
-    table = root / "tools/tools.tsv"
+def registry(root):
+    current = root / "tools/registry.tsv"
+    previous = root / "tools/tools.tsv"
+    return previous if previous.is_file() and not current.exists() else current
+
+
+def tool_header(table):
     lines = table.read_text(encoding="utf-8-sig", errors="replace").splitlines() if table.is_file() else []
     return lines[0].split("\t") if lines else []
 
 
-def registered_tools(root):
-    table = root / "tools/tools.tsv"
+def registered_tools(table):
     if not table.is_file():
         return set()
     rows = csv.reader(table.read_text(encoding="utf-8-sig", errors="replace").splitlines(), delimiter="\t")
@@ -301,7 +305,10 @@ def check(root):
             issues.append(f"version: missing original/extracted/{version}")
     extracted = base / "extracted" / (version or "")
     captures = base / "captures" / (version or "")
-    for item in [*REQUIRED, base.name if legacy else "original/README.md"]:
+    table = registry(root)
+    if table.name == "registry.tsv" and (root / "tools/tools.tsv").is_file():
+        issues.append("tool: merge duplicate registries into tools/registry.tsv")
+    for item in [*REQUIRED, rel(table), base.name if legacy else "original/README.md"]:
         if not (root / item).exists():
             issues.append(f"missing: {item}")
     if (root / "GAP.md").exists() and not (root / "GAP.md").is_file():
@@ -379,21 +386,22 @@ def check(root):
         if SKILL_REFS.search(path.read_text(encoding="utf-8", errors="ignore")):
             report("skill-ref", path, "projects must not reference skill folders; copy the script into tools/")
 
-    lacking = [c for c in TOOL_COLUMNS if (root / "tools/tools.tsv").is_file() and c not in tool_header(root)]
+    header = tool_header(table)
+    lacking = [c for c in TOOL_COLUMNS if table.is_file() and c not in header]
     if lacking:
-        issues.append(f"tool: tools/tools.tsv lacks columns {lacking}")
-    registered = registered_tools(root)
+        issues.append(f"tool: {rel(table)} lacks columns {lacking}")
+    registered = registered_tools(table)
     for path in sorted(scripts):
         if generated(path, root) or not path.is_file() or path.suffix not in SCRIPTS:
             continue
         r = rel(path).removeprefix("tools/") if rel(path).startswith("tools/") else "../" + rel(path)
         if r not in registered and not any(r.startswith(e.rstrip("/") + "/") for e in registered):
-            report("tool", path, "register it in tools/tools.tsv (a folder entry like level/ covers its files)")
+            report("tool", path, f"register it in {rel(table)} (a folder entry like level/ covers its files)")
     for entry in sorted(registered):
         if not any((root / "tools" / entry).resolve().is_relative_to(root / place) for place in tool_dirs):
             issues.append(f"tool: outside registered tool directories: {entry}")
         elif not (root / "tools" / entry).exists():
-            issues.append(f"tool: tools/tools.tsv lists {entry}, which does not exist")
+            issues.append(f"tool: {rel(table)} lists {entry}, which does not exist")
 
     for place in AUTHORED:
         for path in sorted((root / place).rglob("*.csv")):
