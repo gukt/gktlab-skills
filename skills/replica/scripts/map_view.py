@@ -18,7 +18,7 @@ import check_map  # noqa: E402
 
 SHAPES = {"弹窗": '("{}")', "入口": '{{{{"{}"}}}}', "公共组件": '[["{}"]]', "常驻": '[["{}"]]', "提示": '("{}")'}
 GAP_TITLES = {
-    "orphan_pages": "孤儿页面（有页面没入口）",
+    "orphan_pages": "有页面但没入口",
     "unknown_origin_links": "起点未知的链接",
     "unknown_conditions": "条件未查明",
     "unused_conditions": "未被引用的条件",
@@ -149,7 +149,7 @@ def render(model, result):
     systems = sorted({p.split(".")[0] for p in pages})
     out = ["<!-- 自动生成，勿手改：replica map status <项目> --write -->", "# 复刻进度", "",
            f"生成日期 {datetime.date.today().isoformat()}。通：能进能出、功能可用。对：逻辑和条件已核对。"
-           "像：已对照原版画面。分母不含忽略页面。", "",
+           "像：已对照原版画面。总数不含忽略的页面。", "",
            "| 系统 | 通 | 对 | 像 | 忽略 | 页面待核实 |", "|---|---:|---:|---:|---:|---:|"]
 
     def cells(ids):
@@ -170,12 +170,12 @@ def render(model, result):
         shown = "、".join(f"`{i}`" for i in items[:8]) + (f" 等 {len(items)} 项" if len(items) > 8 else "")
         out.append(f"- **{GAP_TITLES.get(key, key)}**（{len(items)}）：{shown}")
     out += ["", "## 下一批可开工的页面", "",
-            "依赖和入口都已通的页面。同一系统内按顺序串行，不同系统可以并行。公共组件排在前面。", ""]
+            "依赖和入口都已通的页面。同一系统按顺序一个个做，不同系统可以同时做。公共组件排在前面。", ""]
     queue = next_tasks(model)
     if not queue:
         out.append("没有可开工的页面。")
     else:
-        out += ["| 系统 | 并行首项 | 其后（串行） | 认领 |", "|---|---|---|---|"]
+        out += ["| 系统 | 先做 | 接着做 | 谁在做 |", "|---|---|---|---|"]
         for s, items in queue.items():
             first, rest = items[0], items[1:4]
             out.append(f"| {s} | `{first[0]}` | {'、'.join(f'`{p}`' for p, _ in rest) or '—'}"

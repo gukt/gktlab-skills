@@ -1,8 +1,10 @@
 # 原版对象索引 v1
 
-适用于[提取](extraction.md#提取)。一个目录对应一个构建，文件归游戏仓库，消费者可以随时重建查询缓存。新项目用 `original/<version>/extracted/`。已有读者的项目先在 `.work/gallery-v1/<batch>/` 演练，保留旧入口。
+对象索引是一份“原版里有哪些对象、谁引用了谁”的清单，在[提取](extraction.md#提取)时生成。一个目录对应一个版本的构建，文件放在游戏仓库里，读它的工具可以随时重建自己的缓存。
 
-字段类型、取值、路径格式和哈希由校验器逐项检查，这里只写它查不到的规则。省略 `--index` 时读项目的正式目录，失败以非零状态退出。
+新项目放 `original/<version>/extracted/`。已经有工具在读旧索引的项目，先生成到 `.work/gallery-v1/<batch>/` 试一遍，旧的继续用。
+
+字段类型、取值、路径格式和哈希由校验命令逐项检查，下面只写它查不出来的规则。不带 `--index` 时检查项目的正式目录，失败时退出码非 0。
 
 ```sh
 replica index check <project> --index <staging-dir>
@@ -12,10 +14,10 @@ replica index check <project> --index <staging-dir>
 
 | 文件 | 内容 |
 |---|---|
-| `manifest.json` | `index_version: 1`、`app_version`，`indexes` 登记三个索引文件的大小和 sha256，`entries` 登记每个输出文件 |
+| `manifest.json` | `index_version: 1`、`app_version`；`indexes` 记另外三个文件的大小和 sha256；`entries` 记每个导出文件 |
 | `objects.jsonl` | 每行一个对象 |
 | `references.tsv` | 对象之间的引用，列为 `source_id`、`target_id`、`field`、`occurrences`、`evidence` |
-| `receipt.json` | `app_version`、`inputs`（输入到 SHA-256）、`tools`（工具到版本）、`counts` |
+| `receipt.json` | `app_version`、`inputs`（输入文件及其 SHA-256）、`tools`（工具及版本）、`counts` |
 
 ```jsonl
 {"id":"A-1","name":"Coin","type":"Sprite","category":"images","source_file":"Data/resources.assets","object_id":"9223372036854775807","decode_status":"ok","outputs":[{"role":"preview","path":"original/1/extracted/assets/images/coin.png"}]}
@@ -27,18 +29,24 @@ source_id	target_id	field	occurrences	evidence
 A-1	N-2		1	static
 ```
 
-## 发布
+## 发布新索引
 
-在新目录写完数据和回执，最后生成清单。校验通过后，再核对旧 ID、引用、失败项、可见集合和输入指纹，然后整目录切换，保留可回退的快照。中间文件、残缺清单和未验收的结果不供正式查询。失败就保留旧入口并登记缺口。`inputs` 里的外部输入指纹由提取工具自己复核。
+1. 在新目录里写好数据和回执，**最后**写清单。
+2. 跑校验。
+3. 通过后核对：旧 ID、引用、失败项、查得到的对象范围、输入文件的哈希。
+4. 整个目录换过去，旧目录留着备回退。
+
+半成品、残缺清单、没验收的结果不给正式查询用。失败就继续用旧的，并记下缺口。`inputs` 里那些仓库外的输入文件，哈希由提取工具自己复核。
 
 ## 对象与引用
 
-- ID 在构建内唯一且稳定，迁移时保留旧 ID。新 ID 取自容器、序列化文件和原始对象号组成的键。不要按展示名、行号或文件哈希合并对象。
-- `object_id` 始终按原始文本传字符串，不先转成浮点数，否则大整数会丢精度。
-- 无输出的对象写明原因。历史失败项、回执里的失败原因和缺口都保留，不删。
-- 引用两端用对象 ID。不同字段、不同恢复来源和重复的边都保留。目标未知时写进回执的缺口，保留原始定位和原因，不编造目标。反向引用由正向表生成。
-- 迁移时按对象对照原来的入边和出边，分列行数、唯一对象对和已知出现次数。
+- ID 在一个构建内唯一且固定，迁移时沿用旧 ID。新 ID 由“容器 + 序列化文件 + 原始对象号”组成。不要按显示名、行号或文件哈希把对象合并。
+- `object_id` 一律当字符串传，不要先转成数字，否则大整数会丢精度。
+- 没有导出结果的对象写明原因。以前的失败项、失败原因和缺口都保留。
+- 引用两端用对象 ID。字段不同、恢复来源不同、重复出现的引用都保留。目标不知道是谁时，在回执里记缺口，写下原始位置和原因，不要编一个目标。反向引用从这张表推出来，不单独存。
+- 迁移时逐个对象核对原来的引入和引出关系，分别列出行数、不重复的对象对、已知出现次数。
 
 ## 页面用途
 
-可选的 `original/annotations/usage.tsv`，列为 `build`、`asset_id`、`scene`、`evidence`、`confidence`、`source_path`。静态引用、页面推测和实机观察分开记。人工标注单独保存，跨构建使用前先核对对象身份。
+可选文件 `original/annotations/usage.tsv`，列为 `build`、`asset_id`、`scene`、`evidence`、`confidence`、`source_path`。记某个资源用在哪。
+静态引用查到的、根据页面推测的、真机看到的分开记。人工标注单独保存，拿到别的构建上用之前先确认是同一个对象。

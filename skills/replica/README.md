@@ -1,104 +1,123 @@
 # 游戏复刻
 
-把一款原版游戏复刻成内部验证用的**基线**，再派生出可发布的**变体**（如 `iaa-wechat`、`premium-steam`）。所有工作从 [gktlab-replica](./main/SKILL.md) 开始。
+这组技能帮你把一款现成的游戏（**原版**）重做一遍。先做一个尽量一模一样、只在内部用的版本（**基线**），再从它改出能发布的版本（**变体**），比如带广告的微信小游戏 `iaa-wechat`、买断制的 `premium-steam`。
 
-下面先看总图，再看各阶段。图给人看，步骤以各 `SKILL.md` 为准。
+从 [gktlab-replica](./main/SKILL.md) 开始就行，它会告诉你下一步是什么。
 
-## 总图
+本页给人看。agent 干活时以各个 `SKILL.md` 为准。
+
+## 全流程
 
 ```mermaid
 flowchart LR
-  A[① 立项] -->|目录、术语| B[② extract]
-  B -->|素材、代码线索、页面清单| C{③ 定范围}
-  C -->|忽略清单| D[④ rebuild]
-  D -->|通、对、像| E[⑤ 冻结]
-  E -->|基线标签| F[⑥ variant]
-  P[capture 随时可开] -.原版画面.-> D
-  D -.缺口单.-> P
+  A[① 立项] --> B[② 提取 extract]
+  B --> C{③ 定范围}
+  C --> D[④ 重建 rebuild]
+  D --> E[⑤ 冻结]
+  E --> F[⑥ 派生版本 variant]
+  P[试玩采集 capture<br/>随时可开] -.原版截图和录像.-> D
+  D -.还缺哪些画面.-> P
 ```
 
-| 阶段 | 技能 |
-|---|---|
-| ①③⑤ | [gktlab-replica](./main/SKILL.md) |
-| ② | [gktlab-replica-extract](./extract/SKILL.md) |
-| ④ | [gktlab-replica-rebuild](./rebuild/SKILL.md) |
-| ⑥ | [gktlab-replica-variant](./variant/SKILL.md) |
-| 随时 | [gktlab-replica-capture](./capture/SKILL.md) |
+| 阶段 | 做什么 | 做完你手里有什么 | 技能 |
+|---|---|---|---|
+| ① 立项 | 建目录，定引擎 | 项目骨架 | [gktlab-replica](./main/SKILL.md) |
+| ② 提取 | 从安装包里拿素材和数据 | 素材、关卡、全部页面的清单 | [gktlab-replica-extract](./extract/SKILL.md) |
+| ③ 定范围 | 你决定哪些不做 | 忽略清单 | [gktlab-replica](./main/SKILL.md) |
+| ④ 重建 | 在引擎里把游戏做出来 | 可玩的基线 | [gktlab-replica-rebuild](./rebuild/SKILL.md) |
+| ⑤ 冻结 | 给做好的基线打标记 | 一个 Git 标签 | [gktlab-replica](./main/SKILL.md) |
+| ⑥ 派生版本 | 改商业模式、换皮、上平台 | 可提审的安装包 | [gktlab-replica-variant](./variant/SKILL.md) |
+| 随时 | 玩原版，截图录像 | 对照用的画面 | [gktlab-replica-capture](./capture/SKILL.md) |
 
-## ① 立项
+## 需要你亲自做的事
+
+- **定范围**：回答几张选择题，决定哪些系统不做。
+- **试玩**：想玩就随时开一个试玩会话；agent 缺画面时也会问你。
+- **授权**：取安装包、用原版素材、上传和发布，都要你点头。
+- **提交审核**：agent 准备好材料后停下，由你提交。
+
+## 各阶段里面怎么走
+
+### ① 立项
 
 ```mermaid
 flowchart LR
-  A[读现状] --> B[replica init 补骨架] --> C[术语表] --> D[定引擎与范围 ADR]
+  A[看项目现状] --> B[replica init 补目录] --> C[术语表] --> D[定引擎和范围]
 ```
 
-## ② extract
+### ② 提取
 
 ```mermaid
 flowchart LR
-  A[取包记版本] --> B[认引擎] --> C[盘点]
-  C --> D[页面清单<br/>资源与代码调用点对账]
-  C --> E[提取素材、关卡、配置、代码结构]
+  A[取安装包、记版本] --> B[认出引擎] --> C[清点里面有什么]
+  C --> D[列出全部页面]
+  C --> E[导出素材、关卡、配置、代码结构]
 ```
 
-## ③ 定范围
+### ③ 定范围
 
 ```mermaid
 flowchart LR
-  A[按系统出提问卡片] --> B{用户选择} -->|忽略| C[记忽略清单]
-  B -->|默认| D[进入分母]
+  A[每个系统一道选择题] --> B{你怎么选}
+  B -->|忽略| C[记进忽略清单]
+  B -->|没选| D[照做]
 ```
 
 见[范围问卷](./main/references/scope.md)。
 
-## ④ rebuild
+### ④ 重建
 
 ```mermaid
 flowchart LR
-  A[样板<br/>一条路径通对像] --> B[铺开<br/>全部页面通和对] --> C[精修<br/>按频率做到像]
-  A & B & C -.缺原版画面.-> G[写需补采]
+  A[样板<br/>一条路线做到位] --> B[铺开<br/>所有页面能用且逻辑对] --> C[精修<br/>常见页面先做像]
+  A & B & C -.缺原版画面.-> G[记下要补拍什么]
 ```
 
-## ⑤ 冻结
+### ⑤ 冻结
 
 ```mermaid
 flowchart LR
-  A[关卡、数量、串联路径人工核对] --> B[replica freeze 预览] --> C{无问题} -->|--apply| D[记 ADR、提交、打标签]
+  A[人工走一遍关键流程] --> B[replica freeze 预览] --> C{没问题} -->|--apply 预览值| D[提交并打标签]
 ```
 
-## ⑥ variant
+### ⑥ 派生版本
 
 ```mermaid
 flowchart LR
-  A[定变体名] --> B[产品方案]
+  A[起版本名] --> B[产品方案]
   A --> C[换皮]
-  A --> D[平台适配]
-  B & C & D --> E[构建] --> F[真机验证] --> G[/停下，用户提交/]
+  A --> D[适配平台]
+  B & C & D --> E[构建] --> F[真机验证] --> G[/停下，等你提交/]
 ```
 
-## capture
+支持微信与抖音小游戏、TapTap、Android 与 iOS、Steam、Web 门户，说明在 [variant/references/targets/](./variant/references/targets/)。
+
+### 试玩采集
 
 ```mermaid
 flowchart LR
-  U[用户拉起] --> F[自由试玩<br/>核心玩法 20–50 关]
-  A[agent 缺口单] --> T[定向补采]
-  F & T --> M[截图、录像、清单] --> L[归位到页面清单]
+  U[你发起] --> F[自由试玩<br/>玩 20–50 关]
+  A[agent 列出缺什么] --> T[只补拍这些]
+  F & T --> M[截图和录像] --> L[对应到页面清单]
 ```
 
 ## 进度怎么看
 
-每个页面三个状态：**通**（能进能出）、**对**（逻辑已核对）、**像**（已对照原版画面）。
-`replica map status <项目> --write` 生成 `docs/replica/STATUS.md`，按系统列分子分母。见[页面清单与进度](./main/references/progress.md)。
+每个页面看三件事：
+
+- **通**：进得去、出得来，功能能用。
+- **对**：规则和原版核对过。
+- **像**：画面和动效跟原版对照过。
+
+运行 `replica map status <项目> --write`，会生成 `docs/replica/STATUS.md`，按系统列出做完多少、一共多少。细节见[页面清单与进度](./main/references/progress.md)。
 
 ## 参考
 
-[目录](./main/references/layout.md) · [术语模板](./main/templates/glossary.md) · [页面结构](./schema/README.md) · [证据与授权](./main/references/evidence.md)
+[目录结构](./main/references/layout.md) · [术语表模板](./main/templates/glossary.md) · [页面清单的字段](./schema/README.md) · [证据与授权](./main/references/evidence.md)
 
-支持的目标平台：微信与抖音小游戏、TapTap、Android 与 iOS、Steam、Web 门户。见 [variant/references/targets/](./variant/references/targets/)。
+## 维护这组技能
 
-## 代码与维护
-
-代码全在 [scripts/](./scripts/)，只通过 `replica` 命令调用，`scripts/sync-skills.sh` 把它链接到 `~/.local/bin/replica`。
+代码都在 [scripts/](./scripts/)，只通过 `replica` 命令调用。`scripts/sync-skills.sh` 会把它链接到 `~/.local/bin/replica`。改完跑：
 
 ```sh
 python3 -B scripts/lint-skills.py

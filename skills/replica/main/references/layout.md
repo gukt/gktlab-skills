@@ -1,58 +1,58 @@
 # 目录
 
-树说明东西放哪。`replica init` 补缺，没有检查脚本，放置由 agent 遵守。
+东西放哪，看下面这棵树。`replica init` 会补齐缺的部分。放得对不对靠 agent 自觉，没有脚本检查。
 
 ```text
 <project>/
 ├─ README.md  AGENTS.md  GLOSSARY.md  GAP.md
-├─ game/                  复刻工程
-├─ original/              原版资料，只读、只增
+├─ game/                  复刻版的引擎工程
+├─ original/              原版资料，只增加，不改不删
 │  └─ <version>/
-│     ├─ raw/             原包和 manifest.json
-│     ├─ extracted/       提取物
-│     └─ captures/<device>/  试玩截图和录像
+│     ├─ raw/             原版安装包和 manifest.json
+│     ├─ extracted/       从包里导出的东西
+│     └─ captures/<device>/  试玩时的截图和录像
 ├─ tools/                 用过两次以上的工具
 ├─ docs/
-│  ├─ adr/                决定
+│  ├─ adr/                决定记录
 │  └─ replica/            map/、STATUS.md、toolchain.md
 ├─ artifacts/             builds/<variant>/、checks/<batch>/、comparison/<batch>/
-├─ .work/                 一次性脚本和临时材料（默认放这里，不进 Git）
-└─ .cache/                可重建的缓存
+├─ .work/                 一次性脚本和临时文件（默认放这，不进 Git）
+└─ .cache/                删了能重新生成的缓存
 ```
 
-按需再建：`art/`（美术与图鉴）、`levels/`（关卡工具和成果）、`prototypes/<name>/`（带 README 的试验）、`docs/research/`、`docs/product/`、`docs/platform/`。
-确实需要别的目录，在 `docs/README.md` 说一句用途。
+用到时再建：`art/`（美术和图鉴）、`levels/`（关卡工具和成果）、`prototypes/<name>/`（带 README 的小试验）、`docs/research/`、`docs/product/`、`docs/platform/`。
+确实需要别的目录，在 `docs/README.md` 写一句它干什么用。
 
 ## 命名
 
-目录用 kebab-case。
+目录名用小写加连字符（kebab-case）。
 
-| 占位符 | 取值 | 例子 |
+| 占位符 | 怎么填 | 例子 |
 |---|---|---|
 | `<variant>` | `<product>-<target>[-<skin>]` | `iaa-wechat`、`premium-steam-spring` |
 | `<product>` | `baseline`、`iaa`、`premium`、`iap` | `iaa` |
 | `<target>` | `web`、`wechat`、`douyin`、`taptap`、`android`、`ios`、`steam`、`desktop`、`web-<portal>` | `web-poki` |
-| `<device>` | 真机型号；模拟器 `emu-<os>-<version>`。不用序列号 | `iphone-13` |
+| `<device>` | 真机写型号，模拟器写 `emu-<os>-<version>`。不用序列号 | `iphone-13` |
 | `<batch>` | `YYYY-MM-DD-<topic>` | `2026-12-18-pause-flow` |
 
-表格用 TSV，逐条追加的记录用 JSONL，单个对象用 JSON。一次性记录之外的主题文档不带日期。
+表格用 TSV，一条条往后追加的记录用 JSONL，单个对象用 JSON。长期维护的主题文档，文件名不带日期。
 
 ## 提取物
 
 ```text
 original/<version>/extracted/
-├─ manifest.json  文件清单与指纹，不进 Git
-├─ receipt.json   app_version、工具、输入、数量、缺口，进 Git
+├─ manifest.json  文件清单和校验值，不进 Git
+├─ receipt.json   这次提取的记录：版本、工具、输入、数量、缺口，进 Git
 ├─ objects.jsonl  references.tsv  对象索引
 ├─ assets/<category>/
 ├─ levels/        关卡数据
 ├─ symbols/       类、方法、字段
 ├─ platform/      平台程序和元数据
-└─ project/       逆向工具恢复的整份引擎工程
+└─ project/       逆向工具还原出的整个引擎工程
 ```
 
-`<category>`：`images`、`atlases`、`fonts`、`audio`、`animations`、`particles`、`models`、`materials`、`shaders`、`scenes`、`prefabs`、`scripts`、`config`、`localization`。
-版本号记在 `original/baseline.json`。
+`<category>` 取：`images`、`atlases`、`fonts`、`audio`、`animations`、`particles`、`models`、`materials`、`shaders`、`scenes`、`prefabs`、`scripts`、`config`、`localization`。
+当前用哪个版本记在 `original/baseline.json`。
 
 ## 试玩采集
 
@@ -62,14 +62,14 @@ original/<version>/captures/<device>/
 └─ screenshots/  videos/  clips/  receipts/  archive/
 ```
 
-各目录平铺一层，文件名 `<scene>-<topic>[-<variant>].<ext>`。日期和批次只写进元数据。
+这几个目录里直接放文件，不再分子目录。文件名是 `<scene>-<topic>[-<variant>].<ext>`。日期和批次只写在清单里，不进文件名。
 
 ## 保留与清理
 
-- **永不删除**：原包、提取结果、原始录像、实机证据、ADR、人工标注。
-- **可清理**：`.work/`、`.cache/`、过期构建。构建保留当前和一个回滚候选。
-- 删除前查全引用。清理原型前停掉它的进程，归档唯一材料。
+- **永远不删**：原版安装包、提取结果、原始录像、真机证据、ADR、人工标注。
+- **可以清理**：`.work/`、`.cache/`、过期的构建。构建只留当前版和一个用来回退的版本。
+- 删之前查清楚谁还引用它。清理原型前先停掉它的进程，只此一份的材料先归档。
 
 ## 端口
 
-本地服务沿用 `~/projects/README.md` 的分配：编号项目默认用“编号 + 4000”，多个服务末尾加一位。先查占用。
+本地服务按 `~/projects/README.md` 的约定分配：编号项目默认用“编号 + 4000”，同一项目多个服务在末尾加一位。启动前先看端口有没有被占用。

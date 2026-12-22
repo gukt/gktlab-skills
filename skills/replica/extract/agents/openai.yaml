@@ -1,6 +1,6 @@
 interface:
-  display_name: "[gktlab] Replica Survey"
-  short_description: "提取引擎与工具，按范围盘点或提取本地资源"
+  display_name: "[gktlab] Replica Extract"
+  short_description: "认出引擎，清点并导出原版素材和数据，列出全部页面"
   default_prompt: "使用 $gktlab-replica-extract，按指定范围只读检查、盘点或完整提取，报告依赖和缺口。"
 policy:
   allow_implicit_invocation: false

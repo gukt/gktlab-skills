@@ -278,7 +278,7 @@ def main():
     args = parser.parse_args()
     base = args.root.resolve() / MAP_DIR
     if not base.is_dir():
-        print(json.dumps({"root": str(base), "issues": [f"缺少 {MAP_DIR}，提取阶段需要先建立界面地图"]},
+        print(json.dumps({"root": str(base), "issues": [f"缺少 {MAP_DIR}，提取阶段需要先建立页面清单"]},
                          ensure_ascii=False, indent=2))
         return 1
     resources = None

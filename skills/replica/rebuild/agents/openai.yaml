@@ -1,6 +1,6 @@
 interface:
   display_name: "[gktlab] Replica Rebuild"
   short_description: "重建基线：资源、玩法、关卡、界面、动效与调试控制台"
-  default_prompt: "使用 $gktlab-replica-rebuild，复用提取结果，先验共享依赖和代表样本，再样板先行，铺开全部页面后精修。"
+  default_prompt: "使用 $gktlab-replica-rebuild，复用提取结果，先验证共享依赖和代表样本，做一条画质样板，再铺开全部页面，最后精修。"
 policy:
   allow_implicit_invocation: false
