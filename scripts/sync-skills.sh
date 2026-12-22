@@ -3,7 +3,7 @@
 # Codex、Cursor 等工具从这里读取技能。
 #
 # 同时做两件清理：
-#   1. 删除 ~/.agents/skills 里指向本仓库、但目标已不存在的失效链接。
+#   1. 删除 ~/.agents/skills 里指向本仓库、但目标已不存在或名称已不是当前技能名的链接。
 #   2. 删除旧位置 ~/.codex/skills 里指向本仓库的链接，避免同一技能被读到两次。
 #
 # 用法：
@@ -68,13 +68,20 @@ while IFS= read -r skill_md; do
   fi
 done < <(find "$SRC" -name SKILL.md -not -path '*/node_modules/*' | sort)
 
-# 2. 清掉目标目录里指向本仓库、目标已不存在的链接
+# 2. 清掉目标目录里指向本仓库、但已失效或名称已不是当前技能名的链接
 for link in "$DEST"/* "$CLAUDE_DEST"/*; do
   [ -L "$link" ] || continue
-  [ -e "$link" ] && continue
   target="$(readlink "$link")"
-  if [[ "$target" == "$SRC"/* ]]; then
+  [[ "$target" == "$SRC"/* ]] || continue
+  if [ ! -e "$link" ]; then
     run rm "$link"; echo "删除失效链接: $(basename "$link")"; removed=$((removed + 1))
+    continue
+  fi
+  skill_md="$target/SKILL.md"
+  [ -f "$skill_md" ] || continue
+  name="$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && /^---$/ { exit } /^name:/ { print $2; exit }' "$skill_md")"
+  if [ "$(basename "$link")" != "$name" ]; then
+    run rm "$link"; echo "删除旧名称链接: $(basename "$link")"; removed=$((removed + 1))
   fi
 done
 
@@ -107,4 +114,4 @@ for entry in "${COMMANDS[@]}"; do
   fi
 done
 
-echo "完成：新增或更新 ${added}，删除失效 ${removed}，移出旧位置 ${migrated}，已正确 ${kept}，跳过 ${skipped}"
+echo "完成：新增或更新 ${added}，删除失效或旧名称 ${removed}，移出旧位置 ${migrated}，已正确 ${kept}，跳过 ${skipped}"

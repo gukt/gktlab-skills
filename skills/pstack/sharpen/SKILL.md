@@ -1,6 +1,6 @@
 ---
-name: gktlab-sharpen
-description: "当用户输入 /gktlab-sharpen 时，在保持任务范围不变的前提下，深化任务要求并重写提示词。"
+name: sharpen
+description: "当用户输入 /sharpen 时，在保持任务范围不变的前提下，深化任务要求并重写提示词。"
 disable-model-invocation: true
 ---
 

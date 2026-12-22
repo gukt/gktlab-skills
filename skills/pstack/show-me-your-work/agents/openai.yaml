@@ -1,4 +1,4 @@
 interface:
   display_name: "决策日志与复核"
   short_description: "记录长任务的关键决定和验证证据，交付前核查遗漏、错误和风险"
-  default_prompt: "请用 $gktlab-show-me-your-work 记录这次任务的关键决定、理由和证据，交付前核对并列出未验证项。"
+  default_prompt: "请用 $show-me-your-work 记录这次任务的关键决定、理由和证据，交付前核对并列出未验证项。"

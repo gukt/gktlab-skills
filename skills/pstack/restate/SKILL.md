@@ -1,6 +1,6 @@
 ---
-name: gktlab-restate
-description: "当用户输入 /gktlab-restate 时，用自己的话复述你对用户目标和待解决问题的理解。"
+name: restate
+description: "当用户输入 /restate 时，用自己的话复述你对用户目标和待解决问题的理解。"
 disable-model-invocation: true
 ---
 

@@ -1,5 +1,5 @@
 interface:
-  display_name: "[gktlab] Statechart"
+  display_name: "Statechart"
   short_description: "检查模型后画出用户能看懂的状态图，并标出被打破的底线"
 policy:
   allow_implicit_invocation: false

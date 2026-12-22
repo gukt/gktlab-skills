@@ -1,5 +1,5 @@
 ---
-name: gktlab-unslop
+name: unslop
 description: 中文去 AI 腔和精简润色。用户要求去套话、说人话、消除翻译腔、把长句写短，或按自然简洁的中文起草回复、文档、工作日志、界面文案时使用。普通中文问答和开发任务无需自动套用。
 ---
 
@@ -22,7 +22,7 @@ description: 中文去 AI 腔和精简润色。用户要求去套话、说人话
 
 ## 通用规则
 
-沿用 [pstack unslop](https://github.com/cursor/plugins/blob/main/pstack/skills/unslop/SKILL.md) 的编号。跳过原版空号和英文专属规则。其他技能可按“gktlab-unslop 第 27 条”引用。删除规则后保留空号。
+沿用 pstack unslop 的编号。跳过原版空号和英文专属规则。其他技能可按“unslop 第 27 条”引用。删除规则后保留空号。
 
 ### 句式和用词
 

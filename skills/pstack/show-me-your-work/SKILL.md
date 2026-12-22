@@ -1,5 +1,5 @@
 ---
-name: gktlab-show-me-your-work
+name: show-me-your-work
 description: 为长时间、无人值守或跨会话的开发任务记录关键决策和证据，交付前核查遗漏、错误和未验证项。用户要求保留决策日志、事后审计工作过程、接手已有审计记录，或其他技能明确要求留痕时使用。普通进度查询、代码审查和一般开发任务无需启用。
 ---
 
@@ -15,12 +15,12 @@ description: 为长时间、无人值守或跨会话的开发任务记录关键�
 
 ## 记录关键决定
 
-在选择方案、改变方向、放弃或回退、遇到阻碍、完成验收时追加一行。优化循环每轮记录一次结果。跳过普通文件读取和琐碎操作。按 `gktlab-unslop` 的写法，用短句写真实动作和具体原因。没有测过就写“未测”，证据不足就写“待确认”。
+在选择方案、改变方向、放弃或回退、遇到阻碍、完成验收时追加一行。优化循环每轮记录一次结果。跳过普通文件读取和琐碎操作。按 `unslop` 的写法，用短句写真实动作和具体原因。没有测过就写“未测”，证据不足就写“待确认”。
 
 在项目根目录运行以下命令。示例使用默认安装路径，其他位置按本技能目录调整。需要 macOS 或 Linux 和 Python 3.9 以上版本。
 
 ```bash
-tool="$HOME/.agents/skills/gktlab-show-me-your-work/scripts/log.py"
+tool="$HOME/.agents/skills/show-me-your-work/scripts/log.py"
 log=".audit/login.tsv"
 python3 "$tool" add "$log" web "回退登录页" "新页面提交后超时" file:reports/web.txt "已回退，原因待查"
 python3 "$tool" add "$log" test "更正登录页回退记录" "原报告只覆盖 Safari" file:reports/safari.txt "已回退。Safari 超时，其他浏览器未测，原因待查" --supersedes D0001
@@ -59,4 +59,4 @@ python3 "$tool" check "$log"
 
 只有完整实录核查、证据全部核实和跨厂商独立复核都完成，才可报告“三项审计均已完成”。另列审阅发现和业务验收结论。若日志损坏无法追加，保留原件，在回复中报告失败步骤和已核对范围。
 
-其他技能按名称引用本技能，共用同一日志和格式。设计参考 [Lauren Tan 的 pstack show-me-your-work](https://github.com/cursor/plugins/blob/main/pstack/skills/show-me-your-work/SKILL.md)，原许可见 [LICENSE](LICENSE)。
+其他技能按名称引用本技能，共用同一日志和格式。

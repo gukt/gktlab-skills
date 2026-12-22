@@ -1,6 +1,6 @@
 ---
-name: gktlab-statechart
-description: 当用户输入 /gktlab-statechart 时，检查 TLA+ 模型或 Lean 4 证明，画成用户能看懂的 Mermaid 图。TLA+ 给出被打破的底线和最短路径；Lean 4 给出引理图、证明树、缺口、失败步骤、原生计算和自定义公理。
+name: statechart
+description: 当用户输入 /statechart 时，检查 TLA+ 模型或 Lean 4 证明，画成用户能看懂的 Mermaid 图。TLA+ 给出被打破的底线和最短路径；Lean 4 给出引理图、证明树、缺口、失败步骤、原生计算和自定义公理。
 disable-model-invocation: true
 ---
 
@@ -143,4 +143,4 @@ TLA+ 的图预算是配置原文上 TLC 数到的 500 个状态。超过 500 个
 
 TLA+ 模型描述的是代码时，把每条违反路径拿到真实代码里重放，做成测试或当场复现，一个动作对应一步。代码里没有出现这个错误时，先把模型当成错的，直到能证明不是。
 
-设计参考 [Lauren Tan 的 pstack statechart](https://github.com/cursor/plugins/blob/main/pstack/skills/statechart/SKILL.md)。检查命令和 `references/render.md` 保持上游原文。原许可见 [LICENSE](LICENSE)。
+检查命令和 `references/render.md` 保持上游原文。
