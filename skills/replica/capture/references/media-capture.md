@@ -54,7 +54,7 @@
 - `captureMethod`：怎么拍的。模拟器要在这里和 `limitations` 里注明。
 - 新拍的还要填 `device`、`date`（YYYY-MM-DD）、`batch`。
 
-选填：`title`、`capturedAt`（带时区）、`platform`、`build`（如 `1.26.00 (1326)`）、`level`、`state`、`scenes`、`limitations`。
+选填：`pageIds`、`linkIds`（对应页面清单）、`title`、`capturedAt`（带时区）、`platform`、`build`（如 `1.26.00 (1326)`）、`level`、`state`、`scenes`、`limitations`。
 裁剪或转码过的，保留 `sourceFile`、`sourceSha256` 和处理记录。确认是刚开局的盘面才标 `initial-board`。
 
 来源不清的外部参考资料，把知道的和不确定的写下来，不编信息。
@@ -81,7 +81,7 @@
 
 ## 剪辑与裁剪
 
-- `replica capture trim <video>` 给出建议的剪辑点，`--crop` 去掉镜像窗口边框。抽帧看过首尾再剪。
+- `replica capture trim <video>` 只给出建议的剪辑点，不剪视频。`--crop` 让分析时忽略镜像窗口边框。抽帧看过首尾再剪。
 - 只留能说明因果的最短片段。保留原片、起止时间、剪出的文件，以及剪掉中间部分后新旧时间点怎么对应。量原版动作耗时，不能用变速或插帧过的视频。
 - 给人看和进图鉴的版本，去掉镜像窗口的标题栏、按钮和边框。原件保留，回执里记原件和结果的 SHA-256。每种画面尺寸单独校准，窗口大小或方向变了要重查。
 - 从压缩录像抽的帧，存成 PNG 也只能参考动态效果，不算无损截图。
@@ -91,4 +91,4 @@
 
 记下：MIME 类型、字节数、SHA、源文件名、拍摄时间、游戏状态、运行时的时钟状态；录像还要记开始和结束时的状态。拿不到的写“不可得”。
 记录齐了才算可用，失败就直接报告。
-`replica capture probe <dir> --output receipts/level-victory-probe.json` 会把 SHA-256、大小和 ffprobe 读出的信息写成单独的记录，不改设备清单。能解析不代表内容对，关键内容仍要亲眼看。
+`replica capture probe <dir> --output <设备目录>/receipts/level-victory-probe.json` 会把 SHA-256、大小和 ffprobe 读出的信息写成单独的记录，不改设备清单。能解析不代表内容对，关键内容仍要亲眼看。

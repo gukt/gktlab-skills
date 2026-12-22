@@ -4,7 +4,7 @@ Layout of the map (the only files allowed):
   pages.tsv  page-sources.tsv  links.tsv  conditions.yml  coverage.tsv  progress.tsv  README.md  ext/
 
 Exit 0 for OK, 1 for issues, 2 for input errors. `gaps` lists what is still unknown
-and never fails the check; --strict turns the closable gaps into issues (freeze gate).
+and never fails the check; --strict turns the closable gaps into issues (to see what is still unknown).
 """
 
 import argparse
@@ -272,7 +272,7 @@ def report(base, strict=False, resources=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("root", type=Path, help="project root")
-    parser.add_argument("--strict", action="store_true", help="fail on gaps that can be closed (freeze gate)")
+    parser.add_argument("--strict", action="store_true", help="fail on gaps that can be closed (to see what is still unknown)")
     parser.add_argument("--resources", type=Path,
                         help="file listing every Scene/Prefab/config path, one per line, to reconcile with coverage.tsv")
     args = parser.parse_args()

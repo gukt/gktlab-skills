@@ -34,7 +34,7 @@ description: 从原版安装包里提取：认出引擎和版本，清点授权�
    在 `docs/replica/toolchain.md` 分别记下资源、字段、方法体能不能读到，并建议用什么引擎重建（Unity、Godot、Cocos 等）和理由。
 4. **清点**：授权范围内的本地资料全部过一遍，只做索引、查引用、抽样试读，不批量导出。见[盘点](references/extraction.md#盘点)。
    广告、数据分析、远程配置的 SDK 和配置键都要记下；其中的广告和付费入口，下一步写进页面清单。
-5. **列页面**：按[页面清单怎么做](references/page-map.md)找出页面、入口、组件、跳转和出现条件。
+5. **列页面**：需要看节点层级和绑定方法时，先导出场景、Prefab 和代码结构（步骤 6 的一部分）。按[页面清单怎么做](references/page-map.md)找出页面、入口、组件、跳转和出现条件。
    按 [schema](../schema/README.md) 写五张 TSV 表和 conditions.yml，再运行 `replica map check` 检查。
 6. **导出**：按类别[提取](references/extraction.md#提取)素材、关卡、配置和代码结构。不用等试玩，重建开工前尽量整批备齐。
    新建或迁移对象索引时按[对象索引规范](references/object-index.md)检查。检查不过就保留原来的入口，缺口写进根目录 `GAP.md`。

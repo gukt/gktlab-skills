@@ -7,6 +7,7 @@ Exit 0 for OK, 1 when the map has issues, 2 for input errors.
 import argparse
 import datetime
 import json
+import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -86,6 +87,65 @@ def next_tasks(model):
     return {system: [(pid, claim) for _, pid, claim in sorted(items)] for system, items in sorted(ready.items())}
 
 
+def section(text, title):
+    """Lines under `## title`, up to the next heading of the same level."""
+    found = re.search(rf"^## {title}[ \t]*$(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    return found[1].splitlines() if found else []
+
+
+def adr_texts(root):
+    return [d.read_text(encoding="utf-8") for d in sorted((root / "docs/adr").glob("*.md"))]
+
+
+def scope_confirmed(texts):
+    return any(re.search(r"^范围确认[:：]\s*\d{4}-\d{2}-\d{2}", t, re.MULTILINE) for t in texts)
+
+
+def stage(model, root):
+    """(stage name, what to do next), worked out from the files alone."""
+    texts = adr_texts(root)
+    pages = model["pages"]
+    if not pages:
+        return "提取", "页面清单还是空的。用 gktlab-replica-extract 提取。"
+    if not scope_confirmed(texts):
+        return "定范围", "回答范围问卷（需要你）。确认后在范围 ADR 写“范围确认：日期”。"
+    live = [p for p in pages if not ignored(model, p)]
+    unfinished = [p for p in live if not released(model, p) and pages[p]["confidence"] != "待核实"]
+    if unfinished:
+        if not any(row(model, p).get("visual") == "是" for p in live):
+            return "重建 · 样板", "挑一条代表路线做到通、对、像。"
+        if any(row(model, p).get("logic") != "是" for p in unfinished):
+            return "重建 · 铺开", "按下面的待通、待对清单做。"
+        return "重建 · 精修", "按下面的待像清单做；缺原版画面的开试玩采集。"
+    if any(line.startswith("|") and re.search(r"\d{4}-\d{2}-\d{2}", line)
+           for t in texts for line in section(t, "冻结")):
+        return "派生版本", "用 gktlab-replica-variant。"
+    return "冻结", "走通串联路径后运行 replica freeze（需要你确认）。"
+
+
+def todo_lists(model):
+    """Pages waiting for 对, for 像, for capture, and captured but not yet compared."""
+    lists = {"待对": [], "待像": [], "待补采": [], "已补采，待对比": []}
+    for pid in sorted(model["pages"]):
+        if ignored(model, pid):
+            continue
+        r = row(model, pid)
+        gap = r.get("gap") or ""
+        if gap.startswith("需补采"):
+            lists["待补采"].append(pid)
+        elif gap.startswith("已补采"):
+            lists["已补采，待对比"].append(pid)
+        if r.get("works") == "是" and r.get("logic") != "是":
+            lists["待对"].append(pid)
+        elif r.get("logic") == "是" and not r.get("visual") and not gap.startswith("需补采"):
+            lists["待像"].append(pid)
+    return lists
+
+
+def shortlist(items, limit):
+    return "、".join(f"`{i}`" for i in items[:limit]) + (f" 等 {len(items)} 项" if len(items) > limit else "")
+
+
 def overview_graph(model):
     systems = sorted({p.split(".")[0] for p in model["pages"]})
     index = {s: i for i, s in enumerate(systems)}
@@ -144,13 +204,17 @@ def system_graph(model, system):
     return "\n".join(lines)
 
 
-def render(model, result):
+def render(model, result, root=None):
     pages = model["pages"]
     systems = sorted({p.split(".")[0] for p in pages})
     out = ["<!-- 自动生成，勿手改：replica map status <项目> --write -->", "# 复刻进度", "",
            f"生成日期 {datetime.date.today().isoformat()}。通：能进能出、功能可用。对：逻辑和条件已核对。"
            "像：已对照原版画面。总数不含忽略的页面。", "",
            "| 系统 | 通 | 对 | 像 | 忽略 | 页面待核实 |", "|---|---:|---:|---:|---:|---:|"]
+    if root:
+        name, todo = stage(model, root)
+        at = out.index("# 复刻进度") + 2
+        out[at:at] = [f"**现在：{name}**。下一步：{todo}", ""]
 
     def cells(ids):
         live = [p for p in ids if not ignored(model, p)]
@@ -167,9 +231,8 @@ def render(model, result):
     if not gaps:
         out.append("没有缺口。")
     for key, items in gaps.items():
-        shown = "、".join(f"`{i}`" for i in items[:8]) + (f" 等 {len(items)} 项" if len(items) > 8 else "")
-        out.append(f"- **{GAP_TITLES.get(key, key)}**（{len(items)}）：{shown}")
-    out += ["", "## 下一批可开工的页面", "",
+        out.append(f"- **{GAP_TITLES.get(key, key)}**（{len(items)}）：{shortlist(items, 8)}")
+    out += ["", "## 待通：下一批可开工的页面", "",
             "依赖和入口都已通的页面。同一系统按顺序一个个做，不同系统可以同时做。公共组件排在前面。", ""]
     queue = next_tasks(model)
     if not queue:
@@ -180,6 +243,8 @@ def render(model, result):
             first, rest = items[0], items[1:4]
             out.append(f"| {s} | `{first[0]}` | {'、'.join(f'`{p}`' for p, _ in rest) or '—'}"
                        f"{' 等' if len(items) > 4 else ''} | {first[1] or '—'} |")
+    for title, items in todo_lists(model).items():
+        out += ["", f"## {title}（{len(items)}）", "", shortlist(items, 30) or "无。"]
     out += ["", "## 系统关系", "", "绿色：通、对、像齐全。蓝色：已通。橙色虚线框：页面待核实。虚线箭头：跳转未证实。"
             "灰色：其他系统或已忽略。", "", overview_graph(model), "", "## 各系统页面图", ""]
     for s in systems:
@@ -201,7 +266,7 @@ def main():
     if issues:
         print(json.dumps({"issues": issues}, ensure_ascii=False, indent=2))
         return 1
-    text = render(model, result)
+    text = render(model, result, args.root.resolve())
     if args.write:
         target = base.parent / "STATUS.md"
         target.write_text(text, encoding="utf-8")

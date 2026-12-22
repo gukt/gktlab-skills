@@ -73,6 +73,10 @@ class Project(unittest.TestCase):
             out.write("shop.main\t商店\t页面\t待核实\t1.2\t\t\t\n")
         with (base / "progress.tsv").open("a") as out:
             out.write(progress)
+        with (base / "coverage.tsv").open("a") as out:
+            out.write("Assets/Home.prefab\t已归属\thome.main\t\n")
+        adr = self.root / "docs/adr/0001-scope.md"
+        adr.write_text(adr.read_text().replace("范围确认：", "范围确认：2026-01-01"))
         if commit:
             git(self.root, "add", "-A")
             git(self.root, "commit", "-qm", "init")
@@ -99,6 +103,20 @@ class Project(unittest.TestCase):
         issues = str(self.freeze("--pages", "home,nope", "--tag", "bad tag..", code=1)["issues"])
         for word in ("缺 对、像", "nope: no such page", "including untracked files", "not a valid Git tag"):
             self.assertIn(word, issues)
+
+    def test_freeze_checks_ignores_and_evidence(self):
+        self.project("home.main\t是\t是\t是\t\tx\t\t\nshop.main\t\t\t\t不做\t\t\t\n")
+        issues = str(self.freeze(code=1)["issues"])
+        for word in ("evidence 'x' 找不到", "shop.main: 被忽略"):
+            self.assertIn(word, issues)
+        adr = self.root / "docs/adr/0001-scope.md"
+        adr.write_text(adr.read_text().replace("|---|---|---|\n", "|---|---|---|\n| shop | 隐藏 | 2026-01-01 |\n", 1))
+        self.assertNotIn("被忽略", str(self.freeze(code=1)["issues"]))
+
+    def test_status_says_where_we_are(self):
+        self.project(self.DONE)
+        text = subprocess.run([sys.executable, CLI, "map", "status", self.root], capture_output=True, text=True).stdout
+        self.assertIn("**现在：冻结**", text)
 
     def test_engine_detection(self):
         game = self.root / "game"

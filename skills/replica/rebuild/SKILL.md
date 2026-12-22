@@ -36,7 +36,8 @@ flowchart LR
 
 ### 3. 精修
 
-和原版在同一设备、同一状态下的画面[对比](references/compare.md)，做法见[界面与动效](references/ui-and-motion.md)。多个页面有同样的偏差，先改它们共用的部分。
+按原版截图的分辨率和视口，在编辑器或桌面里渲染同一状态，和原版[对比](references/compare.md)，做法见[界面与动效](references/ui-and-motion.md)。先做串联路径上的页面。多个页面有同样的偏差，先改它们共用的部分。
+gap 列是“已补采”的页面，对比后清掉 gap，把原版文件写进 evidence。
 达标就标像，并附上对比记录。只有整页没有任何画面表现时才填“不适用”。
 
 ## 调试控制台

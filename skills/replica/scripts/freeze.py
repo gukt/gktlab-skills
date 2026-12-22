@@ -64,6 +64,23 @@ def scope(model, wanted):
     return list(picked), unknown
 
 
+def unrecorded_ignores(root, pids):
+    """Ignored pages with no dated row in the ADR's 忽略清单 naming the page or its system."""
+    named = set()
+    for text in map_view.adr_texts(root):
+        for line in map_view.section(text, "忽略清单"):
+            if line.startswith("|") and re.search(r"\d{4}-\d{2}-\d{2}", line):
+                named.update(re.findall(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", cells(line)[0]))
+    return [p for p in pids if p not in named and p.split(".")[0] not in named]
+
+
+def bad_evidence(root, value):
+    """Evidence items that are neither a prefixed reference nor a file in the project."""
+    items = value if isinstance(value, list) else [value] if value else []
+    return [i for i in items
+            if not re.match(r"(static|capture|code):.+", i) and not (root / i.split("#")[0]).is_file()]
+
+
 def plan(args):
     root = Path(args.root).resolve(strict=True)
     base = root / check_map.MAP_DIR
@@ -78,11 +95,25 @@ def plan(args):
     if not issues:
         picked, unknown = scope(model, args.pages)
         issues += unknown
+        if not map_view.scope_confirmed(map_view.adr_texts(root)):
+            issues.append("范围 ADR 里没有“范围确认：日期”，先和用户定范围")
+        for pid in unrecorded_ignores(root, [p for p in picked if map_view.ignored(model, p)]):
+            issues.append(f"{pid}: 被忽略，但范围 ADR 的忽略清单里没有带日期的记录")
+        if not args.pages:
+            coverage = base / "coverage.tsv"
+            if not (base / "coverage.yml").is_file() and (
+                    not coverage.is_file() or len(coverage.read_text(encoding="utf-8-sig").split()) <= 4):
+                issues.append("coverage 是空的，没法证明页面没漏")
+            pending = check_map.report(base)["gaps"].get("coverage_pending", [])
+            if pending:
+                issues.append(f"coverage 还有 {len(pending)} 项待判（如 {pending[0]}）")
         for pid in picked:
             if map_view.ignored(model, pid):
                 skipped += 1
             elif map_view.released(model, pid):
                 ids.append(pid)
+                for item in bad_evidence(root, map_view.row(model, pid).get("evidence")):
+                    issues.append(f"{pid}: evidence {item!r} 找不到（写项目内文件路径，或 static:/capture:/code: 开头）")
             elif model["pages"][pid]["confidence"] == "待核实":
                 unverified.append(pid)
             else:

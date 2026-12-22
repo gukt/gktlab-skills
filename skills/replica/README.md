@@ -2,7 +2,10 @@
 
 这组技能帮你把一款现成的游戏（**原版**）重做一遍。先做一个尽量一模一样、只在内部用的版本（**基线**），再从它改出能发布的版本（**变体**），比如带广告的微信小游戏 `iaa-wechat`、买断制的 `premium-steam`。
 
-从 [gktlab-replica](./main/SKILL.md) 开始就行，它会告诉你下一步是什么。
+从 [gktlab-replica](./main/SKILL.md) 开始就行，它会告诉你下一步是什么。比如对 agent 说：
+
+- 新项目：“用 gktlab-replica 立项，复刻 XXX。”
+- 老项目：“用 gktlab-replica 看看现在到哪一步，接着做。”
 
 本页给人看。agent 干活时以各个 `SKILL.md` 为准。
 
@@ -116,6 +119,23 @@ flowchart LR
 [目录结构](./main/references/layout.md) · [术语表模板](./main/templates/glossary.md) · [页面清单的字段](./schema/README.md) · [证据与授权](./main/references/evidence.md)
 
 ## 维护这组技能
+
+### 命令
+
+参数看 `replica <命令> --help`。退出码 0 表示通过，1 表示有问题，2 表示输入有错。
+
+| 命令 | 用途 |
+|---|---|
+| `replica init` | 补齐缺的目录和文件 |
+| `replica map check`、`replica map status` | 检查页面清单，生成进度页 `STATUS.md` |
+| `replica freeze` | 冻结基线 |
+| `replica variants` | 记变体状态，只有派生版本阶段能写 |
+
+### 往技能里加规则的门槛
+
+两条都满足才写进来：不写这条 agent 就会做错；并且真的出过一次错、纠正过。否则写进项目自己的 `AGENTS.md`。
+
+### 代码
 
 代码都在 [scripts/](./scripts/)，只通过 `replica` 命令调用。`scripts/sync-skills.sh` 会把它链接到 `~/.local/bin/replica`。改完跑：
 
