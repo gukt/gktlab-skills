@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import map_view
+
 SKILL = Path(__file__).resolve().parents[1]
 TEMPLATES = SKILL / "main/templates"
 GENRES = sorted(p.stem.removeprefix("glossary-") for p in TEMPLATES.glob("glossary-*.md"))
@@ -78,6 +80,7 @@ def files(root, name, genre):
         wanted["docs/replica/map/conditions.yml"] = "schema: replica.conditions/1\nitems: []\n"
         if (root / "docs/replica/map/pages").is_dir():  # YAML layout: never mix the two.
             wanted = {k: v for k, v in wanted.items() if not k.startswith("docs/replica/map/")}
+        wanted["docs/replica/mechanics.tsv"] = "\t".join(map_view.MECHANIC_FIELDS) + "\n"
     return {k: v for k, v in wanted.items() if v is not None and not (root / k).exists()}
 
 

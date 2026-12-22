@@ -101,6 +101,39 @@ def scope_confirmed(texts):
     return any(re.search(r"^范围确认[:：]\s*\d{4}-\d{2}-\d{2}", t, re.MULTILINE) for t in texts)
 
 
+MECHANICS = "docs/replica/mechanics.tsv"
+MECHANIC_FIELDS = ["id", "name", "rule", "source", "status", "evidence", "ignore", "gap"]
+MECHANIC_STATES = ("未扫描", "静态发现", "分支已定位", "已对齐")
+
+
+def mechanics(root):
+    """(rows, issues) from mechanics.tsv. A missing file gives (None, [])."""
+    path = root / MECHANICS
+    if not path.is_file():
+        return None, []
+    lines = [l for l in path.read_text(encoding="utf-8-sig").splitlines() if l.strip()]
+    if not lines or lines[0].split("\t") != MECHANIC_FIELDS:
+        return [], [f"mechanics.tsv: 固定表头应为 {MECHANIC_FIELDS}"]
+    rows, issues, seen = [], [], set()
+    for n, line in enumerate(lines[1:], 2):
+        values = line.split("\t")
+        if len(values) != len(MECHANIC_FIELDS):
+            issues.append(f"mechanics.tsv:{n}: 需要 {len(MECHANIC_FIELDS)} 列，实际 {len(values)}")
+            continue
+        item = dict(zip(MECHANIC_FIELDS, (v.strip() for v in values)))
+        if not re.fullmatch(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", item["id"]) or item["id"] in seen:
+            issues.append(f"mechanics.tsv:{n}: id 要唯一，小写加连字符：{item['id']!r}")
+        if item["status"] not in MECHANIC_STATES:
+            issues.append(f"mechanics.tsv:{n}: status 只能是 {'、'.join(MECHANIC_STATES)}")
+        seen.add(item["id"])
+        rows.append(item)
+    return rows, issues
+
+
+def unaligned(rows):
+    return [r["id"] for r in rows or [] if not r["ignore"] and r["status"] != "已对齐"]
+
+
 def stage(model, root):
     """(stage name, what to do next), worked out from the files alone."""
     texts = adr_texts(root)
@@ -117,6 +150,9 @@ def stage(model, root):
         if any(row(model, p).get("logic") != "是" for p in unfinished):
             return "重建 · 铺开", "按下面的待通、待对清单做。"
         return "重建 · 精修", "按下面的待像清单做；缺原版画面的开试玩采集。"
+    left = unaligned(mechanics(root)[0])
+    if left:
+        return "重建 · 机制", f"页面做完了，还有 {len(left)} 条机制没对齐（docs/replica/mechanics.tsv）。"
     if any(line.startswith("|") and re.search(r"\d{4}-\d{2}-\d{2}", line)
            for t in texts for line in section(t, "冻结")):
         return "派生版本", "用 gktlab-replica-variant。"
@@ -226,6 +262,19 @@ def render(model, result, root=None):
     for s in systems:
         out.append(f"| {s} | " + " | ".join(cells([p for p in pages if p.startswith(s + ".")])) + " |")
     out.append("| **合计** | " + " | ".join(f"**{c}**" for c in cells(list(pages))) + " |")
+    if root:
+        rows, problems = mechanics(root)
+        out += ["", "## 机制", ""]
+        if rows is None:
+            out.append("还没有 `docs/replica/mechanics.tsv`。")
+        else:
+            live = [r for r in rows if not r["ignore"]]
+            left = unaligned(rows)
+            seen = sum("capture:" in r["evidence"] for r in live)
+            out.append(f"已对齐 {len(live) - len(left)}/{len(live)}，其中在原版上观察过 {seen} 条。")
+            if left:
+                out += ["", f"未对齐：{shortlist(left, 30)}"]
+            out += problems
     out += ["", "## 缺口", ""]
     gaps = {k: v for k, v in result["gaps"].items() if v}
     if not gaps:

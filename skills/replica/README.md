@@ -112,6 +112,8 @@ flowchart LR
 - **对**：规则和原版核对过。
 - **像**：画面和动效跟原版对照过。
 
+不属于某个页面、但必须做对的规则（机关、道具、扣费、同步之类），另记在[机制清单](./extract/references/mechanics-list.md)。
+
 运行 `replica map status <项目> --write`，会生成 `docs/replica/STATUS.md`，按系统列出做完多少、一共多少。细节见[页面清单与进度](./main/references/progress.md)。
 
 ## 参考

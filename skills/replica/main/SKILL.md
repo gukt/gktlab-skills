@@ -48,6 +48,8 @@ flowchart LR
 
 用户点名本技能推进时，阶段之间自动接着做，只在这三处停下等用户：**定范围、冻结、提交审核**。用户点名某个阶段技能时，只做那一阶段。
 
+项目已有可运行工程、进度表却是空的，先按[接手已有工程](references/adopt.md)盘点。
+
 ## 进度只记一处
 
 有哪些页面记在 `docs/replica/map/pages.tsv`，做到哪记在同目录的 `progress.tsv`，规则见[页面清单与进度](references/progress.md)。

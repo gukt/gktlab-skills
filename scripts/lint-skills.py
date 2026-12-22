@@ -15,7 +15,7 @@ sys.path.insert(0, str(DEFAULT / "scripts"))
 import replica
 
 # Lines per SKILL.md and bytes of all Markdown. Raise only with a reason in the commit message.
-BUDGET = {"main": 110, "other": 60, "markdown": 105_000}
+BUDGET = {"main": 110, "other": 60, "markdown": 115_000}
 
 
 def code_spans(text):

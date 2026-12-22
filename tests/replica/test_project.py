@@ -75,6 +75,8 @@ class Project(unittest.TestCase):
             out.write(progress)
         with (base / "coverage.tsv").open("a") as out:
             out.write("Assets/Home.prefab\t已归属\thome.main\t\n")
+        with (self.root / "docs/replica/mechanics.tsv").open("a") as out:
+            out.write("match\t消除\t三个同色消除\tCore.cs\t已对齐\tcode:Core.Match\t\t\n")
         adr = self.root / "docs/adr/0001-scope.md"
         adr.write_text(adr.read_text().replace("范围确认：", "范围确认：2026-01-01"))
         if commit:
@@ -112,6 +114,17 @@ class Project(unittest.TestCase):
         adr = self.root / "docs/adr/0001-scope.md"
         adr.write_text(adr.read_text().replace("|---|---|---|\n", "|---|---|---|\n| shop | 隐藏 | 2026-01-01 |\n", 1))
         self.assertNotIn("被忽略", str(self.freeze(code=1)["issues"]))
+
+    def test_freeze_needs_aligned_mechanics(self):
+        self.project(self.DONE)
+        table = self.root / "docs/replica/mechanics.tsv"
+        with table.open("a") as out:
+            out.write("booster\t道具\t打乱\tB.cs\t静态发现\t\t\t\n")
+        self.assertIn("1 条机制没对齐", str(self.freeze("--pending", "x", code=1)["issues"]))
+        text = subprocess.run([sys.executable, CLI, "map", "status", self.root], capture_output=True, text=True).stdout
+        self.assertIn("**现在：重建 · 机制**", text)
+        table.write_text(table.read_text().splitlines()[0] + "\n")
+        self.assertIn("无独立机制", str(self.freeze("--pending", "x", code=1)["issues"]))
 
     def test_status_says_where_we_are(self):
         self.project(self.DONE)

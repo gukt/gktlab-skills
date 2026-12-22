@@ -81,6 +81,32 @@ def bad_evidence(root, value):
             if not re.match(r"(static|capture|code):.+", i) and not (root / i.split("#")[0]).is_file()]
 
 
+def mechanic_issues(root):
+    """A whole-project freeze needs every mechanic aligned, with evidence that points somewhere."""
+    rows, issues = map_view.mechanics(root)
+    if rows is None:
+        return [f"缺少 {map_view.MECHANICS}，先列机制清单"]
+    if issues:
+        return issues[:5]
+    if not rows:
+        if any(re.search(r"^无独立机制[:：]\s*\d{4}-\d{2}-\d{2}", t, re.MULTILINE) for t in map_view.adr_texts(root)):
+            return []
+        return ["机制清单是空的。确实没有就在范围 ADR 写“无独立机制：日期”"]
+    left = map_view.unaligned(rows)
+    if left:
+        issues.append(f"{len(left)} 条机制没对齐（如 {left[0]}）")
+    for item in rows:
+        if item["ignore"]:
+            continue
+        if item["status"] == "已对齐" and not item["evidence"]:
+            issues.append(f"机制 {item['id']}: 已对齐但没有 evidence")
+        for bad in bad_evidence(root, [e for e in item["evidence"].split(";") if e]):
+            issues.append(f"机制 {item['id']}: evidence {bad!r} 找不到")
+    for pid in unrecorded_ignores(root, [r["id"] for r in rows if r["ignore"]]):
+        issues.append(f"机制 {pid}: 被忽略，但范围 ADR 的忽略清单里没有带日期的记录")
+    return issues
+
+
 def plan(args):
     root = Path(args.root).resolve(strict=True)
     base = root / check_map.MAP_DIR
@@ -104,6 +130,7 @@ def plan(args):
             if not (base / "coverage.yml").is_file() and (
                     not coverage.is_file() or len(coverage.read_text(encoding="utf-8-sig").split()) <= 4):
                 issues.append("coverage 是空的，没法证明页面没漏")
+            issues += mechanic_issues(root)
             pending = check_map.report(base)["gaps"].get("coverage_pending", [])
             if pending:
                 issues.append(f"coverage 还有 {len(pending)} 项待判（如 {pending[0]}）")
