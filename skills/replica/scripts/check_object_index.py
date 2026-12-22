@@ -71,7 +71,7 @@ def source_dir(root):
     version = original.baseline(root)
     if not version:
         raise ValueError("missing original/baseline.json")
-    return root / 'original/extracted' / version
+    return root / 'original' / version / 'extracted'
 
 
 def validate(project, directory):

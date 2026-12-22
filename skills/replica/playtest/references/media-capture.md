@@ -4,6 +4,18 @@
 
 按[版本和设备](../../main/references/layout.md#试玩采集)建[采集清单](#采集清单)，在 original/README.md 链接。screenshots/ 存截图和关键帧，videos/ 存录屏，clips/ 存片段，receipts/ 存处理回执，archive/ 存原件。
 
+五个目录直接放文件。用小写英文和连字符组成 `<scene>-<topic>[-<variant>].<ext>`，场景和主题尽量沿用页面标识。日期和批次只写入清单、回执的 `date`、`batch`。同一主题优先用有意义的变体区分样本，如 `level-victory-hard.mp4`。写入前检查重名，保留已有证据。
+
+| 用途 | 设备目录内路径示例 |
+|---|---|
+| 连续录屏 | `videos/level-first-run.mov` |
+| 裁剪片段 | `clips/level-victory.mp4` |
+| 片段关键帧 | `screenshots/level-victory.jpg` |
+| 片段和抽帧回执 | `receipts/level-victory-clip.json`、`receipts/level-victory-frame.json` |
+| 截图原件、裁剪结果与回执 | `archive/home-main.png`、`screenshots/home-main.png`、`receipts/home-main-crop.json` |
+
+重命名时同步检查清单和回执中的 `file`、`sourceFile`，以及地图和文档里的引用。按媒体实际内容命名，共用原片的不同主题可以不同名。
+
 ## 谁采集
 
 | 内容 | 负责 |
@@ -59,4 +71,4 @@
 
 ## 复刻端媒体回执
 
-记 MIME、字节数、SHA、源文件名、采集时间、游戏状态和运行时时钟状态，录像另记起止状态。缺值写"不可得"。回执完整才发布，失败直报。用 `replica capture probe <dir> --output receipts/<batch>.json` 把 SHA-256、大小、ffprobe 元数据写入 `receipts/<batch>.json`，不覆盖设备清单。可解析仍须观看关键内容。
+记 MIME、字节数、SHA、源文件名、采集时间、游戏状态和运行时时钟状态，录像另记起止状态。缺值写"不可得"。回执完整才发布，失败直报。用 `replica capture probe <dir> --output receipts/level-victory-probe.json` 把 SHA-256、大小、ffprobe 元数据写入独立回执，不覆盖设备清单。可解析仍须观看关键内容。

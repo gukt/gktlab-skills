@@ -6,7 +6,7 @@
 
 - 每条结论写证据来源、方法体或配置位置、还不确定的部分。方法结论附源码位置，或二进制 SHA-256 与地址。证据等级见[证据](../../main/references/evidence.md#等级)。
 - 每个版本用自己的样本验证还原流程，没有样本就标 `unverified`。
-- 方法体摘录和地址表放 `docs/research/`，符号索引放 `original/extracted/<version>/symbols/`，可复用的脚本放 `tools/` 并登记。
+- 方法体摘录和地址表放 `docs/research/`，符号索引放 `original/<version>/extracted/symbols/`，可复用的脚本放 `tools/` 并登记。
 - 脚本头写用途、输入、输出、依赖版本。
 
 ## 解锁清单

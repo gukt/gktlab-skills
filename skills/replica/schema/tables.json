@@ -1,0 +1,7 @@
+{
+  "pages": ["id", "name", "kind", "confidence", "surveyed", "root", "deps", "note"],
+  "page-sources": ["page", "source"],
+  "links": ["id", "from", "to", "trigger", "control", "when", "confidence", "evidence", "note"],
+  "coverage": ["source", "status", "page", "note"],
+  "progress": ["page", "capture", "impl", "direct", "polish", "evidence", "reason", "gap", "claim"]
+}

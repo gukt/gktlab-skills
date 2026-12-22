@@ -66,6 +66,10 @@ def plan(args):
             issues.append(f"{key}: not in the path table")
         elif not paths.state(row["实现"], ("基准验收",)) or not paths.state(row["精修"], RELEASED_POLISH):
             issues.append(f"{key}: not released (实现={row['实现']}, 精修={row['精修']})")
+    if (root / "docs/replica/map").is_dir():
+        import check_map
+        strict = check_map.report(root / "docs/replica/map")
+        issues += [f"map: {i}" for i in strict["issues"][:5]]
     if re.search(r"[|\r\n]", args.pending + args.slice):
         issues.append("--slice and --pending cannot contain | or line breaks")
     code, dirty = git(root, "status", "--porcelain")

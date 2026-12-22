@@ -11,7 +11,8 @@ description: 在 game/ 实现复刻基线：接入原版资源、对齐玩法与
 
 ## 实现
 
-1. **复用**已有工程、survey 的盘点和依赖索引。代码分析可与提取并行，入口和解锁条件见[代码与资源](references/code-and-assets.md)，新入口追加到路径表。
+1. **复用**已有工程、survey 的盘点和依赖索引。代码分析可与提取并行，入口和解锁条件见[代码与资源](references/code-and-assets.md)，新页面和入口先追加到界面地图（`replica map check` 校验，不得改 schema），再按需追加路径表。
+   页面进度按 page 写入地图的 progress.tsv。
 2. **先接共享项**：字体、公共布局、控件、相机、渲染设置、通用动效。选一条代表路径，用[恢复验证](references/code-and-assets.md#恢复验证)确认导入和实际表现，通过后再按路径批量扩展。
 3. **先做有依据的部分**：代码和配置明确的先实现，收到实机证据再核对。
    代码直接证实的标 `code-verified`，推导的标 `derived-from-code`，其余标 `unverified`。影响实现或验收的未知项统一写进根目录 `GAP.md`。

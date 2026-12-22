@@ -2,7 +2,7 @@
 
 ## 取包
 
-- 当前构建的只读副本放进 `original/raw/<version>/`。在 `original/raw/<version>/manifest.json` 记来源、相对路径、版本号、构建号和 SHA-256，脚本从清单读路径。
+- 当前构建的只读副本放进 `original/<version>/raw/`。在 `original/<version>/raw/manifest.json` 记来源、相对路径、版本号、构建号和 SHA-256，脚本从清单读路径。
 - 写入前核对已有文件：哈希一致就复用，冲突就停，按换版处理。
 - 附加调试失败时改走静态证据，不盲目操作真机。真机只负责截图和录像。
 - 缺取包记录：先查本地输入和回执，仍无法确认的标"待确认"，需要用户补材料时再问。
@@ -17,17 +17,17 @@
 - 动画片段、曲线、状态机、事件、骨骼、粒子参数。
 - 配置、生成参数、随机种子来源。有关卡时登记来源、编号和可确认的数量。
 
-`original/raw/<version>/manifest.json` 列出全部输入、类别、可识别对象和依赖，记远程配置、资源加载入口、本地缓存来源，单列未读文件、未知总量和其他缺口。`original/README.md` 简述实际生成了哪些盘点文件，每项一句用途。
+`original/<version>/raw/manifest.json` 列出全部输入、类别、可识别对象和依赖，记远程配置、资源加载入口、本地缓存来源，单列未读文件、未知总量和其他缺口。`original/README.md` 简述实际生成了哪些盘点文件，每项一句用途。
 
 **入口是否可触达**：实机进入过，或同版本代码和配置完整说明了从入口到开放的全部条件，才算确认。否则在范围 ADR 标"待核实"，写明已有证据和复查条件。
 
 ## 提取
 
-按 `original/raw/<version>/manifest.json` 的类别逐类提取，类别目录见[目录契约](../../main/references/layout.md#提取物)。先做字体、图集、布局、配置这类共享依赖。
+按 `original/<version>/raw/manifest.json` 的类别逐类提取，类别目录见[目录契约](../../main/references/layout.md#提取物)。先做字体、图集、布局、配置这类共享依赖。
 
 - 按来源文件和对象 ID 建索引，既能从页面查依赖，也能从共享资源查受影响的页面。同一对象只计一次。
-- `original/extracted/<version>/receipt.json` 顶层用 `app_version` 记版本和构建号，例如 `1.26.00 (1326)`，版本未知时先记原包 SHA-256，暂不设基线。
-- 在 `original/extracted/<version>/manifest.json` 里把对象索引、字段读取、资源导出分成三步计数，每步按类别记已发现、成功、失败、跳过。只试读样本时写明样本数，其余记为"未试读"。
+- `original/<version>/extracted/receipt.json` 顶层用 `app_version` 记版本和构建号，例如 `1.26.00 (1326)`，版本未知时先记原包 SHA-256，暂不设基线。
+- 在 `original/<version>/extracted/manifest.json` 里把对象索引、字段读取、资源导出分成三步计数，每步按类别记已发现、成功、失败、跳过。只试读样本时写明样本数，其余记为"未试读"。
 - 提取中新发现的失败项和缺口，回填到同一份清单。
 
 ## 关卡
@@ -35,7 +35,7 @@
 没有关卡的游戏跳过。
 
 1. 记关卡来源：原包、配置、资源库、读取入口、版本、选关规则。显示关号、内部编号、资源记录、变体、循环复用分开记。服务端下发、数量未知的，在 ADR 标"未取得范围"。
-2. 原始数据放 `original/extracted/<version>/levels/`，保留原编号、字段、对象关系、生成参数和种子来源。
+2. 原始数据放 `original/<version>/extracted/levels/`，保留原编号、字段、对象关系、生成参数和种子来源。
 3. 关卡用到的背景、棋盘、元素图、专属动画复用同批产物，在清单里标明所属关卡或机制。
 
 这里只导出。解析、计数对账和代表关见 rebuild 的[玩法与关卡](../../rebuild/references/mechanics.md#关卡数据)。

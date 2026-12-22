@@ -51,25 +51,25 @@ NEVER_TRACKED = ("data/raw", "data/local", "artifacts", ".cache", ".work", ":(gl
                  ":(glob)game/[Ll]ibrary/**", ":(glob)game/[Tt]emp/**", "game/.godot", ":(glob)game/library/**")
 
 VERSION_IGNORE = [
-    "/original/raw/*/", "/original/extracted/*/*", "!/original/extracted/*/receipt.json",
-    "!/original/extracted/*/README.md", "/original/captures/*/*/videos/", "/original/captures/*/*/archive/",
+    "/original/*/raw/", "/original/*/extracted/*", "!/original/*/extracted/receipt.json",
+    "!/original/*/extracted/README.md", "/original/*/captures/*/videos/", "/original/*/captures/*/archive/",
     "/art/gallery/web/dist/", "/levels/**/bin/", "/levels/**/obj/",
 ]
 VERSION_SAMPLES = [
-    ("original/baseline.json", False), ("original/raw/1.2/a.apk", True),
-    ("original/extracted/1.2/manifest.json", True), ("original/extracted/1.2/assets/a.png", True),
-    ("original/extracted/1.2/receipt.json", False), ("original/extracted/1.2/README.md", False),
-    ("original/captures/1.2/iphone-13/manifest.json", False),
-    ("original/captures/1.2/iphone-13/screenshots/a.png", False),
-    ("original/captures/1.2/iphone-13/videos/a.mov", True),
-    ("original/captures/1.2/iphone-13/archive/a.png", True),
+    ("original/baseline.json", False), ("original/1.2/raw/a.apk", True),
+    ("original/1.2/extracted/manifest.json", True), ("original/1.2/extracted/assets/a.png", True),
+    ("original/1.2/extracted/receipt.json", False), ("original/1.2/extracted/README.md", False),
+    ("original/1.2/captures/iphone-13/manifest.json", False),
+    ("original/1.2/captures/iphone-13/screenshots/a.png", False),
+    ("original/1.2/captures/iphone-13/videos/a.mov", True),
+    ("original/1.2/captures/iphone-13/archive/a.png", True),
     ("art/gallery/web/node_modules/a.js", True), ("levels/tools/solve/bin/a.dll", True),
     ("levels/tools/verify/obj/a", True),
 ]
-NEVER_TRACKED += ("original/raw", ":(glob)original/extracted/*/**",
-                  ":(exclude,glob)original/extracted/*/receipt.json",
-                  ":(exclude,glob)original/extracted/*/README.md",
-                  ":(glob)original/captures/*/*/videos/**", ":(glob)original/captures/*/*/archive/**",
+NEVER_TRACKED += (":(glob)original/*/raw/**", ":(glob)original/*/extracted/**",
+                  ":(exclude,glob)original/*/extracted/receipt.json",
+                  ":(exclude,glob)original/*/extracted/README.md",
+                  ":(glob)original/*/captures/*/videos/**", ":(glob)original/*/captures/*/archive/**",
                   ":(glob)levels/**/bin/**", ":(glob)levels/**/obj/**", "art/gallery/web/node_modules")
 
 
@@ -81,7 +81,7 @@ def ignore_rules(root):
 
 REQUIRED = [
     "README.md", "AGENTS.md", "GLOSSARY.md", "GAP.md", "docs/README.md",
-    "docs/replica/interaction-paths.tsv", "docs/replica/toolchain.md",
+    "docs/replica/toolchain.md",
     "game", "tools/README.md",
 ]
 # Entries allowed directly under each directory. None means children are free.
@@ -90,7 +90,7 @@ ALLOWED = {
          "tools", "artifacts", "gallery", "original", "art", "levels", "package.json", "pnpm-lock.yaml", "node_modules",
          "pyproject.toml", "uv.lock", "LICENSE"},
     "docs": {"README.md", "adr", "research", "replica", "product", "platform"},
-    "original": {"README.md", "baseline.json", "raw", "extracted", "captures", "annotations"},
+    "original": {"README.md", "baseline.json", "annotations"},
     "art": {"README.md", "docs", "gallery", "studio", "pipeline"},
     "art/gallery": {"README.md", "web", "server", "tests"},
     "levels": {"README.md", "tools", "workbench", "docs", "baselines"},
@@ -114,7 +114,7 @@ SKILL_REFS = re.compile(r"\.agents/skills|\.codex/skills|\.claude/skills|gktlab-
 TEXT = {".py", ".sh", ".js", ".mjs", ".cjs", ".ts", ".cs", ".md", ".json", ".toml", ".yaml", ".yml", ""}
 SCRIPTS = {".py", ".sh", ".js", ".mjs", ".cjs", ".ts", ".cs", ".swift", ".gd", ".lua"}
 # Project-authored places. Extracted and raw data keep the original package's formats.
-AUTHORED = ("docs", "tools", "artifacts", "original/annotations", "original/captures", "data/annotations", "data/captures")
+AUTHORED = ("docs", "tools", "artifacts", "original/annotations", "data/annotations", "data/captures")
 
 
 def generated(path, root):
@@ -169,6 +169,9 @@ def git_issues(root):
     samples = IGNORE_SAMPLES if original.legacy(root) else [
         item for item in IGNORE_SAMPLES if not item[0].startswith("data/")
     ] + VERSION_SAMPLES
+    if map_only(root):
+        samples = [(path, ignored) for path, ignored in samples if path != "docs/replica/interaction-paths.tsv"]
+        samples.append(("docs/replica/map/pages.tsv", False))
     for sample, ignored in samples:
         if (git("check-ignore", "-q", "--no-index", sample).returncode == 0) != ignored:
             issues.append(f"git: {sample} should be {'ignored' if ignored else 'tracked'}; run replica init")
@@ -180,10 +183,21 @@ def git_issues(root):
     if lacking:
         issues.append(f"git: .gitignore lacks {detect(root)} rules {lacking[:4]}; run replica init")
     tracked = [p for p in git("ls-files", "-z", "--", *NEVER_TRACKED).stdout.split("\0") if p]
+    # A project can opt in to versioning numbered level JSON for one explicit release.
+    registered = set(exceptions(root))
+    def tracked_level(path):
+        match = re.fullmatch(r"(original/[^/]+/extracted/levels/)Level_[1-9][0-9]*\.json", path)
+        return match and match[1] + "Level_*.json" in registered
+    tracked = [path for path in tracked if not tracked_level(path)]
     if tracked:
         issues.append(f"git: {len(tracked)} tracked files that should stay out of Git, e.g. {tracked[0]}; "
                       "git rm --cached them")
     return issues
+
+
+def map_only(root):
+    base = root / "docs/replica"
+    return (base / "map").is_dir() and not (base / "interaction-paths.tsv").exists()
 
 
 def core_terms():
@@ -293,21 +307,26 @@ def check(root):
     legacy = original.legacy(root)
     base = root / ("data" if legacy else "original")
     version = None
+    version_dirs = []
     if not legacy:
         try:
             version = original.baseline(root)
         except (OSError, ValueError) as exc:
             issues.append(f"version: original/baseline.json: {exc}")
-        for kind in ("raw", "extracted", "captures"):
-            for folder in children(base / kind):
-                if not version:
-                    issues.append("version: set original/baseline.json before importing inputs")
-                if not folder.is_dir() or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", folder.name):
-                    report("naming", folder, "expected a version without build number")
-        if version and children(base / "extracted") and not (base / "extracted" / version).is_dir():
-            issues.append(f"version: missing original/extracted/{version}")
-    extracted = base / "extracted" / (version or "")
-    captures = base / "captures" / (version or "")
+        for folder in children(base):
+            if folder.name in ALLOWED["original"]:
+                continue
+            if not folder.is_dir() or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", folder.name):
+                report("naming", folder, "expected a version without build number")
+                continue
+            version_dirs.append(folder)
+        if version_dirs and not version:
+            issues.append("version: set original/baseline.json before importing inputs")
+        if version and any((v / "extracted").is_dir() for v in version_dirs) and not (base / version / "extracted").is_dir():
+            issues.append(f"version: missing original/{version}/extracted")
+    active = base / (version or "")
+    extracted = active / "extracted"
+    captures = active / "captures"
     table = registry(root)
     if table.name == "registry.tsv" and (root / "tools/tools.tsv").is_file():
         issues.append("tool: merge duplicate registries into tools/registry.tsv")
@@ -324,7 +343,10 @@ def check(root):
     allowed = ALLOWED.copy()
     if not legacy:
         allowed[""] = allowed[""] - {"data", "gallery"}
-        for folder in children(base / "extracted"):
+        allowed["original"] = ALLOWED["original"] | {v.name for v in version_dirs}
+        for v in version_dirs:
+            allowed[rel(v)] = {"raw", "extracted", "captures"}
+            folder = v / "extracted"
             allowed[rel(folder)] = (ALLOWED["data/extracted"] - {"native"}) | {"platform", "catalog.json"}
             allowed[rel(folder / "assets")] = ALLOWED["data/extracted/assets"] | {
                 "effects", "meshes", "prefabs-scenes", "settings", "textures"}
@@ -339,7 +361,7 @@ def check(root):
         elif child.is_dir() and not PURPOSE.fullmatch(child.name):
             report("naming", child, f"tools/<purpose> starts with one of {list(TOOL_PURPOSES)}")
 
-    capture_roots = [captures] if legacy else children(base / "captures")
+    capture_roots = [captures] if legacy else [v / "captures" for v in version_dirs]
     for device in (d for folder in capture_roots for d in children(folder)):
         if device.name == "README.md":
             continue
@@ -406,7 +428,7 @@ def check(root):
         elif not (root / "tools" / entry).exists():
             issues.append(f"tool: {rel(table)} lists {entry}, which does not exist")
 
-    for place in AUTHORED:
+    for place in (*AUTHORED, *(rel(v / "captures") for v in version_dirs)):
         for path in sorted((root / place).rglob("*.csv")):
             if not generated(path, root):
                 report("format", path, "tables are TSV, not CSV")
@@ -414,7 +436,10 @@ def check(root):
     glossary = root / "GLOSSARY.md"
     if glossary.is_file():
         text = glossary.read_text(encoding="utf-8", errors="replace")
-        lost = [t for t in core_terms() if not re.search(rf"\*\*{re.escape(t)}[（(*]", text)]
+        terms = core_terms()
+        if map_only(root):
+            terms = ["界面地图" if t == "路径表" else t for t in terms]
+        lost = [t for t in terms if not re.search(rf"\*\*{re.escape(t)}[（(*]", text)]
         if lost:
             issues.append(f"glossary: GLOSSARY.md lacks shared terms {lost}; copy them from the template")
 
@@ -425,7 +450,18 @@ def check(root):
         issues.append(f"version: extracted app_version must match {version}")
 
     table = root / "docs/replica/interaction-paths.tsv"
+    if not table.is_file() and not map_only(root):
+        issues.append("missing: docs/replica/interaction-paths.tsv or docs/replica/map/")
     if table.is_file():
         issues += [f"paths: {i}" for i in paths.inspect(table.read_text(encoding="utf-8", errors="replace"))["issues"]]
+    if (root / "docs/replica/variants.tsv").is_file():
+        import variants
+        issues += [f"variants: {i}" for i in variants.check(root)["issues"]]
+    if (root / "docs/replica/map").is_dir():
+        import check_map
+        result = check_map.report(root / "docs/replica/map")
+        issues += [f"map: {i}" for i in result["issues"]]
+        if map_only(root) and not result["counts"]["pages"]:
+            issues.append("map: no pages registered")
     issues += git_issues(root)
     return {"root": str(root), "exceptions": allowed_paths, "versions": found, "issues": collapse(issues)}

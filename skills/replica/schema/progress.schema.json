@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "进度表",
+  "type": "object",
+  "required": [
+    "schema",
+    "system",
+    "items"
+  ],
+  "properties": {
+    "schema": {
+      "const": "replica.progress/1"
+    },
+    "system": {
+      "$ref": "common.schema.json#/$defs/systemName"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "page",
+          "capture",
+          "impl",
+          "direct",
+          "polish"
+        ],
+        "properties": {
+          "page": {
+            "$ref": "common.schema.json#/$defs/pageId"
+          },
+          "capture": {
+            "enum": [
+              "待采集",
+              "已采集"
+            ]
+          },
+          "impl": {
+            "enum": [
+              "未实现",
+              "已实现",
+              "基准验收"
+            ]
+          },
+          "direct": {
+            "enum": [
+              "是",
+              "否",
+              "不可达"
+            ]
+          },
+          "polish": {
+            "enum": [
+              "待精修",
+              "精修中",
+              "已通过",
+              "已跳过",
+              "不适用"
+            ]
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/$defs/evidence"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "不可达、已跳过、不适用时必填"
+          },
+          "gap": {
+            "type": "string",
+            "minLength": 1,
+            "description": "GAP.md 条目引用"
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 1,
+            "description": "认领的任务或 agent"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

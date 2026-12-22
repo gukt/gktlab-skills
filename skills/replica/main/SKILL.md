@@ -5,6 +5,8 @@ description: 游戏复刻总入口。立项、建目录骨架，按交互路径�
 
 # 游戏复刻
 
+仅使用 docs/replica/map/ 的项目以页面、链接 ID 交接，采集见 playtest，页面进度见 progress.tsv。下文路径表命令只适用于保有路径表的项目。地图项目用 replica map check 和 replica map status，不能用页面进度代替连续操作证据。
+
 技能目录可能是软链接，跨技能的相对链接按本文件的真实路径（`realpath`）解析。
 
 逐条推进交互路径，先建内部验证**基线**，再派生发布**变体**。见[术语模板](templates/glossary.md)。
@@ -48,12 +50,12 @@ flowchart LR
 
 ## 所有技能共用的规则
 
-- **版本一致**：取证前核对原包与实机的应用标识、版本号、构建号，任一不符就停，见[证据](references/evidence.md#版本一致)。
+- **版本一致**：取证前只比对目标应用的版本号，版本号不符就停，见[证据](references/evidence.md#版本一致)。
 - **授权**：缺授权就停在操作之前，见[授权表](references/evidence.md#授权)。
 - **基线**只供内部验证，不裁剪、不发布。变体用配置开关派生，不复制基线工程。
 - **谁验证，谁写**：路径表的状态列只由亲手验过的一方填写。用户口头说"跑过了"也不代填，交给负责的技能去验。
 - **证据只追加**，不覆盖。一项验证只证明它覆盖的范围，见[已验证与另验](references/evidence.md#已验证与另验)。
-- **变体内容变化**：改了已验证路径的界面、素材尺寸或文案，见[变体列](references/paths.md#状态)的退回规则。
+- **变体内容变化**：改了已验证路径的界面、素材尺寸或文案，见[变体状态](references/paths.md#状态)的退回规则。
 - 待办、缺口与风险只记在根目录 `GAP.md`。路径表留交接标记和引用，决策写 ADR。只读任务只报告。
 - **项目自足**：项目里的脚本和文档不得引用技能目录，从技能复制的脚本要放进 `tools/` 并登记。
 - **只做点名的任务**。每段工作开始和结束各发一条简报，不超过 8 行：进度、缺口、下一步该用哪个技能。
@@ -81,14 +83,17 @@ flowchart LR
 
 ## 命令
 
-所有脚本都通过 `replica` 命令调用，`replica --help` 列出全部子命令。退出码 0 表示通过，1 表示有问题，2 表示输入错误。
-找不到 `replica` 时，用 `python3 <本技能真实路径>/../scripts/replica.py` 代替。`$T` 是项目的路径表。
-
+脚本统一用 `replica`。找不到时用 `python3 <技能真实路径>/../scripts/replica.py`。`$T` 是路径表。退出码 0 通过，1 有问题，2 输入错误。
 ```sh
 replica init <project>                   # 预览要补的骨架文件，加 --apply 才写
 replica layout <project>                 # 只读，检查目录契约
 replica paths inspect "$T"               # 只读，检查路径表
 replica paths update "$T" --id A --set 采集=已采集 --set 动态证据=E1
+replica map migrate <project> [--apply]  # 将分系统 YAML 转成五张 TSV 和条件 YAML，默认预演
+replica map check <project> [--resources 清单] [--strict]  # 只读，校验界面地图；--strict 用于冻结前
+replica map status <project> --write      # 生成 docs/replica/STATUS.md：进度、缺口、下一批任务、关系图，勿手改
+replica paths migrate "$T" --variant 旧列=变体名   # 把旧的宽表迁到固定列，预览后加 --apply
+replica variants check|set <project> ...  # 变体状态表，set 只由 ship 用
 replica freeze <project> --slice <name> --ids A,B  # 预览冻结，加 --apply 才记 ADR、提交并打标签
 ```
 

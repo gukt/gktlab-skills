@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "共用定义",
+  "$defs": {
+    "systemName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "系统名，kebab-case，取 ID 的首段"
+    },
+    "pageId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$",
+      "description": "<系统>.<名称>，如 shop.main"
+    },
+    "pageIdOrUnknown": {
+      "type": "string",
+      "pattern": "^(\\?|[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+)$",
+      "description": "页面 ID；起点未知写 ?"
+    },
+    "conditionId": {
+      "type": "string",
+      "pattern": "^cond\\.[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)*$"
+    },
+    "confidence": {
+      "enum": [
+        "已证实",
+        "推测",
+        "待核实"
+      ],
+      "description": "已证实须有依据；推测来自间接线索；待核实表示只见资源或线索"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "依据引用，如 static:路径、capture:ID"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9A-Za-z][0-9A-Za-z._-]*$",
+      "description": "原版版本，写成字符串，如 \"1.1.63\""
+    },
+    "expr": {
+      "description": "条件表达式，恰为 all、any、not、比较、unknown 之一",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "all"
+          ],
+          "properties": {
+            "all": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/expr"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "any"
+          ],
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/expr"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "not"
+          ],
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/expr"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "field",
+            "op"
+          ],
+          "properties": {
+            "field": {
+              "type": "string",
+              "pattern": "^(player|resource|level|time|remote|iap|session|event|ad)\\.[A-Za-z][A-Za-z0-9_.]*$"
+            },
+            "op": {
+              "enum": [
+                "==",
+                "!=",
+                ">=",
+                "<=",
+                ">",
+                "<",
+                "in",
+                "exists"
+              ]
+            },
+            "value": {}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "unknown"
+          ],
+          "properties": {
+            "unknown": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

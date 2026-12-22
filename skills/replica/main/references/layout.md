@@ -4,12 +4,14 @@
 
 ## 骨架
 
-必建 README.md、AGENTS.md、GLOSSARY.md、GAP.md（唯一缺口与风险清单）、game/、original/、tools/{README.md,registry.tsv}、docs/{README.md,replica/}。replica/ 含 interaction-paths.tsv、interaction-paths.md、toolchain.md。
+必建 README.md、AGENTS.md、GLOSSARY.md、GAP.md（唯一缺口与风险清单）、game/、original/、tools/{README.md,registry.tsv}、docs/{README.md,replica/}。replica/ 含 toolchain.md。使用 map/ 独立管理页面与跳转时，省去 interaction-paths.tsv 和 interaction-paths.md。保有路径表的项目仍检查该表。
+
+勘察后增加 map/，记全局页面、跳转和条件，结构见 [schema](../../schema/README.md)，`replica layout` 会一并校验。
 
 其余按需建。
 
 - 根目录可放 justfile、.gitignore。docs/ 下 adr/ 存编号决策，research/ 存调研，product/ 和 platform/ 按产品和平台记录。
-- original/ 下 raw/<version>/ 存原包及 manifest.json，extracted/ 和 captures/ 见下。annotations/ 存人工标注。
+- original/<version>/ 下并列存放 raw/、extracted/ 和 captures/。raw/ 存原包及 manifest.json。original/annotations/ 存人工标注。
 - levels/ 下 tools/ 按 solve、verify、evaluate、design、research、atlas 分工，workbench/ 放应用，baselines/ 放固定基线，docs/ 放方案。
 - art/docs/ 放美术调研和规范。art/gallery/ 含 web/、server/、tests/ 和 README.md。
 - artifacts/ 下 builds/<variant>/ 放构建，checks/<batch>/ 放回执，comparison/<batch>/ 放对比，levels/ 放关卡成果，art/<skin>/ 放换皮素材。
@@ -42,8 +44,10 @@
 
 ## 提取物
 
+项目明确以编号关卡 JSON 为可追溯输入时，可在 `docs/README.md` 的“例外”下登记具体版本，如 ``- `original/1.2/extracted/levels/Level_*.json` — 主线关卡来源``，并同步设置项目的 Git 忽略规则。只允许该版本下以正整数编号的关卡 JSON，其他提取物仍按默认规则检查。
+
 ```text
-original/extracted/<version>/
+original/<version>/extracted/
 ├─ manifest.json  文件清单与指纹，可能很大，不进 Git
 ├─ receipt.json  当前构建的版本（app_version）、工具、输入、数量、缺口，进 Git
 ├─ objects.jsonl  references.tsv  对象索引，见 survey 的对象索引规范
@@ -63,13 +67,14 @@ original/extracted/<version>/
 ## 试玩采集
 
 ```text
-original/captures/<version>/<device>/
+original/<version>/captures/<device>/
 ├─ manifest.json  每个文件一条，字段见 playtest 的媒体采集
 ├─ screenshots/  videos/  clips/  receipts/  archive/
 ```
 
 - 跨版本沿用设备名。
-- 分批用 `<batch>`。
+- 以上五个目录各自只放一层文件，统一用 `<scene>-<topic>[-<variant>].<ext>`。例如 `clips/level-victory.mp4`、`screenshots/level-victory.jpg`、`receipts/level-victory-frame.json`。
+- 采集日期和批次只记入清单和回执的 `date`、`batch` 字段，不写进文件名或子目录。命名与来源关系见[媒体采集](../../playtest/references/media-capture.md#目录)。
 
 ## 保留与清理
 

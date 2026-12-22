@@ -45,13 +45,35 @@ class Project(unittest.TestCase):
         again = replica("init", self.root, "--genre", "levels", "--engine", "unity")
         self.assertEqual((again["create"], again["mkdir"], again["gitignore_add"]), ([], [], []))
 
+    def test_tracking_numbered_level_json_requires_explicit_version(self):
+        self.init()
+        folder = "original/1.2/extracted/levels/"
+        def add(path):
+            file = self.root / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("{}")
+            git(self.root, "add", "-f", path)
+        (self.root / "original/baseline.json").write_text('{"version":"1.2"}')
+        add("original/1.2/extracted/receipt.json")
+        (self.root / "original/1.2/extracted/receipt.json").write_text('{"app_version":"1.2 (1)"}')
+        add(folder + "Level_1.json")
+        self.assertIn("1 tracked files", str(replica("layout", self.root, code=1)["issues"]))
+        with (self.root / "docs/README.md").open("a") as doc:
+            doc.write("\n- `" + folder + "Level_*.json` — source\n")
+        self.assertFalse(replica("layout", self.root)["issues"])
+        for name in ("Level_1.bytes", "Level_1_extra.json", "Level_0.json", "notes.json"):
+            add(folder + name)
+        add("original/1.3/extracted/levels/Level_1.json")
+        self.assertIn("5 tracked files", str(replica("layout", self.root, code=1)["issues"]))
+
     def test_versioned_inputs_and_optional_domains(self):
         self.init()
         self.assertFalse((self.root / "data").exists())
         for rel, text in {
             "original/baseline.json": '{"version":"1.2"}',
-            "original/extracted/1.2/receipt.json": '{"app_version":"1.2 (45)"}',
-            "original/captures/1.2/iphone-13/manifest.json": '[{"build":"45"}]',
+            "original/1.2/raw/manifest.json": "{}",
+            "original/1.2/extracted/receipt.json": '{"app_version":"1.2 (45)"}',
+            "original/1.2/captures/iphone-13/manifest.json": '[{"build":"45"}]',
             "tools/original/capture/scenes.py": "",
             "art/docs/README.md": "art", "art/gallery/web/main.ts": "", "levels/tools/atlas/export.py": "",
             "art/gallery/server/run.py": "", "prototypes/stats/README.md": "prototype",
@@ -65,6 +87,21 @@ class Project(unittest.TestCase):
         self.assertEqual(result["versions"], {"extracted": "1.2 (45)", "captures": {"iphone-13": ["45"]}})
         (self.root / "original/baseline.json").write_text('{"version":"../bad"}')
         self.assertIn("baseline.json", str(replica("layout", self.root, code=1)["issues"]))
+
+    def test_map_only_layout_and_init(self):
+        base = self.root / "docs/replica/map"
+        base.mkdir(parents=True)
+        headers = json.loads((CLI.parents[1] / "schema/tables.json").read_text())
+        for name, columns in headers.items():
+            (base / (name + ".tsv")).write_text("\t".join(columns) + "\n")
+        (base / "conditions.yml").write_text("schema: replica.conditions/1\nitems: []\n")
+        with (base / "pages.tsv").open("a") as out:
+            out.write("home.main\t首页\t场景\t推测\t1.2\ttrue\t\t\n")
+        self.init()
+        self.assertFalse(list(base.parent.glob("interaction-paths.*")))
+        self.assertEqual(replica("layout", self.root)["issues"], [])
+        (base / "links.tsv").unlink()
+        self.assertIn("links.tsv", str(replica("layout", self.root, code=1)["issues"]))
 
     def test_game_build_is_source(self):
         self.init()

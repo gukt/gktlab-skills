@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'skills/replica/scripts'))
-from check_object_index import digest, validate
+from check_object_index import digest, source_dir, validate
 
 
 class ObjectIndex(unittest.TestCase):
@@ -29,6 +29,12 @@ class ObjectIndex(unittest.TestCase):
         self.receipt = dict(app_version='1', inputs={'input': digest(self.file)}, tools={'test': '1'},
                             counts=dict(objects=2, references=1, states=dict(partial=1, failed=1)))
         self.entry = dict(path=self.name, size=3, sha256=digest(self.file))
+
+    def test_version_selects_extracted_directory(self):
+        base = self.root / 'original'
+        base.mkdir()
+        (base / 'baseline.json').write_text('{"version":"1.2"}')
+        self.assertEqual(source_dir(self.root), base / '1.2' / 'extracted')
 
     def write(self):
         files = {'receipt.json': json.dumps(self.receipt), 'references.tsv': self.tsv,

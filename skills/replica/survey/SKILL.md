@@ -7,7 +7,7 @@ description: 勘察原版：确认引擎与版本，盘点授权范围内的资�
 
 技能目录可能是软链接，跨技能的相对链接按本文件的真实路径（`realpath`）解析。
 
-把原包变成可查、可复用的资料：`original/raw/<version>/manifest.json` 记有什么、缺什么，`original/extracted/<version>/` 放提取结果。目录规则见[目录契约](../main/references/layout.md#提取物)。
+把原包变成可查、可复用的资料：`original/<version>/raw/manifest.json` 记有什么、缺什么，`original/<version>/extracted/` 放提取结果。目录规则见[目录契约](../main/references/layout.md#提取物)。
 
 ## 三种范围
 
@@ -16,20 +16,21 @@ description: 勘察原版：确认引擎与版本，盘点授权范围内的资�
 | 范围 | 做到哪一步 | 写不写文件 |
 |---|---|---|
 | 只读检查 | 核对包路径、版本、关键文件 SHA-256 和清单缺口，报告后停 | 不写 |
-| 仅盘点 | 步骤 1 到 4 | 只写清单和项目记录 |
-| 完整勘察 | 步骤 1 到 5 | 写清单和提取结果 |
+| 仅盘点 | 步骤 1 到 5 | 只写清单、界面地图和项目记录 |
+| 完整勘察 | 步骤 1 到 6 | 写清单、界面地图和提取结果 |
 
 ## 步骤
 
 1. **核对**游戏、平台、入口和授权，缺授权就问，决定记入 ADR。完整勘察前核对[版本一致](../main/references/evidence.md#版本一致)，只读检查和仅盘点只记原包版本。版本和入口确认后报告主技能，是否开试玩由主技能问用户。
 2. **复用**已有工程、源文件、清单和脚本，只重做失效项。取包规则见[提取](references/extraction.md#取包)。
 3. **认引擎**：用两项独立证据确认原引擎、版本和代码后端。按[引擎与工具](references/engines.md)选工具，先用已知对象试读，在 `docs/replica/toolchain.md` 分别记资源、字段、方法体能否读到。
-4. **盘点**：覆盖授权范围内的全部本地资料，只建索引、查引用、试读样本，不批量导出。广告、分析、远程配置 SDK 和配置键都登记，商业入口写进路径表。见[盘点](references/extraction.md#盘点)。
-5. 按类[提取](references/extraction.md#提取)并交接，不等试玩。新建或迁移时按[对象索引规范](references/object-index.md)校验，失败保留旧入口，缺口记在根目录 `GAP.md`。
+4. **盘点**：覆盖授权范围内的全部本地资料，只建索引、查引用、试读样本，不批量导出。广告、分析、远程配置 SDK 和配置键都登记，商业入口在下一步登记进界面地图。见[盘点](references/extraction.md#盘点)。
+5. **界面地图**：按[流程](references/page-map.md)盘点页面、入口、组件、跳转和条件。依[schema](../schema/README.md)写五张 TSV 和 conditions.yml，运行 `replica map check` 对账。
+6. 按类[提取](references/extraction.md#提取)并交接，不等试玩。新建或迁移时按[对象索引规范](references/object-index.md)校验，失败保留旧入口，缺口记在根目录 `GAP.md`。
 
 ## 交接
 
-报告按类别分列：总数、完整、部分、只保留原始数据、未取得及原因。分母未知就注明。原包覆盖、解析、实机观察、实现分开报告，试玩关数只说明样本范围。
+报告按类别分列：总数、完整、部分、只保留原始数据、未取得及原因。界面地图另报页面、链接、条件数量，`replica map check` 的 `gaps`，以及待核实数量。分母未知就注明。原包覆盖、解析、实机观察、实现分开报告，试玩关数只说明样本范围。
 
 全流程下一步交 [rebuild](../rebuild/SKILL.md)：先接共享依赖，用代表样本验证导入和实际表现。
 

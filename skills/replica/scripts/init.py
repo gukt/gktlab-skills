@@ -42,6 +42,13 @@ def files(root, name, genre):
         "tools/README.md": f"# 项目工具\n\n登记表见 [{registry}]({registry})。通用脚本放 `tools/<purpose>/`。登记路径相对 `tools/`，领域工具使用 `../levels/` 和 `../art/`，原型不登记。\n\n## 已退役\n\n",
         f"tools/{registry}": "\t".join(layout.TOOL_COLUMNS) + "\n",
     }
+    if layout.map_only(root):
+        for ext in ("md", "tsv"):
+            wanted.pop(f"docs/replica/interaction-paths.{ext}")
+        wanted["README.md"] = readme.replace("[路径表](docs/replica/interaction-paths.md)", "[界面地图](docs/replica/map/)")
+        wanted["docs/README.md"] = wanted["docs/README.md"].replace("路径表", "界面地图")
+        wanted["GLOSSARY.md"] = wanted["GLOSSARY.md"].replace(
+            "路径表", "界面地图").replace("docs/replica/interaction-paths.tsv", "docs/replica/map/").replace("按路径 ID", "按页面和链接 ID")
     return {k: v for k, v in wanted.items() if v is not None and not (root / k).exists()}
 
 

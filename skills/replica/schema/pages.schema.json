@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "页面表",
+  "type": "object",
+  "required": [
+    "schema",
+    "system",
+    "items"
+  ],
+  "properties": {
+    "schema": {
+      "const": "replica.pages/1"
+    },
+    "system": {
+      "$ref": "common.schema.json#/$defs/systemName"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "confidence",
+          "surveyed"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/pageId"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "场景",
+              "页面",
+              "弹窗",
+              "面板",
+              "浮层",
+              "常驻",
+              "提示",
+              "教学",
+              "入口",
+              "公共组件",
+              "系统框"
+            ]
+          },
+          "deps": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/pageId"
+            },
+            "uniqueItems": true,
+            "description": "必须先存在的页面或公共组件"
+          },
+          "root": {
+            "type": "boolean",
+            "description": "启动即存在的根页面，不要求入口链接"
+          },
+          "source": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true,
+            "description": "原包中的 Scene、Prefab、配置引用"
+          },
+          "confidence": {
+            "$ref": "common.schema.json#/$defs/confidence"
+          },
+          "surveyed": {
+            "$ref": "common.schema.json#/$defs/version"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

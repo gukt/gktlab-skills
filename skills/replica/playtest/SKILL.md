@@ -7,11 +7,13 @@ description: 在真机或模拟器试玩原版，采集截图与录像，按交�
 
 技能目录可能是软链接，跨技能的相对链接按本文件的真实路径（`realpath`）解析。
 
-实测原版操作前后画面，与 rebuild 分会话，按[路径表](../main/references/paths.md)交接。新入口先补 ID。
+实测原版操作前后画面，与 rebuild 分会话。先判断项目使用的交接方式。
+- 仅用 docs/replica/map/ 时，按 pages.tsv、links.tsv 和 conditions.yml 排清单。媒体清单用 pageIds、linkIds 数组记录实际观察到的页面和连续走通的跳转。新入口交主 agent 核实补 ID。主 agent 合并 capture 证据、GAP.md 和已有 progress.tsv 的采集字段，保留实现与精修状态。运行 replica map check。跳过下文路径表操作。
+- 使用[路径表](../main/references/paths.md)的项目按路径 ID 交接。新入口先补 ID。
 缺口列留标记和引用。并行时由主 agent 汇总到根目录 `GAP.md`。
 
-**作为子 agent 运行**：主 agent 派发时写明项目根、路径 ID、设备和授权范围。并行只能按设备分：一台设备同一时间只有一个控制者，
-文件按 `<batch>` 子目录分开，路径表用 `replica paths update` 写入（带文件锁）。完成后交回：已采集的路径、缺口、已释放的设备。
+**作为子 agent 运行**：主 agent 派发时写明项目根、页面与链接 ID 或路径 ID、设备和授权范围。并行只能按设备分：一台设备同一时间只有一个控制者，
+各设备的媒体按[场景和主题](references/media-capture.md#目录)平铺。日期和批次只写进元数据。路径表用 `replica paths update` 写入（带文件锁）。完成后交回：已采集的路径、缺口、已释放的设备。
 
 ## 开始前
 
@@ -23,7 +25,7 @@ description: 在真机或模拟器试玩原版，采集截图与录像，按交�
 
 1. 先短录一段，确认能落盘、能解码、时长合理。
 2. 从首页[遍历入口和边界](references/exploration.md)。收到 rebuild 的解锁清单后补条件分支。首轮按范围 ADR 约定的参考范围推进，达标后只补缺口。
-3. 按[媒体采集](references/media-capture.md)写入 `original/captures/<version>/<device>/`。续采前先存清单快照，写完再核对。每个状态留一张关键截图，引导、过渡、粒子用录像。跳关、测试存档、调试开关产生的证据另外标注。
+3. 按[媒体采集](references/media-capture.md)写入 `original/<version>/captures/<device>/`。续采前先存清单快照，写完再核对。每个状态留一张关键截图，引导、过渡、粒子用录像。跳关、测试存档、调试开关产生的证据另外标注。
 4. 记玩法观察，按实测补 `GLOSSARY.md`。关卡类游戏记每关实际用的道具数量。
 5. 筛图，裁剪录像并保留与原片的对应关系。入库前校验新增和改动的清单记录。
 

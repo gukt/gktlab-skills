@@ -2,7 +2,7 @@
 """The single entry point for Replica tooling. Exit 0 for OK, 1 for issues, 2 for input errors.
 
 Project: init, layout, paths inspect|update, freeze (JSON output).
-Evidence: capture check|probe|trim, index check (see each command's --help).
+Map: map migrate (YAML to TSV), map check (against schema/), map status (STATUS.md with graphs and next tasks). Evidence: capture check|probe|trim, index check.
 """
 
 import argparse
@@ -18,6 +18,7 @@ import freeze
 import init
 import layout
 import paths
+import variants
 
 # Commands that keep their own argument parsing: (group, action) -> module with main()
 DELEGATED = {
@@ -25,6 +26,9 @@ DELEGATED = {
     ("capture", "probe"): "probe_media",
     ("capture", "trim"): "suggest_trim",
     ("index", "check"): "check_object_index",
+    ("map", "migrate"): "migrate_map",
+    ("map", "check"): "check_map",
+    ("map", "status"): "map_view",
 }
 
 
@@ -55,9 +59,24 @@ def parser():
     update.add_argument("--id", required=True)
     update.add_argument("--set", action="append", default=[], metavar="列=值")
     update.add_argument("--add", action="store_true", help="create a new ID")
-    update.add_argument("--new-column", action="append", default=[], metavar="列",
-                        help="allow --set to add this column, e.g. a variant column")
     update.add_argument("--apply", metavar="PLAN_SHA256", help="without this argument only preview")
+    migrate = actions.add_parser("migrate", help="convert an older, wider path table to the fixed columns")
+    migrate.add_argument("table", type=Path)
+    migrate.add_argument("--variant", action="append", default=[], metavar="列=变体名",
+                         help="old variant column and its variant name, e.g. 微信开发版=iaa-wechat")
+    migrate.add_argument("--apply", metavar="PLAN_SHA256", help="without this argument only preview")
+    var = commands.add_parser("variants", help="inspect or set per-variant status (ship only)")
+    var_actions = var.add_subparsers(dest="action", required=True)
+    var_check = var_actions.add_parser("check")
+    var_check.add_argument("root", type=Path)
+    var_set = var_actions.add_parser("set")
+    var_set.add_argument("root", type=Path)
+    var_set.add_argument("--path", required=True)
+    var_set.add_argument("--variant", required=True)
+    var_set.add_argument("--status", required=True, choices=variants.STATES)
+    var_set.add_argument("--device")
+    var_set.add_argument("--build")
+    var_set.add_argument("--apply", metavar="PLAN_SHA256", help="without this argument only preview")
     slice_ = commands.add_parser("freeze", help="freeze a release slice")
     slice_.add_argument("root", type=Path)
     slice_.add_argument("--slice", required=True, help="slice name, kebab-case")
@@ -80,6 +99,10 @@ def run(args):
         if not layout.NAME.fullmatch(args.slice):
             raise ValueError("--slice must be kebab-case")
         return freeze.freeze(args)
+    if args.command == "variants":
+        return variants.check(args.root) if args.action == "check" else variants.edit(args)
+    if args.action == "migrate":
+        return paths.migrate(args)
     if args.action == "update":
         return paths.edit(args)
     return paths.check(args.table)
@@ -88,7 +111,7 @@ def run(args):
 if __name__ == "__main__":
     if tuple(sys.argv[1:3]) in DELEGATED:
         sys.exit(delegate(sys.argv[1:]) or 0)
-    if sys.argv[1:2] in (["capture"], ["index"]):
+    if sys.argv[1:2] in (["capture"], ["index"], ["map"]):
         actions = sorted(a for g, a in DELEGATED if g == sys.argv[1])
         asked = sys.argv[2:3] in (["-h"], ["--help"])
         print(f"usage: replica {sys.argv[1]} {{{','.join(actions)}}} ...  (replica {sys.argv[1]} <action> --help)",

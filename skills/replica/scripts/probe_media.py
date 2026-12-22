@@ -49,7 +49,7 @@ def main() -> int:
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     if args.output.expanduser().resolve().name.casefold() == "manifest.json":
-        parser.error("Use receipts/<batch>.json for probe output. manifest.json is reserved for capture records.")
+        parser.error("Use receipts/level-victory-probe.json for probe output. manifest.json is reserved for capture records.")
     root = args.directory.expanduser().resolve()
     if not root.is_dir():
         parser.error('directory must be an existing media directory')
