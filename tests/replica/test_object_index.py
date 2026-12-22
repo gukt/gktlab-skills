@@ -115,7 +115,7 @@ class ObjectIndex(unittest.TestCase):
             validate(self.root, self.stage)
 
     def test_documented_examples(self):
-        spec = Path(__file__).resolve().parents[2] / 'skills/replica/survey/references/object-index.md'
+        spec = Path(__file__).resolve().parents[2] / 'skills/replica/extract/references/object-index.md'
         raw = spec.read_text()
         self.rows = [json.loads(line) for line in raw.split('```jsonl\n')[1].split('```')[0].splitlines()]
         self.tsv = raw.split('```tsv\n')[1].split('```')[0]

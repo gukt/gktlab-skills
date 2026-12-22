@@ -26,15 +26,12 @@ class LintTest(unittest.TestCase):
             group = Path(tmp) / "replica"
             shutil.copytree(ROOT / "skills/replica", group, ignore=shutil.ignore_patterns("__pycache__"))
             changes = {
-                "main/SKILL.md": ("# 游戏复刻", "# 游戏复刻\n[x](references/paths.md#missing)\n`replica nope`"),
+                "main/SKILL.md": ("# 游戏复刻", "# 游戏复刻\n[x](references/progress.md#missing)\n`replica nope`"),
                 "rebuild/agents/openai.yaml": ("false", "true"),
-                "ship/agents/openai.yaml": ("$gktlab-replica-ship", "$gktlab-replica"),
-                "survey/SKILL.md": ("name: gktlab-replica-survey", "name: gktlab-replica-ship"),
-                "playtest/SKILL.md": ("realpath", "真实路径"),
+                "variant/agents/openai.yaml": ("$gktlab-replica-variant", "$gktlab-replica"),
+                "extract/SKILL.md": ("name: gktlab-replica-extract", "name: gktlab-replica-variant"),
+                "capture/SKILL.md": ("realpath", "真实路径"),
                 "README.md": ("./rebuild/SKILL.md", "./main/SKILL.md"),
-                "main/references/paths.md": ("| 精修 | 待精修、精修中、", "| 精修 | 精修中、"),
-                "main/references/layout.md": ("`premium`（买断）、", ""),
-                "main/templates/interaction-paths.tsv": ("\t缺口", ""),
             }
             for name, (old, new) in changes.items():
                 path = group / name
@@ -42,21 +39,20 @@ class LintTest(unittest.TestCase):
                 self.assertIn(old, text, name)
                 path.write_text(text.replace(old, new, 1))
             (group / "main/references/unused.md").write_text("# unused")
-            with (group / "survey/SKILL.md").open("a") as f:
+            with (group / "extract/SKILL.md").open("a") as f:
                 f.write("\n" + "很长的一行" * 40 + "\n")
             result = self.lint(group)
             self.assertEqual(result.returncode, 1)
             for word in [
                 "unused.md", "missing anchor", "unknown command 'replica nope'",
                 "allow_implicit_invocation", "default_prompt", "duplicate", "realpath",
-                "README.md: missing rebuild/SKILL.md", "精修 row lacks", "`<product>` row",
-                "interaction-paths.tsv: header", "longer than",
+                "README.md: missing rebuild/SKILL.md", "longer than",
             ]:
                 self.assertIn(word, result.stdout)
 
     def test_flow_shows_every_stage(self):
         diagram = (ROOT / "skills/replica/README.md").read_text().split("```mermaid")[1]
-        for step in ("盘点", "提取", "图鉴 gallery", "需补采", "freeze", "用户确认方案", "停下，由用户提交"):
+        for step in ("立项", "extract", "定范围", "rebuild", "冻结", "variant", "capture"):
             self.assertIn(step, diagram)
 
     def test_export_explicit(self):

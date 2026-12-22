@@ -53,9 +53,8 @@ def inspect(content):
     if names != FIELDS:
         extra = [k for k in names if k not in FIELDS]
         missing = [k for k in FIELDS if k not in names]
-        hint = "; run `replica paths migrate` to convert an older table" if extra or missing else ""
         issues.append(f"invalid header: the columns are fixed. extra {extra}, missing {missing}, "
-                      f"expected order {FIELDS}{hint}")
+                      f"expected order {FIELDS}")
         return {"table_sha256": sha(content), "paths": {}, "issues": issues}
     for n, values in rows:
         if len(values) != len(names):
@@ -159,68 +158,3 @@ def edit(args):
 
 def check(path):
     return inspect(Path(path).read_bytes().decode("utf-8"))
-
-
-PLACEHOLDERS = {"", "—", "待查", "待重采", "未测"}
-VARIANT_STATES = ("—", "已构建", "真机已验证")
-
-
-def migrate(args):
-    """Convert an older, wider table to the fixed columns. Dropped notes go to ext/, variant states to variants.tsv."""
-    import variants
-
-    path = args.table.resolve(strict=True)
-    docs = path.parent
-    names, rows = read(path.read_text(encoding="utf-8"))
-    table = [dict(zip(names, values)) for _, values in rows]
-    required = ["ID", "交互路径", "前置条件", "批次", "采集", "实现", "直达", "精修", "动态证据", "缺口"]
-    if [k for k in required if k not in names] or not table:
-        raise ValueError(f"not a legacy path table, missing {[k for k in required if k not in names]}")
-    variant_columns = dict(item.split("=", 1) for item in args.variant)
-    for column in variant_columns:
-        if column not in names:
-            raise ValueError(f"--variant column not found: {column}")
-    dropped = [c for c in names if c not in FIELDS and c not in variant_columns]
-    constant = [c for c in dropped if len({r.get(c, "") for r in table}) == 1]
-    notes, new_rows, built, recheck = [], [], [], []
-    for row in table:
-        scope, base = row.get("范围", ""), row.get("基线范围", "")
-        if scope.startswith("归并"):
-            range_ = f"排除（{scope}）"
-        else:
-            range_ = base if base in STATES["范围"] and base != "排除" else "待核实"
-        new = {k: INITIAL.get(k, "—") for k in FIELDS} | {k: row[k] for k in FIELDS if k in row and row[k].strip()}
-        new["范围"] = range_
-        new_rows.append(new)
-        for column in dropped:
-            if column not in constant and row.get(column, "").strip() not in PLACEHOLDERS:
-                notes.append((row["ID"], column, row[column].strip()))
-        for column, variant in variant_columns.items():
-            value = row.get(column, "").strip()
-            if value == "已构建":
-                built.append((row["ID"], variant, "已构建", "—", "—"))
-            elif value == "真机已验证":
-                recheck.append(row["ID"])
-                notes.append((row["ID"], column, "真机已验证（缺设备与构建，迁移时未写入 variants.tsv）"))
-    content = write(FIELDS, new_rows, "\n")
-    ext = docs / "ext" / "paths-legacy.tsv"
-    vfile = docs / "variants.tsv"
-    plan = hashlib.sha256(json.dumps([str(path), sha(path.read_text(encoding="utf-8")), len(notes), len(built)],
-                                     ensure_ascii=False).encode()).hexdigest()
-    result = {"plan_sha256": plan, "rows": len(new_rows), "dropped_constant_columns": constant,
-              "legacy_notes": len(notes), "variants_built": len(built), "variant_needs_recheck": recheck,
-              "issues": inspect(content)["issues"]}
-    if args.apply is None:
-        return result
-    if args.apply != plan:
-        raise ValueError("stale or wrong --apply, preview again")
-    if result["issues"]:
-        raise ValueError(f"migration would leave the table invalid: {result['issues'][:3]}")
-    if notes:
-        ext.parent.mkdir(exist_ok=True)
-        ext.write_text("ID\t来源列\t内容\n" + "".join(f"{a}\t{b}\t{c.replace(chr(9), ' ').replace(chr(10), ' ')}\n"
-                                                   for a, b, c in notes), encoding="utf-8")
-    if built:
-        variants.write_rows(vfile, built)
-    path.write_text(content, encoding="utf-8")
-    return result | {"applied": True}

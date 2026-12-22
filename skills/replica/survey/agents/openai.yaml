@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica Survey"
-  short_description: "勘察引擎与工具，按范围盘点或提取本地资源"
-  default_prompt: "使用 $gktlab-replica-survey，按指定范围只读检查、盘点或完整勘察，报告依赖和缺口。"
-policy:
-  allow_implicit_invocation: false

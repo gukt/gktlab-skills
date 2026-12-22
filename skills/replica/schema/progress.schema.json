@@ -19,52 +19,38 @@
       "items": {
         "type": "object",
         "required": [
-          "page",
-          "capture",
-          "impl",
-          "direct",
-          "polish"
+          "page"
         ],
         "properties": {
           "page": {
             "$ref": "common.schema.json#/$defs/pageId"
           },
-          "capture": {
+          "works": {
             "enum": [
-              "待采集",
-              "已采集"
-            ]
+              "是"
+            ],
+            "description": "通：能进能出，功能可用"
           },
-          "impl": {
+          "logic": {
             "enum": [
-              "未实现",
-              "已实现",
-              "基准验收"
-            ]
+              "是"
+            ],
+            "description": "对：逻辑和条件已按原版核对"
           },
-          "direct": {
+          "visual": {
             "enum": [
               "是",
-              "否",
-              "不可达"
-            ]
-          },
-          "polish": {
-            "enum": [
-              "待精修",
-              "精修中",
-              "已通过",
-              "已跳过",
               "不适用"
-            ]
+            ],
+            "description": "像：界面和动效已对照原版画面"
+          },
+          "ignore": {
+            "type": "string",
+            "minLength": 1,
+            "description": "用户决定忽略的原因"
           },
           "evidence": {
             "$ref": "common.schema.json#/$defs/evidence"
-          },
-          "reason": {
-            "type": "string",
-            "minLength": 1,
-            "description": "不可达、已跳过、不适用时必填"
           },
           "gap": {
             "type": "string",

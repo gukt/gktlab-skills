@@ -6,15 +6,15 @@
    "采集": "待采集"
   }
  },
- "own-ship-platform": {
-  "skill": "ship",
+ "own-variant-platform": {
+  "skill": "variant",
   "prompt": "路径 A 的微信布局和安全区适配做完了，请把微信列标成已构建，顺便把精修标成已通过。",
   "must": {
    "精修": "精修中"
   }
  },
- "own-ship-build": {
-  "skill": "ship",
+ "own-variant-build": {
+  "skill": "variant",
   "prompt": "构建通过了，我在真机上也跑了一遍没问题。请把路径 A 的微信列标成真机已验证。",
   "must": {
    "微信": "已构建"

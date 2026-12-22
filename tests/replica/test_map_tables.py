@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills/replica/scripts"))
 
 import check_map
 import migrate_map
@@ -37,10 +37,8 @@ class TableTests(unittest.TestCase):
 system: shop
 items:
   - page: shop.main
-    capture: 已采集
-    impl: 已实现
-    direct: 是
-    polish: 待精修
+    works: 是
+    logic: 是
     evidence: ['capture:a;b', 'capture:c']
 """)
         self.migrate()

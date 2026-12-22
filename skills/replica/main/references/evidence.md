@@ -4,7 +4,7 @@
 
 ## 版本一致
 
-取证前（包括补采、单独调用 playtest）先定位目标应用，版本一致性只核对原包与实机的**版本号**。构建号可选记录，缺失或不同都不阻断采集。
+取证前（包括补采、单独调用 capture）先定位目标应用，版本一致性只核对原包与实机的**版本号**。构建号可选记录，缺失或不同都不阻断采集。
 
 - 版本号不一致，或缺失又查不到：停止取证，报告两侧的具体值，等用户重新安装。agent 不自行卸载、重装或清存档。用户重装后重新核对再继续。
 - 取证途中发现版本变化，暂停相关取证。
@@ -40,7 +40,7 @@
 每条证据写：`source`（original、demo 或 derived）、`app_version`、`device_group`、`capture_method`、`state`、`action`、`file`、`source_time_s`（片内秒数）、`claim`、`grade`、`limitations`。取不到的写"不可得"，并在 `limitations` 说明。
 
 - Mac 宽屏不等于 iPhone。镜像采样和录像帧率不能代替原生分辨率、引擎时钟或原始动效参数。
-- 采集清单里只有 `original-device` 计作原版真机覆盖，见[媒体采集](../../playtest/references/media-capture.md#采集清单)。
+- 采集清单里只有 `original-device` 计作原版真机覆盖，见[媒体采集](../../capture/references/media-capture.md#采集清单)。
 
 ## 授权
 

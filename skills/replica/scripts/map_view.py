@@ -16,8 +16,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_map  # noqa: E402
 
-IMPLEMENTED = ("已实现", "基准验收")
-RELEASED_POLISH = ("已通过", "已跳过", "不适用")
 SHAPES = {"弹窗": '("{}")', "入口": '{{{{"{}"}}}}', "公共组件": '[["{}"]]', "常驻": '[["{}"]]', "提示": '("{}")'}
 GAP_TITLES = {
     "orphan_pages": "孤儿页面（有页面没入口）",
@@ -27,9 +25,6 @@ GAP_TITLES = {
     "pages_without_source": "没有 source 的页面",
     "coverage_pending": "待判资源",
     "resources_unmapped": "清单里未登记的资源",
-    "pages_without_progress": "没有进度行的页面",
-    "paths_without_pages": "路径表里缺起点页或终点页",
-    "pages_in_no_path": "没有被任何路径引用的页面",
 }
 
 
@@ -42,20 +37,24 @@ def load(base):
     if issues:
         return None, issues
     return {"pages": {k: v[1] for k, v in pages.items()}, "links": [v[1] for v in links.values()],
-            "conditions": {k: v[1] for k, v in conditions.items()}, "progress": progress,
-            "has_progress": bool(data["progress"])}, []
+            "conditions": {k: v[1] for k, v in conditions.items()}, "progress": progress}, []
 
 
-def stage(model, pid):
-    row = model["progress"].get(pid)
-    if row is None:
-        return "未实现"
-    return row["impl"]
+def row(model, pid):
+    return model["progress"].get(pid, {})
+
+
+def ignored(model, pid):
+    return bool(row(model, pid).get("ignore"))
+
+
+def works(model, pid):
+    return row(model, pid).get("works") == "是"
 
 
 def released(model, pid):
-    row = model["progress"].get(pid)
-    return bool(row) and row["impl"] == "基准验收" and row["polish"] in RELEASED_POLISH
+    r = row(model, pid)
+    return r.get("works") == "是" and r.get("logic") == "是" and r.get("visual") in ("是", "不适用")
 
 
 def label(text):
@@ -75,12 +74,12 @@ def next_tasks(model):
     ready = defaultdict(list)
     for pid in sorted(pages):
         page = pages[pid]
-        if stage(model, pid) in IMPLEMENTED:
+        if works(model, pid) or ignored(model, pid):
             continue
-        if any(stage(model, d) not in IMPLEMENTED for d in page.get("deps", [])):
+        if any(not works(model, d) for d in page.get("deps", [])):
             continue
         entered = page.get("root") or page["kind"] in check_map.NO_ENTRY_NEEDED or not incoming[pid] \
-            or any(f == "?" or stage(model, f) in IMPLEMENTED for f in incoming[pid])
+            or any(f == "?" or works(model, f) for f in incoming[pid])
         if entered:
             claim = model["progress"].get(pid, {}).get("claim")
             ready[pid.split(".")[0]].append((page["kind"] != "公共组件", pid, claim))
@@ -92,9 +91,9 @@ def overview_graph(model):
     index = {s: i for i, s in enumerate(systems)}
     lines = ["```mermaid", "flowchart LR"]
     for s in systems:
-        done = sum(released(model, p) for p in model["pages"] if p.startswith(s + "."))
-        total = sum(p.startswith(s + ".") for p in model["pages"])
-        lines.append(f'  s{index[s]}["{s}<br/>{done}/{total} 放行"]')
+        ids = [p for p in model["pages"] if p.startswith(s + ".") and not ignored(model, p)]
+        done = sum(works(model, p) for p in ids)
+        lines.append(f'  s{index[s]}["{s}<br/>通 {done}/{len(ids)}"]')
     edges = Counter()
     for link in model["links"]:
         if link["from"] != "?":
@@ -119,9 +118,11 @@ def system_graph(model, system):
         lines.append(node(index[pid], pages[pid], model))
         if pid not in mine:
             classes["ext"].append(f"n{index[pid]}")
+        elif ignored(model, pid):
+            classes["ext"].append(f"n{index[pid]}")
         elif released(model, pid):
             classes["released"].append(f"n{index[pid]}")
-        elif stage(model, pid) in IMPLEMENTED:
+        elif works(model, pid):
             classes["built"].append(f"n{index[pid]}")
         if pid in mine and pages[pid]["confidence"] == "待核实":
             classes["unverified"].append(f"n{index[pid]}")
@@ -146,23 +147,21 @@ def system_graph(model, system):
 def render(model, result):
     pages = model["pages"]
     systems = sorted({p.split(".")[0] for p in pages})
-    out = ["<!-- 自动生成，勿手改：replica map status <项目> --write -->", "# 界面地图状态", "",
-           f"生成日期 {datetime.date.today().isoformat()}。数据源是 `docs/replica/map/`，图例：绿色已放行，蓝色已实现，"
-           "橙色虚线边框待核实，虚线箭头未证实，灰色是其他系统的页面。", "", "## 总览", "",
-           "| 系统 | 页面 | 已证实 | 推测 | 待核实 | 已采集 | 已实现 | 基准验收 | 已放行 |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
-    total = Counter()
+    out = ["<!-- 自动生成，勿手改：replica map status <项目> --write -->", "# 复刻进度", "",
+           f"生成日期 {datetime.date.today().isoformat()}。通：能进能出、功能可用。对：逻辑和条件已核对。"
+           "像：已对照原版画面。分母不含忽略页面。", "",
+           "| 系统 | 通 | 对 | 像 | 忽略 | 页面待核实 |", "|---|---:|---:|---:|---:|---:|"]
+
+    def cells(ids):
+        live = [p for p in ids if not ignored(model, p)]
+        counts = [sum(row(model, p).get(k) == "是" or (k == "visual" and row(model, p).get(k) == "不适用")
+                      for p in live) for k in ("works", "logic", "visual")]
+        return [f"{n}/{len(live)}" for n in counts] + [
+            str(len(ids) - len(live)), str(sum(pages[p]["confidence"] == "待核实" for p in live))]
+
     for s in systems:
-        ids = [p for p in pages if p.startswith(s + ".")]
-        conf = Counter(pages[p]["confidence"] for p in ids)
-        row = {"页面": len(ids), "已证实": conf["已证实"], "推测": conf["推测"], "待核实": conf["待核实"],
-               "已采集": sum(model["progress"].get(p, {}).get("capture") == "已采集" for p in ids),
-               "已实现": sum(stage(model, p) in IMPLEMENTED for p in ids),
-               "基准验收": sum(stage(model, p) == "基准验收" for p in ids),
-               "已放行": sum(released(model, p) for p in ids)}
-        total.update(row)
-        out.append(f"| {s} | " + " | ".join(str(row[k]) for k in row) + " |")
-    out.append("| **合计** | " + " | ".join(f"**{total[k]}**" for k in
-               ("页面", "已证实", "推测", "待核实", "已采集", "已实现", "基准验收", "已放行")) + " |")
+        out.append(f"| {s} | " + " | ".join(cells([p for p in pages if p.startswith(s + ".")])) + " |")
+    out.append("| **合计** | " + " | ".join(f"**{c}**" for c in cells(list(pages))) + " |")
     out += ["", "## 缺口", ""]
     gaps = {k: v for k, v in result["gaps"].items() if v}
     if not gaps:
@@ -171,7 +170,7 @@ def render(model, result):
         shown = "、".join(f"`{i}`" for i in items[:8]) + (f" 等 {len(items)} 项" if len(items) > 8 else "")
         out.append(f"- **{GAP_TITLES.get(key, key)}**（{len(items)}）：{shown}")
     out += ["", "## 下一批可开工的页面", "",
-            "依赖和入口都已实现的页面。同一系统内按顺序串行，不同系统可以并行。公共组件排在前面。", ""]
+            "依赖和入口都已通的页面。同一系统内按顺序串行，不同系统可以并行。公共组件排在前面。", ""]
     queue = next_tasks(model)
     if not queue:
         out.append("没有可开工的页面。")
@@ -181,7 +180,8 @@ def render(model, result):
             first, rest = items[0], items[1:4]
             out.append(f"| {s} | `{first[0]}` | {'、'.join(f'`{p}`' for p, _ in rest) or '—'}"
                        f"{' 等' if len(items) > 4 else ''} | {first[1] or '—'} |")
-    out += ["", "## 系统关系", "", overview_graph(model), "", "## 各系统页面图", ""]
+    out += ["", "## 系统关系", "", "绿色：通、对、像齐全。蓝色：已通。橙色虚线框：页面待核实。虚线箭头：跳转未证实。"
+            "灰色：其他系统或已忽略。", "", overview_graph(model), "", "## 各系统页面图", ""]
     for s in systems:
         out += [f"<details><summary>{s}</summary>", "", system_graph(model, s), "", "</details>", ""]
     return "\n".join(out)

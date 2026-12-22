@@ -13,7 +13,7 @@
 | 批量读字段、补导出 | UnityPy 或 AssetsTools.NET |
 | 少量异常对象 | UABEA |
 | Mono 托管代码 | ILSpy 或 ilspycmd |
-| IL2CPP | 记 metadata 版本，用同一构建的原生程序和 metadata。类型和地址用 Il2CppInspector Redux 或 Il2CppDumper，重点方法用 Cpp2IL |
+| IL2CPP | 记 metadata 版本，用同一构建的原生程序和 metadata。装了 `il2cpp-restore` 就用它出类型、伪代码和交叉引用库，否则类型和地址用 Il2CppInspector Redux 或 Il2CppDumper，重点方法用 Cpp2IL |
 
 - 缺 TypeTree：先找同构建、同类型、结构哈希匹配的类型树。内置类型用与原版 Unity 版本一致的类库生成，自定义组件用 UnityPy 配 TypeTreeGeneratorAPI 生成字段结构。
 - AssetRipper：核对脚本后端（Mono 或 IL2CPP）、脚本字段是否导出、Shader 导出模式。出现占位 Shader 时，先查导出设置和原材质依赖，不要直接重写 Shader。
@@ -37,5 +37,8 @@
 ## 其他引擎和原生代码
 
 先查对应编辑器和格式工具。只有原生代码时用 REA 辅助，疑点再用 Ghidra 或 IDA 核对。
+
+代码结构在提取阶段整批还原，和素材一样先备好。
+还原出的伪代码只是线索，有已知错误类型。数值、判定、随机、解锁条件须用原指令、配置或原版行为再核一项，核对前标“推测”。
 
 行为核对的追踪方法见 rebuild 的[代码证据](../../rebuild/references/code-and-assets.md#代码证据)。

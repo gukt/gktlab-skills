@@ -11,9 +11,9 @@ CLI = SCRIPTS / "replica.py"
 sys.path.insert(0, str(SCRIPTS))
 import paths
 
-HEADER = "ID\t交互路径\t前置条件\t批次\t采集\t实现\t直达\t精修\t静态线索\t动态证据\t缺口\n"
-A = "A\t首页 → 开局\t首次进入\t1\t待采集\t未实现\t否\t待精修\tStart\t—\t—\n"
-B = "B\t暂停 → 返回\t开局后\t1\t已采集\t已实现\t不可达（缺入口）\t待精修\t—\tE1\t需补采 录像\n"
+HEADER = "\t".join(paths.FIELDS) + "\n"
+A = "A\t首页 → 开局\t流程\t—\t—\t首次进入\t必做\t1\t待采集\t未实现\t否\t待精修\t—\t—\n"
+B = "B\t暂停 → 返回\t流程\t—\t—\t开局后\t必做\t1\t已采集\t已实现\t不可达（缺入口）\t待精修\tE1\t需补采 录像\n"
 
 
 class Inspect(unittest.TestCase):
@@ -77,33 +77,24 @@ class Update(unittest.TestCase):
         plan = self.run_cli(*args)["plan_sha256"]
         self.assertTrue(self.run_cli(*args, "--apply", plan)["applied"])
         lines = self.table.read_text().splitlines()
-        self.assertIn("已采集\t未实现\t否\t待精修\tStart\tE2", lines[1])
+        self.assertIn("已采集\t未实现\t否\t待精修\tE2", lines[1])
         self.assertEqual(lines[2], B.rstrip("\n"))
 
     def test_stale_plan_rejected(self):
         args = ("--id", "A", "--set", "精修=精修中")
         plan = self.run_cli(*args)["plan_sha256"]
-        self.table.write_text(HEADER + A + B + "C\tx\t—\t1\t待采集\t未实现\t否\t待精修\t—\t—\t—\n")
+        self.table.write_text(HEADER + A + B + A.replace("A\t", "C\t", 1))
         self.run_cli(*args, "--apply", plan, code=2)
 
     def test_bad_state_and_unknown_id(self):
         self.run_cli("--id", "A", "--set", "实现=差不多", code=2)
         self.run_cli("--id", "Z", "--set", "实现=已实现", code=2)
 
-    def test_add_and_new_variant_column(self):
+    def test_add_row(self):
         args = ("--id", "C", "--add", "--set", "交互路径=结算")
         self.run_cli(*args, "--apply", self.run_cli(*args)["plan_sha256"])
+        self.assertIn("C", paths.inspect(self.table.read_text())["paths"])
         self.run_cli("--id", "C", "--set", "微信=已构建", code=2)
-        args = ("--id", "C", "--set", "微信=已构建", "--new-column", "微信")
-        self.run_cli(*args, "--apply", self.run_cli(*args)["plan_sha256"])
-        info = paths.inspect(self.table.read_text())
-        self.assertEqual(info["issues"], [])
-        self.assertEqual(info["paths"]["C"]["微信"], "已构建")
-        self.assertEqual(info["paths"]["A"]["微信"], "—")
-
-    def test_any_writer_may_reset_variant_column(self):
-        args = ("--id", "A", "--set", "微信=—", "--new-column", "微信")
-        self.run_cli(*args, "--apply", self.run_cli(*args)["plan_sha256"])
 
     def test_id_is_immutable(self):
         self.run_cli("--id", "A", "--set", "ID=Z", code=2)

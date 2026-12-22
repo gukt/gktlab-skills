@@ -1,4 +1,4 @@
-"""Variant status of each path, one row per (path, variant). Only ship writes it."""
+"""Variant status of each page, one row per (page, variant). Only variant writes it."""
 
 import csv
 import hashlib
@@ -7,10 +7,11 @@ import json
 import re
 from pathlib import Path
 
-import paths
+import check_map
+import map_view
 from safe_write import locked, publish
 
-FIELDS = ["路径ID", "变体", "状态", "设备", "构建"]
+FIELDS = ["页面ID", "变体", "状态", "设备", "构建"]
 STATES = ("—", "已构建", "真机已验证")
 VARIANT = re.compile(r"^(baseline|iaa|premium|iap)-[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 
@@ -29,16 +30,6 @@ def dump(rows):
     return out.getvalue()
 
 
-def write_rows(path, rows):
-    """Upsert (path, variant) rows, creating the file when missing."""
-    existing = []
-    if path.exists():
-        _, existing = read_rows(path.read_text(encoding="utf-8"))
-    merged = {(r[0], r[1]): r for r in existing}
-    merged.update({(r[0], r[1]): list(r) for r in rows})
-    path.write_text(dump(sorted(merged.values())), encoding="utf-8")
-
-
 def inspect(content, known_ids=None):
     issues = []
     names, rows = read_rows(content)
@@ -51,7 +42,7 @@ def inspect(content, known_ids=None):
             continue
         key, variant, state, device, build = row
         if known_ids is not None and key not in known_ids:
-            issues.append(f"line {n}: unknown path ID {key}")
+            issues.append(f"line {n}: unknown page ID {key}")
         if not VARIANT.fullmatch(variant):
             issues.append(f"line {n}: invalid variant {variant!r}, use <product>-<target>[-<skin>]")
         if state not in STATES:
@@ -64,11 +55,18 @@ def inspect(content, known_ids=None):
     return {"issues": issues, "rows": rows}
 
 
+def page_ids(root):
+    base = root / check_map.MAP_DIR
+    model, issues = map_view.load(base) if base.is_dir() else (None, [])
+    if issues:
+        raise ValueError(f"fix the map first: {issues[:3]}")
+    return set(model["pages"]) if model else None
+
+
 def check(root):
     root = Path(root)
     file = root / "docs/replica/variants.tsv"
-    table = root / "docs/replica/interaction-paths.tsv"
-    ids = set(paths.inspect(table.read_text(encoding="utf-8"))["paths"]) if table.is_file() else None
+    ids = page_ids(root)
     if not file.is_file():
         return {"rows": 0, "issues": []}
     result = inspect(file.read_text(encoding="utf-8"), ids)
@@ -78,14 +76,13 @@ def check(root):
 def edit(args):
     root = args.root.resolve(strict=True)
     file = root / "docs/replica/variants.tsv"
-    row = [args.path, args.variant, args.status, args.device or "—", args.build or "—"]
+    row = [args.page, args.variant, args.status, args.device or "—", args.build or "—"]
     with locked(file.parent):
         previous = file.read_bytes() if file.exists() else None
         old_rows = read_rows(previous.decode("utf-8"))[1] if previous else []
         merged = {(r[0], r[1]): r for r in old_rows} | {(row[0], row[1]): row}
         result = dump(sorted(merged.values()))
-        ids = set(paths.inspect((root / "docs/replica/interaction-paths.tsv").read_text(encoding="utf-8"))["paths"])
-        issues = inspect(result, ids)["issues"]
+        issues = inspect(result, page_ids(root) or set())["issues"]
         plan = hashlib.sha256(json.dumps([str(file), hashlib.sha256(previous or b"").hexdigest(), row],
                                          ensure_ascii=False).encode()).hexdigest()
         if args.apply is None:

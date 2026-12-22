@@ -1,4 +1,4 @@
-"""Freeze a release slice: every listed path released and the tree clean, then commit a row in the scope ADR and tag it."""
+"""Freeze: every page in scope is 通, 对 and 像 and the tree is clean, then commit a row in the scope ADR and tag it."""
 
 import datetime
 import hashlib
@@ -6,9 +6,8 @@ import re
 import subprocess
 from pathlib import Path
 
-import paths
-
-RELEASED_POLISH = ("已通过", "已跳过", "不适用")
+import check_map
+import map_view
 
 
 def git(root, *args):
@@ -52,26 +51,52 @@ def append_row(text, row):
     return nl.join(lines) + nl
 
 
+def scope(model, wanted):
+    """Page IDs picked by --pages, which takes page IDs and system names."""
+    if not wanted:
+        return list(model["pages"]), []
+    picked, unknown = {}, []
+    for name in (w.strip() for w in wanted.split(",") if w.strip()):
+        found = [p for p in model["pages"] if p == name or p.startswith(name + ".")]
+        picked.update(dict.fromkeys(found))
+        if not found:
+            unknown.append(f"{name}: no such page or system")
+    return list(picked), unknown
+
+
 def plan(args):
     root = Path(args.root).resolve(strict=True)
-    table = root / "docs/replica/interaction-paths.tsv"
-    report = paths.inspect(table.read_text(encoding="utf-8"))
-    issues = list(report["issues"])
-    ids = list(dict.fromkeys(i.strip() for i in args.ids.split(",") if i.strip()))
-    if not ids:
-        issues.append("--ids lists no path IDs")
-    for key in ids:
-        row = report["paths"].get(key)
-        if row is None:
-            issues.append(f"{key}: not in the path table")
-        elif not paths.state(row["实现"], ("基准验收",)) or not paths.state(row["精修"], RELEASED_POLISH):
-            issues.append(f"{key}: not released (实现={row['实现']}, 精修={row['精修']})")
-    if (root / "docs/replica/map").is_dir():
-        import check_map
-        strict = check_map.report(root / "docs/replica/map")
-        issues += [f"map: {i}" for i in strict["issues"][:5]]
-    if re.search(r"[|\r\n]", args.pending + args.slice):
-        issues.append("--slice and --pending cannot contain | or line breaks")
+    base = root / check_map.MAP_DIR
+    issues, ids, skipped, unverified = [], [], 0, []
+    if not base.is_dir():
+        issues.append(f"missing {check_map.MAP_DIR}")
+    else:
+        issues += [f"map: {i}" for i in check_map.report(base)["issues"][:5]]
+    if not issues:
+        model, errors = map_view.load(base)
+        issues += errors[:5]
+    if not issues:
+        picked, unknown = scope(model, args.pages)
+        issues += unknown
+        for pid in picked:
+            if map_view.ignored(model, pid):
+                skipped += 1
+            elif map_view.released(model, pid):
+                ids.append(pid)
+            elif model["pages"][pid]["confidence"] == "待核实":
+                unverified.append(pid)
+            else:
+                r = map_view.row(model, pid)
+                missing = [n for n, k in (("通", "works"), ("对", "logic"), ("像", "visual")) if not r.get(k)]
+                issues.append(f"{pid}: 缺 {'、'.join(missing)}")
+        if len(issues) > 20:
+            issues = issues[:20] + [f"... and {len(issues) - 20} more"]
+        if not ids:
+            issues.append("no finished page in scope")
+        if unverified and args.pending == "—":
+            issues.append(f"{len(unverified)} 个页面仍待核实（如 {unverified[0]}），用 --pending 写复查条件")
+    if re.search(r"[|\r\n]", args.pending + args.slice + (args.pages or "")):
+        issues.append("--slice, --pages and --pending cannot contain | or line breaks")
     code, dirty = git(root, "status", "--porcelain")
     if code:
         issues.append("not a Git work tree")
@@ -91,13 +116,15 @@ def plan(args):
     if doc is None:
         issues.append("no ADR under docs/adr/ has a '## 冻结' section")
     else:
-        bounds = table_bounds(doc.read_text(encoding="utf-8").splitlines())
-        if bounds is None or len(cells(doc.read_text(encoding="utf-8").splitlines()[bounds[0]])) != COLUMNS:
-            issues.append(f"{doc.name}: '## 冻结' needs a {COLUMNS}-column table "
-                          "(切片、路径、标签、提交、日期、待核实)")
-    row = f"| {args.slice} | {'、'.join(ids)} | {tag} | {commit} | {date} | {args.pending} |"
+        lines = doc.read_text(encoding="utf-8").splitlines()
+        bounds = table_bounds(lines)
+        if bounds is None or len(cells(lines[bounds[0]])) != COLUMNS:
+            issues.append(f"{doc.name}: '## 冻结' needs a {COLUMNS}-column table (切片、范围、标签、提交、日期、待核实项)")
+    covered = f"{args.pages or '全部'}（{len(ids)} 页，忽略 {skipped}，待核实 {len(unverified)}）"
+    row = f"| {args.slice} | {covered} | {tag} | {commit} | {date} | {args.pending} |"
     digest = hashlib.sha256(f"{root}\n{tag}\n{commit}\n{row}".encode()).hexdigest()
-    return root, doc, tag, row, {"slice": args.slice, "paths": ids, "tag": tag, "commit": commit,
+    return root, doc, tag, row, {"slice": args.slice, "pages": len(ids), "ignored": skipped,
+                                 "unverified": unverified, "tag": tag, "commit": commit,
                                  "adr": str(doc) if doc else None, "adr_row": row,
                                  "plan_sha256": digest, "issues": issues}
 
@@ -110,7 +137,7 @@ def freeze(args):
         raise ValueError("plan changed since preview; rerun without --apply")
     original = doc.read_bytes().decode("utf-8")
     doc.write_bytes(append_row(original, row).encode())
-    message = f"freeze slice {args.slice}: {', '.join(result['paths'])}"
+    message = f"freeze slice {args.slice}: {result['pages']} pages"
     for step in (("add", "--", str(doc)), ("commit", "-q", "-m", message), ("tag", "-a", tag, "-m", message)):
         code, out = git(root, *step)
         if code:

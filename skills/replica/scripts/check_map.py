@@ -31,7 +31,6 @@ GROUPS = {"pages": "pages.schema.json", "links": "links.schema.json", "progress"
 SINGLES = {"conditions.yml": "conditions.schema.json", "coverage.yml": "coverage.schema.json"}
 ALLOWED = {*GROUPS, *SINGLES, "README.md", "ext"}
 NO_ENTRY_NEEDED = {"公共组件", "常驻"}
-NEEDS_REASON = {"direct": "不可达", "polish": ("已跳过", "不适用")}
 
 
 class Loader(yaml.SafeLoader):
@@ -206,11 +205,13 @@ def cross_check(data, issues):
         if pid in progress:
             issues.append(f"{label} items[{i}]: {pid} 的进度重复")
         progress[pid] = item
-        for field, values in NEEDS_REASON.items():
-            if item[field] in (values if isinstance(values, tuple) else (values,)) and not item.get("reason"):
-                issues.append(f"{label} items[{i}]: {pid} 的 {item[field]} 必须写 reason")
-        if item["capture"] == "已采集" and not item.get("evidence"):
-            issues.append(f"{label} items[{i}]: {pid} 已采集必须有 evidence")
+        for field in ("logic", "visual"):
+            if item.get(field) != "是":
+                continue
+            if item.get("works") != "是":
+                issues.append(f"{label} items[{i}]: {pid} 的 {field} 为 是，works 也必须为 是")
+            if not item.get("evidence"):
+                issues.append(f"{label} items[{i}]: {pid} 的 {field} 为 是 必须有 evidence")
 
     sources = {}
     for label, i, item in data["coverage"]:
@@ -247,27 +248,9 @@ def report(base, strict=False, resources=None):
         "pages_without_source": sorted(p for p, (_, page) in pages.items() if not page.get("source")),
         "coverage_pending": sorted(s for s, item in sources.items() if item["status"] == "待判"),
     }
-    if data["progress"]:
-        gaps["pages_without_progress"] = sorted(set(pages) - set(progress))
     if resources is not None:
         gaps["resources_unmapped"] = sorted(set(resources) - set(sources))
         gaps["coverage_not_in_resources"] = sorted(set(sources) - set(resources))
-    table = base.parent / "interaction-paths.tsv"
-    if table.is_file():
-        import paths
-        rows = paths.inspect(table.read_text(encoding="utf-8"))["paths"]
-        used_pages = set()
-        for key, row in rows.items():
-            for column in ("起点页", "终点页"):
-                value = row[column].strip()
-                if value in ("", "—"):
-                    continue
-                used_pages.add(value)
-                if value not in pages:
-                    issues.append(f"interaction-paths.tsv {key}: {column} 指向未定义的页面 {value}")
-        gaps["paths_without_pages"] = sorted(k for k, r in rows.items()
-                                             if "—" in (r["起点页"].strip(), r["终点页"].strip()))
-        gaps["pages_in_no_path"] = sorted(set(pages) - used_pages)
     result["gaps"] = gaps
     result["systems"] = {}
     for _, page in pages.values():
@@ -295,7 +278,7 @@ def main():
     args = parser.parse_args()
     base = args.root.resolve() / MAP_DIR
     if not base.is_dir():
-        print(json.dumps({"root": str(base), "issues": [f"缺少 {MAP_DIR}，勘察阶段需要先建立界面地图"]},
+        print(json.dumps({"root": str(base), "issues": [f"缺少 {MAP_DIR}，提取阶段需要先建立界面地图"]},
                          ensure_ascii=False, indent=2))
         return 1
     resources = None

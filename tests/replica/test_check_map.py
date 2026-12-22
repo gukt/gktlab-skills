@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills/replica/scripts"))
 
 import check_map  # noqa: E402
 
@@ -162,11 +162,13 @@ class CheckMap(unittest.TestCase):
         schema: replica.progress/1
         system: shop
         items:
-          - { page: shop.main, capture: 已采集, impl: 已实现, direct: 不可达, polish: 待精修 }
+          - { page: shop.main, logic: 是 }
+          - { page: shop.coin-bar, works: 是, visual: 是 }
         """
         text = self.issues({**GOOD, "progress/shop.yml": progress})
-        self.assertIn("不可达 必须写 reason", text)
-        self.assertIn("已采集必须有 evidence", text)
+        self.assertIn("works 也必须为 是", text)
+        self.assertIn("logic 为 是 必须有 evidence", text)
+        self.assertIn("visual 为 是 必须有 evidence", text)
         coverage = """
         schema: replica.coverage/1
         items:
@@ -179,7 +181,7 @@ class CheckMap(unittest.TestCase):
         self.assertEqual(result["gaps"]["resources_unmapped"], ["Assets/UI/Lost.prefab"])
 
 
-class StatusAndPaths(unittest.TestCase):
+class StatusAndVariants(unittest.TestCase):
     def test_status_renders_graphs_and_next_tasks(self):
         import map_view
         project = Project(GOOD)
@@ -193,38 +195,19 @@ class StatusAndPaths(unittest.TestCase):
         self.assertEqual(queue["home"][0][0], "home.main")
         self.assertEqual(queue["shop"][0][0], "shop.coin-bar")
 
-    def test_path_table_columns_are_fixed(self):
-        import paths
-        header = "\t".join(paths.FIELDS)
-        row = "\t".join(["A01", "首页 → 开局", "流程", "—", "—", "—", "必做", "1", "待采集", "未实现", "否", "待精修", "—", "—"])
-        self.assertEqual(paths.inspect(f"{header}\n{row}\n")["issues"], [])
-        wide = paths.inspect(f"{header}\t新列\n{row}\tx\n")
-        self.assertIn("columns are fixed", wide["issues"][0])
-        self.assertIn("migrate", wide["issues"][0])
-
-    def test_migrate_moves_extra_columns(self):
-        import argparse
-        import paths
-        root = Path(tempfile.mkdtemp())
-        atexit.register(shutil.rmtree, root, ignore_errors=True)
-        legacy = ["ID", "交互路径", "前置条件", "批次", "采集", "实现", "直达", "精修", "静态线索", "动态证据", "缺口",
-                  "范围", "微信开发版", "基线范围", "未知项", "本地验证"]
-        a = ["A01", "首页 → 开局", "新档", "A", "待采集", "已实现", "否", "待精修", "—", "—", "待重采", "原表", "已构建", "必做", "教学遮挡", "未测"]
-        b = ["A02", "合并项", "—", "A", "待采集", "未实现", "否", "待精修", "—", "—", "待重采", "归并 C10", "—", "待核实", "—", "未测"]
-        table = root / "interaction-paths.tsv"
-        table.write_text("\n".join("\t".join(r) for r in (legacy, a, b)) + "\n", encoding="utf-8")
-        args = argparse.Namespace(table=table, variant=["微信开发版=iaa-wechat"], apply=None)
-        preview = paths.migrate(args)
-        self.assertEqual(preview["issues"], [])
-        self.assertIn("本地验证", preview["dropped_constant_columns"])
-        args.apply = preview["plan_sha256"]
-        paths.migrate(args)
-        report = paths.inspect(table.read_text(encoding="utf-8"))
-        self.assertEqual(report["issues"], [])
-        self.assertEqual(report["paths"]["A02"]["范围"], "排除（归并 C10）")
-        self.assertEqual(report["paths"]["A01"]["范围"], "必做")
-        self.assertIn("教学遮挡", (root / "ext/paths-legacy.tsv").read_text(encoding="utf-8"))
-        self.assertIn("A01\tiaa-wechat\t已构建", (root / "variants.tsv").read_text(encoding="utf-8"))
+    def test_status_counts_leave_out_ignored_pages(self):
+        import map_view
+        progress = """
+        schema: replica.progress/1
+        system: shop
+        items:
+          - { page: shop.main, works: 是 }
+          - { page: shop.coin-bar, ignore: 用户决定 }
+        """
+        project = Project({**GOOD, "progress/shop.yml": progress})
+        model, issues = map_view.load(project.base)
+        self.assertEqual(issues, [])
+        self.assertIn("| shop | 1/1 | 0/1 | 0/1 | 1 | 0 |", map_view.render(model, check_map.report(project.base)))
 
     def test_variants_rules(self):
         import variants

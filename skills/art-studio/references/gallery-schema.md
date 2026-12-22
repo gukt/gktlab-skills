@@ -1,6 +1,6 @@
 # 图鉴条目数据模式
 
-[提取对象索引](../../replica/survey/references/object-index.md)给出最原始的记录。图鉴把它们转成展示用的条目，规则如下：
+[提取对象索引](../../replica/extract/references/object-index.md)给出最原始的记录。图鉴把它们转成展示用的条目，规则如下：
 
 - 条目由 id、name、主输出路径和文件指纹生成。
 - 依赖列表和被引用列表，由正向引用表生成。
@@ -37,10 +37,10 @@ notes: ""
 
 ## 填写要求
 
-- **source**：采集条目沿用[采集清单](../../replica/playtest/references/media-capture.md#采集清单)里的 `source`。`derived` 只给图鉴自己派生出来的条目用。
+- **source**：采集条目沿用[采集清单](../../replica/capture/references/media-capture.md#采集清单)里的 `source`。`derived` 只给图鉴自己派生出来的条目用。
 - **path**：图鉴读取时，把设备目录和清单里的 `file` 拼成相对项目根的路径。
 - **id**：迁移和去重之后也不能变。
-- **capture_receipt**：采集条目填对应的清单或回执路径。不是采集来的派生条目，填 `null`。回执字段沿用 [media-capture.md](../../replica/playtest/references/media-capture.md)。
+- **capture_receipt**：采集条目填对应的清单或回执路径。不是采集来的派生条目，填 `null`。回执字段沿用 [media-capture.md](../../replica/capture/references/media-capture.md)。
 - **缺证据**：在 notes 或界面上写“待采集”或“待验证”。没有文件就先留空缺，不要编。
 - **video 的 role**：表示拿来做什么比较。原版参照用 baseline，差异用 diff。素材来自哪里，由 source 标明。
 - 有条目，不代表这条交互路径已经做完。

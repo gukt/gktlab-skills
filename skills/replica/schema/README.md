@@ -77,11 +77,12 @@ when:
 
 ## 对账 coverage
 
-勘察把原包里每个 Scene、Prefab、界面配置登记一行：`source`、`status`（已归属、非界面、待判）。已归属须写 `page`。`replica map check --resources <清单文件>` 会列出清单里没登记的项，用来证明盘点没漏资源。
+提取把原包里每个 Scene、Prefab、界面配置和页面调用点登记一行：`source`、`status`（已归属、非界面、待判）。已归属须写 `page`。`replica map check --resources <清单文件>` 会列出清单里没登记的项，用来证明盘点没漏资源。
 
 ## 进度 progress
 
-由 rebuild 写。键：`page`、`capture`、`impl`、`direct`、`polish`，取值与路径表同名列一致；可选 `evidence`、`reason`、`gap`、`claim`。已采集须有 evidence，不可达、已跳过、不适用须有 reason。
+键：`page`，可选 `works`、`logic`、`visual`、`ignore`、`evidence`、`gap`、`claim`。含义见[页面清单与进度](../main/references/progress.md)。
+`logic`、`visual` 为“是”时要求 `works` 为“是”且有 evidence。没有行的页面视为未做。
 
 ## 校验结果
 

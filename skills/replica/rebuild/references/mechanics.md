@@ -18,7 +18,7 @@
 
 ## 关卡数据
 
-没有关卡的游戏跳过。原始数据来自 survey，成果放 `artifacts/levels/`，按 `original`、`solved`、`difficulty`、`replay`、`drafts` 分子目录。
+没有关卡的游戏跳过。原始数据来自 extract，成果放 `artifacts/levels/`，按 `original`、`solved`、`difficulty`、`replay`、`drafts` 分子目录。
 
 1. 规范化：保留原编号、原字段、对象关系，附 schema。每条能映射回原始记录，未知字段保持未知。
 2. 计数：源记录数、解析成功与失败、编号范围、缺号、重复、唯一数、变体与机制分布，写明去重依据。缺号单独报告，不直接当成漏提。

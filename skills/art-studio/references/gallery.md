@@ -11,20 +11,20 @@
 
 ## 数据从哪来
 
-- **原版对象**：按[对象索引规范](../../replica/survey/references/object-index.md)读取。
+- **原版对象**：按[对象索引规范](../../replica/extract/references/object-index.md)读取。
 - **工程素材、原版对象、试玩记录**：三类数据各自接入，互不等待。
 - **关卡**：关卡筛选可以单独打开。等截图和关卡索引都有了，再展示关卡页。
-- **旧项目**：先按[采集目录](../../replica/playtest/references/media-capture.md#目录与设备命名)核对清单实际放在哪。公共 Gallery 读的是设备级清单。如果项目仍用“设备下再分版本子目录”的布局，先验证能不能读。
+- **旧项目**：先按[采集目录](../../replica/capture/references/media-capture.md#目录与设备命名)核对清单实际放在哪。公共 Gallery 读的是设备级清单。如果项目仍用“设备下再分版本子目录”的布局，先验证能不能读。
 
 读原版采集：
 
 - 直接读 `data/captures/<device-name>/manifest.json`，媒体路径相对于设备目录。
 - 只开放已经登记、且允许展示的文件。不要把整个 data 目录当静态资源开放出去。
-- 复刻端的截图和录像，按[媒体规范](../../replica/playtest/references/media-capture.md)，读检查回执引用的那些。
+- 复刻端的截图和录像，按[媒体规范](../../replica/capture/references/media-capture.md)，读检查回执引用的那些。
 
 读原型：
 
-- 直接读 `prototypes/<名称>/output/` 下的[媒体清单](../../replica/playtest/references/media-capture.md#采集清单)，保留原型 ID、来源和条目 ID。
+- 直接读 `prototypes/<名称>/output/` 下的[媒体清单](../../replica/capture/references/media-capture.md#采集清单)，保留原型 ID、来源和条目 ID。
 - 迁移时更新路径。原型退出时，移除对应条目，或者改指向归档证据。然后重新检查实际能读到什么。
 
 ## 缓存与启动

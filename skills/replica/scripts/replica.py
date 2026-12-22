@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """The single entry point for Replica tooling. Exit 0 for OK, 1 for issues, 2 for input errors.
 
-Project: init, layout, paths inspect|update, freeze (JSON output).
+Project: init, variants, freeze (JSON output).
 Map: map migrate (YAML to TSV), map check (against schema/), map status (STATUS.md with graphs and next tasks). Evidence: capture check|probe|trim, index check.
+Legacy: paths (old projects with a path table). layout was removed and only returns OK.
 """
 
 import argparse
 import importlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -16,9 +18,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import freeze
 import init
-import layout
 import paths
 import variants
+
+SLICE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 # Commands that keep their own argument parsing: (group, action) -> module with main()
 DELEGATED = {
@@ -42,7 +45,7 @@ def parser():
     cli = argparse.ArgumentParser(prog="replica", description=__doc__,
                                   formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = cli.add_subparsers(dest="command", required=True)
-    project = commands.add_parser("layout", help="check a project against the directory contract")
+    project = commands.add_parser("layout", help="removed; always passes")
     project.add_argument("root", type=Path)
     start = commands.add_parser("init", help="create only the missing skeleton files")
     start.add_argument("root", type=Path)
@@ -60,27 +63,22 @@ def parser():
     update.add_argument("--set", action="append", default=[], metavar="列=值")
     update.add_argument("--add", action="store_true", help="create a new ID")
     update.add_argument("--apply", metavar="PLAN_SHA256", help="without this argument only preview")
-    migrate = actions.add_parser("migrate", help="convert an older, wider path table to the fixed columns")
-    migrate.add_argument("table", type=Path)
-    migrate.add_argument("--variant", action="append", default=[], metavar="列=变体名",
-                         help="old variant column and its variant name, e.g. 微信开发版=iaa-wechat")
-    migrate.add_argument("--apply", metavar="PLAN_SHA256", help="without this argument only preview")
-    var = commands.add_parser("variants", help="inspect or set per-variant status (ship only)")
+    var = commands.add_parser("variants", help="inspect or set per-variant status (variant only)")
     var_actions = var.add_subparsers(dest="action", required=True)
     var_check = var_actions.add_parser("check")
     var_check.add_argument("root", type=Path)
     var_set = var_actions.add_parser("set")
     var_set.add_argument("root", type=Path)
-    var_set.add_argument("--path", required=True)
+    var_set.add_argument("--page", required=True)
     var_set.add_argument("--variant", required=True)
     var_set.add_argument("--status", required=True, choices=variants.STATES)
     var_set.add_argument("--device")
     var_set.add_argument("--build")
     var_set.add_argument("--apply", metavar="PLAN_SHA256", help="without this argument only preview")
-    slice_ = commands.add_parser("freeze", help="freeze a release slice")
+    slice_ = commands.add_parser("freeze", help="freeze the baseline or a release slice")
     slice_.add_argument("root", type=Path)
     slice_.add_argument("--slice", required=True, help="slice name, kebab-case")
-    slice_.add_argument("--ids", required=True, help="comma-separated path IDs of the slice")
+    slice_.add_argument("--pages", help="comma-separated page IDs or system names; default is every page")
     slice_.add_argument("--tag", help="default baseline-<slice>-<date>")
     slice_.add_argument("--pending", default="—", help="待核实项 and how to recheck them")
     slice_.add_argument("--apply", metavar="PLAN_SHA256", help="without this argument only preview")
@@ -92,17 +90,15 @@ def parser():
 
 def run(args):
     if args.command == "layout":
-        return layout.check(args.root)
+        return {"note": "replica layout was removed; drop this call from the project", "issues": []}
     if args.command == "init":
         return init.init(args)
     if args.command == "freeze":
-        if not layout.NAME.fullmatch(args.slice):
+        if not SLICE.fullmatch(args.slice):
             raise ValueError("--slice must be kebab-case")
         return freeze.freeze(args)
     if args.command == "variants":
         return variants.check(args.root) if args.action == "check" else variants.edit(args)
-    if args.action == "migrate":
-        return paths.migrate(args)
     if args.action == "update":
         return paths.edit(args)
     return paths.check(args.table)
