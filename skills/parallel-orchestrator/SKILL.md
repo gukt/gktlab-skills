@@ -1,6 +1,6 @@
 ---
-name: parallel-orchestrator
-description: 用户调用 $parallel-orchestrator，或要求由总控拆分任务、并行派给多个 worker、持续跟进并集成验收时使用。适用于一次性任务和持续目标。单向交接不适用。
+name: gktlab-parallel-orchestrator
+description: 用户调用 $gktlab-parallel-orchestrator，或要求由总控拆分任务、并行派给多个 worker、持续跟进并集成验收时使用。适用于一次性任务和持续目标。单向交接不适用。
 ---
 
 # 并行编排
