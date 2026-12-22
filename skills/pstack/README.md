@@ -7,6 +7,7 @@
 | 技能 | 上游 |
 |---|---|
 | [correct](./correct/SKILL.md) | [pstack/skills/correct](https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md) |
+| [reframe](./reframe/SKILL.md) | [pstack/skills/reframe](https://github.com/cursor/plugins/blob/main/pstack/skills/reframe/SKILL.md) |
 | [restate](./restate/SKILL.md) | [pstack/skills/in-your-own-words](https://github.com/cursor/plugins/blob/main/pstack/skills/in-your-own-words/SKILL.md) |
 | [sharpen](./sharpen/SKILL.md) | [pstack/skills/sharpen](https://github.com/cursor/plugins/blob/main/pstack/skills/sharpen/SKILL.md) |
 | [show-me-your-work](./show-me-your-work/SKILL.md) | [pstack/skills/show-me-your-work](https://github.com/cursor/plugins/blob/main/pstack/skills/show-me-your-work/SKILL.md) |

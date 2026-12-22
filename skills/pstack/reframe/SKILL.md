@@ -1,6 +1,6 @@
 ---
-name: gktlab-reframe
-description: "当用户输入 /gktlab-reframe 时，讲解与用户正在构建的东西相关的专业术语，借鉴相邻领域解决同类问题时使用的术语，再用这些术语重写用户的描述。"
+name: reframe
+description: "当用户输入 /reframe 时，讲解与用户正在构建的东西相关的专业术语，借鉴相邻领域解决同类问题时使用的术语，再用这些术语重写用户的描述。"
 disable-model-invocation: true
 ---
 

@@ -8,7 +8,6 @@
 
 ## 阅读与写作
 
-- **[gktlab-reframe](./reframe/SKILL.md)** — 讲解本领域和相邻领域的专业术语，用核实过的术语重写用户的描述。
 - **[gktlab-deep-reading](./deep-reading/SKILL.md)** — 通过提问和回忆练习，检验自己能否解释和运用文章里的观点。
 
 ## pstack
@@ -16,6 +15,7 @@
 来源、对照表和许可见 [pstack 说明](./pstack/README.md)。
 
 - **[correct](./pstack/correct/SKILL.md)** — 找出仓库里 Agent 反复犯的错误，按架构、类型、lint、测试、文档的顺序修到无法再发生。用于 `/correct`。
+- **[reframe](./pstack/reframe/SKILL.md)** — 讲解本领域和相邻领域的专业术语，用核实过的术语重写用户的描述。
 - **[restate](./pstack/restate/SKILL.md)** — 用自己的话复述用户的目标和想解决的问题，等用户确认后再继续。
 - **[sharpen](./pstack/sharpen/SKILL.md)** — 保持任务范围不变，深化任务要求并重写提示词。
 - **[show-me-your-work](./pstack/show-me-your-work/SKILL.md)** — 记录长任务的关键决策和证据，交付前核对实际结果和遗漏。
