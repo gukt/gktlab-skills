@@ -1,4 +1,4 @@
-"""Freeze: every page in scope is 通, 对 and 像 and the tree is clean, then commit a row in the scope ADR and tag it."""
+"""Freeze: every page in scope is 通, 对 and 像 and the tree is clean, then commit a row in the scope file and tag it."""
 
 import datetime
 import hashlib
@@ -15,9 +15,9 @@ def git(root, *args):
     return result.returncode, (result.stdout if result.returncode == 0 else result.stderr or result.stdout).strip()
 
 
-def adr(root):
-    """The ADR under docs/adr/ that holds the 冻结 table."""
-    for doc in sorted((root / "docs/adr").glob("*.md")):
+def freeze_doc(root):
+    """The scope file that holds the 冻结 table."""
+    for doc in map_view.scope_files(root):
         if re.search(r"^## 冻结\s*$", doc.read_text(encoding="utf-8"), re.MULTILINE):
             return doc
     return None
@@ -65,9 +65,9 @@ def scope(model, wanted):
 
 
 def unrecorded_ignores(root, pids):
-    """Ignored pages with no dated row in the ADR's 忽略清单 naming the page or its system."""
+    """Ignored pages with no dated row in the 忽略清单 naming the page or its system."""
     named = set()
-    for text in map_view.adr_texts(root):
+    for text in map_view.scope_texts(root):
         for line in map_view.section(text, "忽略清单"):
             if line.startswith("|") and re.search(r"\d{4}-\d{2}-\d{2}", line):
                 named.update(re.findall(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", cells(line)[0]))
@@ -89,9 +89,9 @@ def mechanic_issues(root):
     if issues:
         return issues[:5]
     if not rows:
-        if any(re.search(r"^无独立机制[:：]\s*\d{4}-\d{2}-\d{2}", t, re.MULTILINE) for t in map_view.adr_texts(root)):
+        if any(re.search(r"^无独立机制[:：]\s*\d{4}-\d{2}-\d{2}", t, re.MULTILINE) for t in map_view.scope_texts(root)):
             return []
-        return ["机制清单是空的。确实没有就在范围 ADR 写“无独立机制：日期”"]
+        return ["机制清单是空的。确实没有就在范围文件写“无独立机制：日期”"]
     left = map_view.unaligned(rows)
     if left:
         issues.append(f"{len(left)} 条机制没对齐（如 {left[0]}）")
@@ -103,7 +103,7 @@ def mechanic_issues(root):
         for bad in bad_evidence(root, [e for e in item["evidence"].split(";") if e]):
             issues.append(f"机制 {item['id']}: evidence {bad!r} 找不到")
     for pid in unrecorded_ignores(root, [r["id"] for r in rows if r["ignore"]]):
-        issues.append(f"机制 {pid}: 被忽略，但范围 ADR 的忽略清单里没有带日期的记录")
+        issues.append(f"机制 {pid}: 被忽略，但范围文件的忽略清单里没有带日期的记录")
     return issues
 
 
@@ -121,10 +121,10 @@ def plan(args):
     if not issues:
         picked, unknown = scope(model, args.pages)
         issues += unknown
-        if not map_view.scope_confirmed(map_view.adr_texts(root)):
-            issues.append("范围 ADR 里没有“范围确认：日期”，先和用户定范围")
+        if not map_view.scope_confirmed(map_view.scope_texts(root)):
+            issues.append("范围文件里没有“范围确认：日期”，先和用户定范围")
         for pid in unrecorded_ignores(root, [p for p in picked if map_view.ignored(model, p)]):
-            issues.append(f"{pid}: 被忽略，但范围 ADR 的忽略清单里没有带日期的记录")
+            issues.append(f"{pid}: 被忽略，但范围文件的忽略清单里没有带日期的记录")
         if not args.pages:
             coverage = base / "coverage.tsv"
             if not (base / "coverage.yml").is_file() and (
@@ -170,9 +170,9 @@ def plan(args):
         issues.append(f"tag {tag!r} is not a valid Git tag name")
     elif git(root, "rev-parse", "-q", "--verify", f"refs/tags/{tag}")[0] == 0:
         issues.append(f"tag {tag} already exists; pass --tag")
-    doc = adr(root)
+    doc = freeze_doc(root)
     if doc is None:
-        issues.append("no ADR under docs/adr/ has a '## 冻结' section")
+        issues.append("docs/replica/scope.md (or a legacy ADR) has no '## 冻结' section")
     else:
         lines = doc.read_text(encoding="utf-8").splitlines()
         bounds = table_bounds(lines)
@@ -183,7 +183,7 @@ def plan(args):
     digest = hashlib.sha256(f"{root}\n{tag}\n{commit}\n{row}".encode()).hexdigest()
     return root, doc, tag, row, {"slice": args.slice, "pages": len(ids), "ignored": skipped,
                                  "unverified": unverified, "tag": tag, "commit": commit,
-                                 "adr": str(doc) if doc else None, "adr_row": row,
+                                 "scope_file": str(doc) if doc else None, "row": row,
                                  "plan_sha256": digest, "issues": issues}
 
 

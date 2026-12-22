@@ -93,8 +93,17 @@ def section(text, title):
     return found[1].splitlines() if found else []
 
 
-def adr_texts(root):
-    return [d.read_text(encoding="utf-8") for d in sorted((root / "docs/adr").glob("*.md"))]
+SCOPE = "docs/replica/scope.md"
+
+
+def scope_files(root):
+    """The scope file. Projects from before it existed keep the same sections in an ADR."""
+    own = root / SCOPE
+    return [own] if own.is_file() else sorted((root / "docs/adr").glob("*.md"))
+
+
+def scope_texts(root):
+    return [d.read_text(encoding="utf-8") for d in scope_files(root)]
 
 
 def scope_confirmed(texts):
@@ -136,12 +145,12 @@ def unaligned(rows):
 
 def stage(model, root):
     """(stage name, what to do next), worked out from the files alone."""
-    texts = adr_texts(root)
+    texts = scope_texts(root)
     pages = model["pages"]
     if not pages:
         return "提取", "页面清单还是空的。用 gktlab-replica-extract 提取。"
     if not scope_confirmed(texts):
-        return "定范围", "回答范围问卷（需要你）。确认后在范围 ADR 写“范围确认：日期”。"
+        return "定范围", "回答范围问卷（需要你）。确认后在范围文件写“范围确认：日期”。"
     live = [p for p in pages if not ignored(model, p)]
     unfinished = [p for p in live if not released(model, p) and pages[p]["confidence"] != "待核实"]
     if unfinished:

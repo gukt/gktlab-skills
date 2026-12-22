@@ -14,7 +14,7 @@
 ├─ tools/                 用过两次以上的工具
 ├─ docs/
 │  ├─ adr/                决定记录
-│  └─ replica/            map/、STATUS.md、toolchain.md
+│  └─ replica/            scope.md、map/、mechanics.tsv、STATUS.md、toolchain.md
 ├─ artifacts/             builds/<variant>/、checks/<batch>/、comparison/<batch>/
 ├─ .work/                 一次性脚本和临时文件（默认放这，不进 Git）
 └─ .cache/                删了能重新生成的缓存
@@ -66,7 +66,7 @@ original/<version>/captures/<device>/
 
 ## 保留与清理
 
-- **永远不删**：原版安装包、提取结果、原始录像、真机证据、ADR、人工标注。
+- **永远不删**：原版安装包、提取结果、原始录像、真机证据、[范围文件](../templates/scope.md)、ADR、人工标注。
 - **可以清理**：`.work/`、`.cache/`、过期的构建。构建只留当前版和一个用来回退的版本。
 - 删之前查清楚谁还引用它。清理原型前先停掉它的进程，只此一份的材料先归档。
 

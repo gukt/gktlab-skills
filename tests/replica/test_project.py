@@ -77,7 +77,7 @@ class Project(unittest.TestCase):
             out.write("Assets/Home.prefab\t已归属\thome.main\t\n")
         with (self.root / "docs/replica/mechanics.tsv").open("a") as out:
             out.write("match\t消除\t三个同色消除\tCore.cs\t已对齐\tcode:Core.Match\t\t\n")
-        adr = self.root / "docs/adr/0001-scope.md"
+        adr = self.root / "docs/replica/scope.md"
         adr.write_text(adr.read_text().replace("范围确认：", "范围确认：2026-01-01"))
         if commit:
             git(self.root, "add", "-A")
@@ -111,7 +111,7 @@ class Project(unittest.TestCase):
         issues = str(self.freeze(code=1)["issues"])
         for word in ("evidence 'x' 找不到", "shop.main: 被忽略"):
             self.assertIn(word, issues)
-        adr = self.root / "docs/adr/0001-scope.md"
+        adr = self.root / "docs/replica/scope.md"
         adr.write_text(adr.read_text().replace("|---|---|---|\n", "|---|---|---|\n| shop | 隐藏 | 2026-01-01 |\n", 1))
         self.assertNotIn("被忽略", str(self.freeze(code=1)["issues"]))
 
@@ -125,6 +125,14 @@ class Project(unittest.TestCase):
         self.assertIn("**现在：重建 · 机制**", text)
         table.write_text(table.read_text().splitlines()[0] + "\n")
         self.assertIn("无独立机制", str(self.freeze("--pending", "x", code=1)["issues"]))
+
+    def test_freeze_reads_legacy_scope_adr(self):
+        self.project(self.DONE)
+        (self.root / "docs/replica/scope.md").rename(self.root / "docs/adr/0016-scope.md")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "legacy")
+        plan = self.freeze("--pending", "x")
+        self.assertTrue(plan["scope_file"].endswith("0016-scope.md"))
 
     def test_status_says_where_we_are(self):
         self.project(self.DONE)

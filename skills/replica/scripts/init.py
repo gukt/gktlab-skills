@@ -58,17 +58,17 @@ def glossary(genre):
 
 
 def files(root, name, genre):
-    has_scope = any((root / "docs/adr").glob("*scope*.md"))
+    has_scope = any((root / "docs/adr").glob("*scope*.md"))  # legacy location
     wanted = {
         "README.md": (f"# {name}\n\n<一句话说明复刻对象和目标>\n\n"
-                      "[术语](GLOSSARY.md) · [缺口与风险](GAP.md) · [范围](docs/adr/0001-scope.md)"
+                      "[术语](GLOSSARY.md) · [缺口与风险](GAP.md) · [范围](docs/replica/scope.md)"
                       " · [页面清单](docs/replica/map/) · [工具选型](docs/replica/toolchain.md)"
                       " · [项目工具](tools/README.md)\n"),
         "AGENTS.md": "# 项目规则\n\n复刻流程由 gktlab-replica 调度。这里只写本项目特有、且 agent 不写就会做错的规则。\n",
         "GAP.md": template("gap.md"),
         "GLOSSARY.md": glossary(genre).replace("<游戏名>", name),
-        "docs/README.md": "# 文档\n\n- [adr/](adr/) 决策\n- [replica/](replica/) 页面清单、进度、工具选型\n- [缺口与风险](../GAP.md)\n",
-        "docs/adr/0001-scope.md": None if has_scope else template("scope-adr.md"),
+        "docs/README.md": "# 文档\n\n- [adr/](adr/) 决策\n- [replica/](replica/) 范围、页面清单、进度、工具选型\n- [缺口与风险](../GAP.md)\n",
+        "docs/replica/scope.md": None if has_scope else template("scope.md"),
         "docs/replica/toolchain.md": template("toolchain.md"),
         "original/README.md": template("original.md"),
         "tools/README.md": "# 项目工具\n\n这里只放用过两次以上的工具。一行写一个：路径、用途、运行命令。一次性脚本放 `.work/`。\n",
