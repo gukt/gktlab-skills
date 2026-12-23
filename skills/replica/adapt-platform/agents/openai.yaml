@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Adapt Platform"
+  short_description: "做成某个平台的可发布版本：产品、换皮、适配、构建，直到可提审"
+  default_prompt: "使用 $gktlab-replica-adapt-platform，确认目标平台，定产品差异，适配并验证。"
+policy:
+  allow_implicit_invocation: false

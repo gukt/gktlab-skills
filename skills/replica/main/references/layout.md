@@ -1,11 +1,14 @@
 # 目录
 
 东西放哪，看下面这棵树。`replica init` 会补齐缺的部分。放得对不对靠 agent 自觉，没有脚本检查。
+旧项目已有稳定布局的照旧用，不为此搬家。
+
+`README.md` 写怎么玩、怎么出包、各平台线上是哪个版本。`GAP.md` 写这一批做什么和做到哪。
 
 ```text
 <project>/
 ├─ README.md  AGENTS.md  GLOSSARY.md  GAP.md
-├─ game/                  复刻版的引擎工程
+├─ game/                  唯一的引擎工程，各平台都从这里出包
 ├─ original/              原版资料，只增加，不改不删
 │  └─ <version>/
 │     ├─ raw/             原版安装包和 manifest.json
@@ -14,14 +17,16 @@
 ├─ tools/                 用过两次以上的工具
 ├─ docs/
 │  ├─ adr/                决定记录
-│  └─ replica/            scope.md、map/、mechanics.tsv、variants.tsv 等
+│  ├─ product/            各平台版本的产品定义
+│  ├─ platform/           各平台的适配记录
+│  └─ replica/            scope.md、toolchain.md
 ├─ artifacts/             builds/<variant>/、checks/<batch>/、comparison/<batch>/
 │                         只有 comparison 里的 report.md 进 Git
 ├─ .work/                 一次性脚本和临时文件（默认放这，不进 Git）
 └─ .cache/                删了能重新生成的缓存
 ```
 
-用到时再建：`art/`（美术、素材台账和图鉴，进 Git）、`levels/`（关卡工具和成果，进 Git）、`prototypes/<name>/`（带 README 的小试验）、`docs/research/`、`docs/product/`、`docs/platform/`。
+用到时再建：`art/`（美术、素材台账和图鉴，进 Git）、`levels/`（关卡工具和成果，进 Git）、`prototypes/<name>/`（带 README 的小试验）、`docs/research/`。
 确实需要别的目录，在 `docs/README.md` 写一句它干什么用。
 
 ## 命名
@@ -68,7 +73,7 @@ original/<version>/captures/<device>/
 
 ## 保留与清理
 
-- **永远不删**：原版安装包、提取结果、原始录像、真机证据、[范围文件](../templates/scope.md)、ADR、人工标注。
+- **永远不删**：原版安装包、提取结果、原始录像、真机证据、`docs/replica/scope.md`、ADR、人工标注。
 - **可以清理**：`.work/`、`.cache/`、过期的构建。构建只留当前版和一个用来回退的版本。
 - 删之前查清楚谁还引用它。清理原型前先停掉它的进程，只此一份的材料先归档。
 

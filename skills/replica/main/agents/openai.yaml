@@ -1,6 +1,6 @@
 interface:
   display_name: "[gktlab] Replica"
-  short_description: "复刻总入口：立项、确认范围，调度提取、重建和派生版本，冻结基线"
-  default_prompt: "使用 $gktlab-replica，按指定范围推进复刻。新项目先立项，已有项目接着现有进度做。"
+  short_description: "定这批做什么，安排提取、试玩、开发和适配平台"
+  default_prompt: "使用 $gktlab-replica，看现状，和我定这一批做什么，再安排后续。"
 policy:
   allow_implicit_invocation: false

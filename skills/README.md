@@ -25,7 +25,7 @@
 ## 游戏开发
 
 - **[gktlab-game-naming](./game-naming/SKILL.md)** — 给游戏起名，比较候选名，检查重名风险和平台限制。
-- **[游戏复刻](./replica/README.md)** — 从 [gktlab-replica](./replica/main/SKILL.md) 开始规划项目，按阶段调用提取、试玩、重建和派生版本四个技能。
+- **[游戏复刻](./replica/README.md)** — 从 [gktlab-replica](./replica/main/SKILL.md) 开始定这一批做什么，按需调用提取、试玩、开发和适配平台技能。
 
 ## 草稿（未启用）
 

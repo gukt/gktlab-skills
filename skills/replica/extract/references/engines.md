@@ -25,7 +25,7 @@
   引擎内置类型，用和原版同版本的 Unity 类库生成；自定义组件，用 UnityPy 配 TypeTreeGeneratorAPI 生成。
 - **AssetRipper**：确认代码是 Mono 还是 IL2CPP、脚本字段有没有导出、Shader 用哪种导出模式。出现占位 Shader，先查导出设置和原材质依赖，不要直接重写。
 - **导出的类是空的**：先查输入文件和代码编译方式。空壳只能用来还原结构，行为要另外看方法体。
-- **重建也用 Unity 时**：在编辑器里打开几个有代表性的场景或 Prefab，确认用到的包（uGUI、TMP 等）、有没有丢脚本、Animator 绑定、Canvas 模式、相机。
+- **复刻也用 Unity 时**：在编辑器里打开几个有代表性的场景或 Prefab，确认用到的包（uGUI、TMP 等）、有没有丢脚本、Animator 绑定、Canvas 模式、相机。
 
 ## Cocos Creator
 
@@ -50,4 +50,4 @@
 代码结构和素材一样，在提取阶段整批还原好。
 
 还原出来的**伪代码只是线索**，它常有错。数值、判定、随机、解锁条件，要再用原指令、配置或原版实际表现核对一项，核对前标“推测”。
-怎么顺着代码核对行为，见重建的[代码证据](../../rebuild/references/code-and-assets.md#代码证据)。
+怎么顺着代码核对行为，见开发的[代码证据](../../develop/references/code-and-assets.md#代码证据)。

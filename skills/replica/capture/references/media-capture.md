@@ -23,15 +23,15 @@
 | 剪片段和抽帧的记录 | `receipts/level-victory-clip.json`、`receipts/level-victory-frame.json` |
 | 截图原件、裁剪结果和记录 | `archive/home-main.png`、`screenshots/home-main.png`、`receipts/home-main-crop.json` |
 
-改文件名时，同步改清单和回执里的 `file`、`sourceFile`，以及页面清单和文档里的引用。名字按画面实际内容起，同一段原片剪出的不同主题可以叫不同名字。
+改文件名时，同步改清单和回执里的 `file`、`sourceFile`，以及文档里的引用。名字按画面实际内容起，同一段原片剪出的不同主题可以叫不同名字。
 
 ## 谁来拍
 
 | 内容 | 负责 |
 |---|---|
 | 原版真机 | 试玩采集 |
-| 复刻版（本地 Web、编辑器、桌面） | 重建 |
-| 目标平台的模拟器、开发者工具和真机 | 派生版本 |
+| 复刻版（本地 Web、编辑器、桌面） | 开发 |
+| 目标平台的模拟器、开发者工具和真机 | 适配平台 |
 
 都要记下是哪个构建、在什么状态下拍的，并分开说明实际来源。
 
@@ -54,7 +54,7 @@
 - `captureMethod`：怎么拍的。模拟器要在这里和 `limitations` 里注明。
 - 新拍的还要填 `device`、`date`（YYYY-MM-DD）、`batch`。
 
-选填：`pageIds`、`linkIds`（对应页面清单）、`title`、`capturedAt`（带时区）、`platform`、`build`（如 `1.26.00 (1326)`）、`level`、`state`、`scenes`、`limitations`。
+选填：`pageIds`、`linkIds`、`title`、`capturedAt`（带时区）、`platform`、`build`（如 `1.26.00 (1326)`）、`level`、`state`、`scenes`、`limitations`。
 裁剪或转码过的，保留 `sourceFile`、`sourceSha256` 和处理记录。确认是刚开局的盘面才标 `initial-board`。
 
 来源不清的外部参考资料，把知道的和不确定的写下来，不编信息。
@@ -85,7 +85,7 @@
 - 只留能说明因果的最短片段。保留原片、起止时间、剪出的文件，以及剪掉中间部分后新旧时间点怎么对应。量原版动作耗时，不能用变速或插帧过的视频。
 - 给人看和进图鉴的版本，去掉镜像窗口的标题栏、按钮和边框。原件保留，回执里记原件和结果的 SHA-256。每种画面尺寸单独校准，窗口大小或方向变了要重查。
 - 从压缩录像抽的帧，存成 PNG 也只能参考动态效果，不算无损截图。
-- 比较颜色的规则见[像素比较](../../rebuild/references/compare.md#像素比较)。
+- 比较颜色的规则见[像素比较](../../develop/references/compare.md#像素比较)。
 
 ## 复刻版的录制记录
 

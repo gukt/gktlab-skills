@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica Develop"
+  short_description: "按这一批做出能玩的版本并精修，作为各平台的工程基础"
+  default_prompt: "使用 $gktlab-replica-develop，按 GAP.md 这一批，先打通一局，再补齐路线并精修。"
+policy:
+  allow_implicit_invocation: false

@@ -4,8 +4,6 @@ import hashlib
 import json
 from pathlib import Path
 
-import map_view
-
 SKILL = Path(__file__).resolve().parents[1]
 TEMPLATES = SKILL / "main/templates"
 GENRES = sorted(p.stem.removeprefix("glossary-") for p in TEMPLATES.glob("glossary-*.md"))
@@ -59,30 +57,19 @@ def glossary(genre):
 
 
 def files(root, name, genre):
-    has_scope = any((root / "docs/adr").glob("*scope*.md"))  # legacy location
     wanted = {
-        "README.md": (f"# {name}\n\n<一句话说明复刻对象和目标>\n\n"
-                      "[术语](GLOSSARY.md) · [缺口与风险](GAP.md) · [范围](docs/replica/scope.md)"
-                      " · [页面清单](docs/replica/map/) · [工具选型](docs/replica/toolchain.md)"
-                      " · [项目工具](tools/README.md)\n"),
-        "AGENTS.md": "# 项目规则\n\n复刻流程由 gktlab-replica 调度。这里只写本项目特有、且 agent 不写就会做错的规则。\n",
+        "README.md": (f"# {name}\n\n<一句话说明复刻对象；怎么玩、怎么出包>\n\n"
+                      "[现在做什么](GAP.md) · [术语](GLOSSARY.md) · [复刻约定](docs/replica/scope.md)\n\n"
+                      "## 已发版本\n\n| 平台版本 | 版本号 | 提交 | 日期 | 存档格式 |\n|---|---|---|---|---|\n"),
+        "AGENTS.md": "# 项目规则\n\n复刻流程见 gktlab-replica。这里只写本项目特有、且 agent 不写就会做错的规则。\n",
         "GAP.md": template("gap.md"),
         "GLOSSARY.md": glossary(genre).replace("<游戏名>", name),
-        "docs/README.md": "# 文档\n\n- [adr/](adr/) 决策\n- [replica/](replica/) 范围、页面清单、进度、工具选型\n- [缺口与风险](../GAP.md)\n",
-        "docs/replica/scope.md": None if has_scope else template("scope.md"),
+        "docs/replica/scope.md": template("scope.md"),
         "docs/replica/toolchain.md": template("toolchain.md"),
         "original/README.md": template("original.md"),
-        "tools/README.md": "# 项目工具\n\n这里只放用过两次以上的工具。一行写一个：路径、用途、运行命令。一次性脚本放 `.work/`。\n",
+        "tools/README.md": "# 项目工具\n\n只放用过两次以上的工具。一行一个：路径、用途、运行命令。\n",
     }
-    if not (root / "docs/replica/interaction-paths.tsv").exists():
-        headers = json.loads((SKILL / "schema/tables.json").read_text(encoding="utf-8"))
-        for table, columns in headers.items():
-            wanted[f"docs/replica/map/{table}.tsv"] = "\t".join(columns) + "\n"
-        wanted["docs/replica/map/conditions.yml"] = "schema: replica.conditions/1\nitems: []\n"
-        if (root / "docs/replica/map/pages").is_dir():  # YAML layout: never mix the two.
-            wanted = {k: v for k, v in wanted.items() if not k.startswith("docs/replica/map/")}
-        wanted["docs/replica/mechanics.tsv"] = "\t".join(map_view.MECHANIC_FIELDS) + "\n"
-    return {k: v for k, v in wanted.items() if v is not None and not (root / k).exists()}
+    return {k: v for k, v in wanted.items() if not (root / k).exists()}
 
 
 def ignore_lines(root, engine):

@@ -1,6 +1,0 @@
-interface:
-  display_name: "[gktlab] Replica Variant"
-  short_description: "从冻结的基线做出可发布版本：产品方案、换皮、适配平台、构建，直到可提审"
-  default_prompt: "使用 $gktlab-replica-variant，确认变体名和依赖的冻结切片，再按产品、皮肤、目标平台逐项推进。"
-policy:
-  allow_implicit_invocation: false
