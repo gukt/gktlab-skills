@@ -52,7 +52,7 @@
 | confidence | 是 | 同上，已证实必须有 evidence |
 | control | 否 | 触发它的按钮或节点 |
 | when | 否 | 条件 ID |
-| evidence | 否 | 依据，如 `static:路径`、`capture:ID` |
+| evidence | 否 | 依据，如 `static:路径`、`capture:路径` |
 | note | 否 | 补充说明 |
 
 ## 条件 conditions

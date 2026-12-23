@@ -83,6 +83,11 @@ def edit(args):
         merged = {(r[0], r[1]): r for r in old_rows} | {(row[0], row[1]): row}
         result = dump(sorted(merged.values()))
         issues = inspect(result, page_ids(root) or set())["issues"]
+        base = root / check_map.MAP_DIR
+        model = map_view.load(base)[0] if base.is_dir() else None
+        if args.status != "—" and model and args.page in model["pages"] \
+                and (map_view.ignored(model, args.page) or not map_view.released(model, args.page)):
+            issues.append(f"{args.page} 还没通、对、像（或已忽略），不能记“{args.status}”")
         plan = hashlib.sha256(json.dumps([str(file), hashlib.sha256(previous or b"").hexdigest(), row],
                                          ensure_ascii=False).encode()).hexdigest()
         if args.apply is None:

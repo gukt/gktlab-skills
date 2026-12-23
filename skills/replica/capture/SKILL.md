@@ -31,6 +31,8 @@ description: 在真机或模拟器上玩原版，截图和录像。可以自由�
 
 ## 步骤
 
+开工先分清身份：作为子 agent 运行时，`map/` 下的表和 `GAP.md` 不直接改，下面第 4 步和“结束时”要改的行连同证据写进报告，由主 agent 写入（见[并行规则](../main/references/progress.md#多个-agent-并行时)）。一台设备一个。
+
 1. 先录一小段，确认文件存下来了、能正常播放。
 2. 开始试玩或补拍，做法见[怎么试玩](references/exploration.md)。
 3. 按[截图和录像](references/media-capture.md)的规定存进 `original/<version>/captures/<device>/`。
@@ -43,8 +45,6 @@ description: 在真机或模拟器上玩原版，截图和录像。可以自由�
 - 报告：玩到哪、见到哪些页面、哪些流程连续走通了、什么没拍到。
 - 已经拍到的，把 gap 列的“需补采：……”改成“已补采：文件路径”。通、对、像三列不要改。
 - 收尾：停止录制并确认文件已保存，退出游戏，按授权恢复网络，释放设备。
-
-作为子 agent 运行时，一台设备一个。`map/` 下的表和 `GAP.md` 不直接改，把要改的行和证据写进报告，由主 agent 写入（见[并行规则](../main/references/progress.md#多个-agent-并行时)）。
 
 ## 常见错误
 

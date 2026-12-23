@@ -36,7 +36,7 @@
         "minLength": 1
       },
       "uniqueItems": true,
-      "description": "依据引用，如 static:路径、capture:ID"
+      "description": "依据引用，如 static:路径、capture:路径"
     },
     "version": {
       "type": "string",

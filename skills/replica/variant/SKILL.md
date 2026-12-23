@@ -34,7 +34,7 @@ description: 从冻结的基线派生可发布的版本：写产品方案并改�
 
 ## 变体状态
 
-记在 `docs/replica/variants.tsv`，一行是一个页面在一个变体上的状态。只由本技能用 `replica variants set` 写。
+记在 `docs/replica/variants.tsv`，一行是一个页面在一个变体上的状态。只由本技能用 `replica variants set` 写。页面没通、对、像时记不了。
 
 - 在模拟器或开发者工具里验过构建和布局，写“已构建”。
 - 在真机上实测通过，写“真机已验证”，同时记设备和构建。

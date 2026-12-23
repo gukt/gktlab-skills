@@ -42,7 +42,7 @@ def rows(base, name, issues):
         with path.open(encoding="utf-8-sig", newline="") as f:
             reader = csv.reader(f, delimiter="\t", strict=True)
             if next(reader, None) != columns:
-                issues.append(f"{path.name}: 固定表头应为 {columns}")
+                issues.append(f"{path.name}: 固定表头应为 {columns}。表里没有数据行的话，把第一行换成它就行")
                 return
             for values in reader:
                 line = reader.line_num

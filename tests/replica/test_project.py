@@ -90,14 +90,15 @@ class Project(unittest.TestCase):
 
     def test_freeze(self):
         self.project(self.DONE)
-        self.assertIn("--pending", str(self.freeze(code=1)["issues"]))
-        plan = self.freeze("--pending", "开服后复查")
-        self.assertEqual((plan["pages"], plan["unverified"]), (1, ["shop.main"]))
-        done = self.freeze("--pending", "开服后复查", "--apply", plan["plan_sha256"])
+        self.assertIn("整体冻结前", str(self.freeze("--pending", "x", code=1)["issues"]))
+        self.assertIn("--pending", str(self.freeze("--pages", "shop", code=1)["issues"]))
+        part = self.freeze("--pages", "home", "--pending", "开服后复查")
+        self.assertEqual((part["pages"], part["unverified"]), (1, []))
+        done = self.freeze("--pages", "home", "--pending", "开服后复查", "--apply", part["plan_sha256"])
         self.assertTrue(done["applied"])
         status = subprocess.run(["git", "-C", self.root, "status", "--porcelain"], capture_output=True, text=True)
         self.assertEqual(status.stdout, "")
-        self.assertIn("already exists", str(self.freeze("--pending", "x", code=1)["issues"]))
+        self.assertIn("already exists", str(self.freeze("--pages", "home", code=1)["issues"]))
 
     def test_freeze_refuses_unfinished_and_dirty(self):
         self.project("home.main\t是\t\t\t\t\t\t\n")
@@ -126,12 +127,54 @@ class Project(unittest.TestCase):
         table.write_text(table.read_text().splitlines()[0] + "\n")
         self.assertIn("无独立机制", str(self.freeze("--pending", "x", code=1)["issues"]))
 
+    def verified(self):
+        """Settle the 待核实 page so a whole freeze is possible."""
+        pages = self.root / "docs/replica/map/pages.tsv"
+        pages.write_text(pages.read_text().replace("待核实", "推测"))
+        with (self.root / "docs/replica/map/progress.tsv").open("a") as out:
+            out.write("shop.main\t是\t是\t是\t\tcode:Shop\t\t\n")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "verified")
+
+    def test_freeze_evidence_must_exist_and_be_in_git(self):
+        self.project("home.main\t是\t是\t是\t\tcapture:shot.png\t\t\n")
+        self.verified()
+        self.assertIn("找不到", str(self.freeze(code=1)["issues"]))
+        with (self.root / ".gitignore").open("a") as out:
+            out.write("shot.png\n")
+        git(self.root, "commit", "-qam", "ignore")
+        (self.root / "shot.png").write_text("x")
+        self.assertIn("没进 Git", str(self.freeze(code=1)["issues"]))
+        git(self.root, "add", "-f", "shot.png")
+        git(self.root, "commit", "-qm", "shot")
+        self.assertEqual(self.freeze()["issues"], [])
+
+    def test_partial_freeze_and_status_report_open_mechanics(self):
+        self.project(self.DONE)
+        table = self.root / "docs/replica/mechanics.tsv"
+        with table.open("a") as out:
+            out.write("shop.refund\t退款\t只退一次\tS.cs\t静态发现\t\t\t\n")
+        self.assertIn("什么时候补", str(self.freeze("--pages", "home", code=1)["issues"]))
+        table.write_text(table.read_text().replace("静态发现\t\t\t", "静态发现\t\t不做\t"))
+        adr = self.root / "docs/replica/scope.md"
+        adr.write_text(adr.read_text().replace("|---|---|---|\n", "|---|---|---|\n| shop | 隐藏 | 2026-01-01 |\n", 1))
+        self.assertIn("机制 shop.refund: 被忽略", str(self.freeze(code=1)["issues"]))
+
+    def test_variant_needs_a_finished_page(self):
+        self.project(self.DONE)
+        args = ("variants", "set", self.root, "--page", "shop.main", "--variant", "iaa-web", "--status", "已构建")
+        self.assertIn("不能记", str(replica(*args, code=1)["issues"]))
+
+    def test_status_names_the_next_step_without_a_map(self):
+        out = subprocess.run([sys.executable, CLI, "map", "status", self.root], capture_output=True, text=True).stdout
+        self.assertIn("replica init", out)
+
     def test_freeze_reads_legacy_scope_adr(self):
         self.project(self.DONE)
         (self.root / "docs/replica/scope.md").rename(self.root / "docs/adr/0016-scope.md")
         git(self.root, "add", "-A")
         git(self.root, "commit", "-qm", "legacy")
-        plan = self.freeze("--pending", "x")
+        plan = self.freeze("--pages", "home")
         self.assertTrue(plan["scope_file"].endswith("0016-scope.md"))
 
     def test_only_comparison_reports_are_tracked_under_artifacts(self):
@@ -146,6 +189,9 @@ class Project(unittest.TestCase):
 
     def test_status_says_where_we_are(self):
         self.project(self.DONE)
+        text = subprocess.run([sys.executable, CLI, "map", "status", self.root], capture_output=True, text=True).stdout
+        self.assertIn("**现在：重建 · 待核实**", text)
+        self.verified()
         text = subprocess.run([sys.executable, CLI, "map", "status", self.root], capture_output=True, text=True).stdout
         self.assertIn("**现在：冻结**", text)
 

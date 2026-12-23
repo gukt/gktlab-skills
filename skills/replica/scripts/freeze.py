@@ -64,53 +64,21 @@ def scope(model, wanted):
     return list(picked), unknown
 
 
-def unrecorded_ignores(root, pids):
-    """Ignored pages with no dated row in the 忽略清单 naming the page or its system."""
-    named = set()
-    for text in map_view.scope_texts(root):
-        for line in map_view.section(text, "忽略清单"):
-            if line.startswith("|") and re.search(r"\d{4}-\d{2}-\d{2}", line):
-                named.update(re.findall(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", cells(line)[0]))
-    return [p for p in pids if p not in named and p.split(".")[0] not in named]
+def untracked(root, value):
+    """Evidence files that exist but are not in Git, so they can vanish after the freeze."""
+    missing = set(map_view.bad_evidence(root, value))
+    return [i for i in map_view.evidence_items(value)
+            if i not in missing and (path := map_view.evidence_file(i)) is not None
+            and git(root, "ls-files", "--error-unmatch", "--", path)[0]]
 
 
-def bad_evidence(root, value):
-    """Evidence items that are neither a prefixed reference nor a file in the project."""
-    items = value if isinstance(value, list) else [value] if value else []
-    return [i for i in items
-            if not re.match(r"(static|capture|code):.+", i) and not (root / i.split("#")[0]).is_file()]
-
-
-def mechanic_issues(root):
-    """A whole-project freeze needs every mechanic aligned, with evidence that points somewhere."""
-    rows, issues = map_view.mechanics(root)
-    if rows is None:
-        return [f"缺少 {map_view.MECHANICS}，先列机制清单"]
-    if issues:
-        return issues[:5]
-    if not rows:
-        if any(re.search(r"^无独立机制[:：]\s*\d{4}-\d{2}-\d{2}", t, re.MULTILINE) for t in map_view.scope_texts(root)):
-            return []
-        return ["机制清单是空的。确实没有就在范围文件写“无独立机制：日期”"]
-    left = map_view.unaligned(rows)
-    if left:
-        issues.append(f"{len(left)} 条机制没对齐（如 {left[0]}）")
-    for item in rows:
-        if item["ignore"]:
-            continue
-        if item["status"] == "已对齐" and not item["evidence"]:
-            issues.append(f"机制 {item['id']}: 已对齐但没有 evidence")
-        for bad in bad_evidence(root, [e for e in item["evidence"].split(";") if e]):
-            issues.append(f"机制 {item['id']}: evidence {bad!r} 找不到")
-    for pid in unrecorded_ignores(root, [r["id"] for r in rows if r["ignore"]]):
-        issues.append(f"机制 {pid}: 被忽略，但范围文件的忽略清单里没有带日期的记录")
-    return issues
+NOT_IN_GIT = "没进 Git。太大进不了的，写一份进 Git 的摘要指向原件，evidence 填摘要"
 
 
 def plan(args):
     root = Path(args.root).resolve(strict=True)
     base = root / check_map.MAP_DIR
-    issues, ids, skipped, unverified = [], [], 0, []
+    issues, ids, skipped, unverified, unaligned = [], [], 0, [], []
     if not base.is_dir():
         issues.append(f"missing {check_map.MAP_DIR}")
     else:
@@ -123,27 +91,38 @@ def plan(args):
         issues += unknown
         if not map_view.scope_confirmed(map_view.scope_texts(root)):
             issues.append("范围文件里没有“范围确认：日期”，先和用户定范围")
-        for pid in unrecorded_ignores(root, [p for p in picked if map_view.ignored(model, p)]):
+        whole = set(picked) == set(model["pages"])
+        for pid in map_view.unrecorded_ignores(root, [p for p in picked if map_view.ignored(model, p)]):
             issues.append(f"{pid}: 被忽略，但范围文件的忽略清单里没有带日期的记录")
-        if not args.pages:
+        if whole:
             coverage = base / "coverage.tsv"
             if not (base / "coverage.yml").is_file() and (
                     not coverage.is_file() or len(coverage.read_text(encoding="utf-8-sig").split()) <= 4):
                 issues.append("coverage 是空的，没法证明页面没漏")
-            issues += mechanic_issues(root)
+            issues += map_view.mechanic_issues(root)
             pending = check_map.report(base)["gaps"].get("coverage_pending", [])
             if pending:
                 issues.append(f"coverage 还有 {len(pending)} 项待判（如 {pending[0]}）")
+        rows = map_view.mechanics(root)[0] or []
+        unaligned = map_view.unaligned(rows)
+        for item in rows:
+            if not item["ignore"]:
+                for bad in untracked(root, [e for e in item["evidence"].split(";") if e]):
+                    if whole:
+                        issues.append(f"机制 {item['id']}: evidence {bad!r} {NOT_IN_GIT}")
         for pid in picked:
+            if not map_view.ignored(model, pid) and model["pages"][pid]["confidence"] == "待核实":
+                unverified.append(pid)
             if map_view.ignored(model, pid):
                 skipped += 1
             elif map_view.released(model, pid):
                 ids.append(pid)
-                for item in bad_evidence(root, map_view.row(model, pid).get("evidence")):
-                    issues.append(f"{pid}: evidence {item!r} 找不到（写项目内文件路径，或 static:/capture:/code: 开头）")
-            elif model["pages"][pid]["confidence"] == "待核实":
-                unverified.append(pid)
-            else:
+                value = map_view.row(model, pid).get("evidence")
+                for item in map_view.bad_evidence(root, value):
+                    issues.append(f"{pid}: evidence {item!r} 找不到（写项目内文件路径、capture:路径，或 static:/code: 开头）")
+                for item in untracked(root, value):
+                    issues.append(f"{pid}: evidence {item!r} {NOT_IN_GIT}")
+            elif model["pages"][pid]["confidence"] != "待核实":
                 r = map_view.row(model, pid)
                 missing = [n for n, k in (("通", "works"), ("对", "logic"), ("像", "visual")) if not r.get(k)]
                 issues.append(f"{pid}: 缺 {'、'.join(missing)}")
@@ -151,8 +130,12 @@ def plan(args):
             issues = issues[:20] + [f"... and {len(issues) - 20} more"]
         if not ids:
             issues.append("no finished page in scope")
-        if unverified and args.pending == "—":
+        if unverified and whole:
+            issues.append(f"{len(unverified)} 个页面仍待核实（如 {unverified[0]}）。整体冻结前逐个查清，或由用户决定不做")
+        elif unverified and args.pending == "—":
             issues.append(f"{len(unverified)} 个页面仍待核实（如 {unverified[0]}），用 --pending 写复查条件")
+        if unaligned and not whole and args.pending == "—":
+            issues.append(f"还有 {len(unaligned)} 条机制没对齐（如 {unaligned[0]}），用 --pending 写什么时候补")
     if re.search(r"[|\r\n]", args.pending + args.slice + (args.pages or "")):
         issues.append("--slice, --pages and --pending cannot contain | or line breaks")
     code, dirty = git(root, "status", "--porcelain")
@@ -182,7 +165,7 @@ def plan(args):
     row = f"| {args.slice} | {covered} | {tag} | {commit} | {date} | {args.pending} |"
     digest = hashlib.sha256(f"{root}\n{tag}\n{commit}\n{row}".encode()).hexdigest()
     return root, doc, tag, row, {"slice": args.slice, "pages": len(ids), "ignored": skipped,
-                                 "unverified": unverified, "tag": tag, "commit": commit,
+                                 "unverified": unverified, "unaligned": len(unaligned), "tag": tag, "commit": commit,
                                  "scope_file": str(doc) if doc else None, "row": row,
                                  "plan_sha256": digest, "issues": issues}
 

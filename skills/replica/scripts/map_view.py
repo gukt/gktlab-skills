@@ -106,8 +106,19 @@ def scope_texts(root):
     return [d.read_text(encoding="utf-8") for d in scope_files(root)]
 
 
+def dated(text):
+    """True when text holds a real YYYY-MM-DD date."""
+    for found in re.findall(r"\d{4}-\d{2}-\d{2}", text):
+        try:
+            datetime.date.fromisoformat(found)
+            return True
+        except ValueError:
+            pass
+    return False
+
+
 def scope_confirmed(texts):
-    return any(re.search(r"^范围确认[:：]\s*\d{4}-\d{2}-\d{2}", t, re.MULTILINE) for t in texts)
+    return any(dated(line) for t in texts for line in re.findall(r"^范围确认[:：].*$", t, re.MULTILINE))
 
 
 MECHANICS = "docs/replica/mechanics.tsv"
@@ -143,6 +154,59 @@ def unaligned(rows):
     return [r["id"] for r in rows or [] if not r["ignore"] and r["status"] != "已对齐"]
 
 
+def unrecorded_ignores(root, ids, by_system=True):
+    """Ignored IDs with no dated row in the 忽略清单. A page may be covered by its system; a mechanic may not."""
+    named = set()
+    for text in scope_texts(root):
+        for line in section(text, "忽略清单"):
+            if line.startswith("|") and dated(line):
+                named.update(re.findall(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", line.strip().strip("|").split("|")[0]))
+    return [i for i in ids if i not in named and not (by_system and i.split(".")[0] in named)]
+
+
+def evidence_file(item):
+    """The project file an evidence item points to, or None for static: and code: references."""
+    if re.match(r"(static|code):.+", item):
+        return None
+    return item.removeprefix("capture:").split("#")[0]
+
+
+def evidence_items(value):
+    return value if isinstance(value, list) else [value] if value else []
+
+
+def bad_evidence(root, value):
+    """Evidence items that should be a file in the project and are not."""
+    return [i for i in evidence_items(value)
+            if (path := evidence_file(i)) is not None and not (path and (root / path).is_file())]
+
+
+def mechanic_issues(root):
+    """What stops the mechanics list from passing a whole-project freeze."""
+    rows, issues = mechanics(root)
+    if rows is None:
+        return [f"缺少 {MECHANICS}，先列机制清单"]
+    if issues:
+        return issues[:5]
+    if not rows:
+        if any(dated(line) for t in scope_texts(root) for line in re.findall(r"^无独立机制[:：].*$", t, re.MULTILINE)):
+            return []
+        return ["机制清单是空的。确实没有就在范围文件写“无独立机制：日期”"]
+    left = unaligned(rows)
+    if left:
+        issues.append(f"{len(left)} 条机制没对齐（如 {left[0]}）")
+    for item in rows:
+        if item["ignore"]:
+            continue
+        if item["status"] == "已对齐" and not item["evidence"]:
+            issues.append(f"机制 {item['id']}: 已对齐但没有 evidence")
+        for bad in bad_evidence(root, [e for e in item["evidence"].split(";") if e]):
+            issues.append(f"机制 {item['id']}: evidence {bad!r} 找不到")
+    for pid in unrecorded_ignores(root, [r["id"] for r in rows if r["ignore"]], by_system=False):
+        issues.append(f"机制 {pid}: 被忽略，但范围文件的忽略清单里没有带日期的记录（机制要写完整 id）")
+    return issues
+
+
 def stage(model, root):
     """(stage name, what to do next), worked out from the files alone."""
     texts = scope_texts(root)
@@ -159,10 +223,13 @@ def stage(model, root):
         if any(row(model, p).get("logic") != "是" for p in unfinished):
             return "重建 · 铺开", "按下面的待通、待对清单做。"
         return "重建 · 精修", "按下面的待像清单做；缺原版画面的开试玩采集。"
-    left = unaligned(mechanics(root)[0])
-    if left:
-        return "重建 · 机制", f"页面做完了，还有 {len(left)} 条机制没对齐（docs/replica/mechanics.tsv）。"
-    if any(line.startswith("|") and re.search(r"\d{4}-\d{2}-\d{2}", line)
+    problems = mechanic_issues(root)
+    if problems:
+        return "重建 · 机制", f"页面做完了，机制清单还过不了：{problems[0]}（docs/replica/mechanics.tsv）。"
+    unsure = [p for p in live if pages[p]["confidence"] == "待核实"]
+    if unsure:
+        return "重建 · 待核实", f"还有 {len(unsure)} 个页面待核实。逐个查清要不要做，查清前不能整体冻结。"
+    if any(line.startswith("|") and dated(line)
            for t in texts for line in section(t, "冻结")):
         return "派生版本", "用 gktlab-replica-variant。"
     return "冻结", "走通串联路径后运行 replica freeze（需要你确认）。"
@@ -317,7 +384,10 @@ def main():
     args = parser.parse_args()
     base = args.root.resolve() / check_map.MAP_DIR
     if not base.is_dir():
-        print(json.dumps({"issues": [f"缺少 {check_map.MAP_DIR}"]}, ensure_ascii=False))
+        legacy = (args.root / "docs/replica/interaction-paths.tsv").is_file()
+        hint = "这是旧路径表项目：用 replica paths inspect 看进度，迁移到页面清单前不能冻结" if legacy \
+            else "现在：立项。下一步：运行 replica init"
+        print(json.dumps({"issues": [f"缺少 {check_map.MAP_DIR}。{hint}"]}, ensure_ascii=False))
         return 1
     result = check_map.report(base)
     model, issues = load(base) if not result["issues"] else (None, result["issues"])
