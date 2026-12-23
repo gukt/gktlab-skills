@@ -43,12 +43,13 @@
 original/<version>/extracted/
 ├─ manifest.json  文件清单和校验值，不进 Git
 ├─ receipt.json   这次提取的记录：版本、工具、输入、数量、缺口，进 Git
-├─ objects.jsonl  references.tsv  对象索引
+├─ objects.jsonl  原版里有哪些对象
+├─ references.tsv 对象之间谁引用了谁
 ├─ assets/<category>/
 ├─ levels/        关卡数据
 ├─ symbols/       类、方法、字段
 ├─ platform/      平台程序和元数据
-└─ project/       逆向工具还原出的整个引擎工程
+└─ restored-project/  从安装包还原的引擎工程
 ```
 
 `<category>` 取：`images`、`atlases`、`fonts`、`audio`、`animations`、`particles`、`models`、`materials`、`shaders`、`scenes`、`prefabs`、`scripts`、`config`、`localization`。
@@ -72,4 +73,8 @@ original/<version>/captures/<device>/
 
 ## 端口
 
-本地服务按 `~/projects/README.md` 的约定分配：编号项目默认用“编号 + 4000”，同一项目多个服务在末尾加一位。启动前先看端口有没有被占用。
+项目自己写了端口约定就照它的。没写时：
+
+- 目录名带编号的，端口是编号 + 4000。例如 `108-xxx` 用 `4108`。
+- 要同时开多个服务，在后面加一位，从 0 起：`41080`、`41081`。
+- 目录名没有编号的，用工具的默认端口。

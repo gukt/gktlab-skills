@@ -10,7 +10,7 @@
 | 要做什么 | 默认工具 |
 |---|---|
 | 列出所有对象、反查谁引用了谁 | UnityDataTools |
-| 导出场景、Prefab、Animator、材质、整个工程 | AssetRipper，导到 `original/<version>/extracted/project/` |
+| 导出场景、Prefab、Animator、材质、整个工程 | AssetRipper，导到 `original/<version>/extracted/restored-project/` |
 | 批量读字段、补导漏掉的 | UnityPy 或 AssetsTools.NET |
 | 处理个别异常对象 | UABEA |
 | 反编译 Mono 代码 | ILSpy 或 ilspycmd |
@@ -39,7 +39,7 @@
 本项目组还没实测过，下面的做法待验证，实测后更新这一节。
 
 - 确认大版本（3.x 还是 4.x），`.pck` 有没有加密。
-- 用 GDRE Tools（gdsdecomp）把工程还原到 `original/<version>/extracted/project/`，看拿到的是源码还是字节码，资源导入设置还在不在。
+- 用 GDRE Tools（gdsdecomp）把工程还原到 `original/<version>/extracted/restored-project/`，看拿到的是源码还是字节码，资源导入设置还在不在。
 
 ## 其他引擎和原生代码
 
