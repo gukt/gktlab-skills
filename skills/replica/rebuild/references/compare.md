@@ -27,7 +27,7 @@
 
 ## 报告
 
-- 存到 `artifacts/comparison/<batch>/report.md`，按页面 ID 分节，把路径返回给调用方，用于进度和冻结引用。只读调用时只返回内容，不写文件。
+- 存到 `artifacts/comparison/<batch>/report.md`，按页面 ID 分节，把路径返回给调用方，用于进度和冻结引用。`report.md` 进 Git，截图和录像不进。只读调用时只返回内容，不写文件。
 - 版式：
   - 第一次验收：原版｜当前
   - 修完复验：原版｜修复后｜修复前

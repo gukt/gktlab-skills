@@ -12,7 +12,7 @@ description: 从原版安装包里提取：认出引擎和版本，清点授权�
 - `docs/replica/map/`：原版所有页面的清单。
 
 不在这里做的事：在引擎里实现（重建），上真机玩原版（试玩采集）。
-技能目录可能是软链接，跨技能的相对链接按本文件的真实路径（`realpath`）解析。文件放哪见[目录](../main/references/layout.md#提取物)。
+技能目录可能是软链接，跨技能的相对链接按本文件的真实路径（`realpath`）解析。开工先读[通用规则](../main/references/common-rules.md)。文件放哪见[目录](../main/references/layout.md#提取物)。
 
 ## 先确定做多深
 
@@ -39,7 +39,8 @@ description: 从原版安装包里提取：认出引擎和版本，清点授权�
 6. **导出**：按类别[提取](references/extraction.md#提取)素材、关卡、配置和代码结构。不用等试玩，重建开工前尽量整批备齐。
    新建或迁移对象索引时按[对象索引规范](references/object-index.md)检查。检查不过就保留原来的入口，缺口写进根目录 `GAP.md`。
 
-列页面的同时列[机制清单](references/mechanics-list.md)：不属于某个页面、但必须做对的规则。完整提取和仅盘点都要做。
+列页面的同时列[机制清单](../main/references/mechanics-list.md)：不属于某个页面、但必须做对的规则。完整提取和仅盘点都要做。
+
 ## 交给下一步
 
 向用户报告：

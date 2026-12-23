@@ -55,7 +55,7 @@
           "gap": {
             "type": "string",
             "minLength": 1,
-            "description": "GAP.md 条目引用"
+            "description": "还差什么：以“需补采：”“已补采：”开头，或指向 GAP.md"
           },
           "claim": {
             "type": "string",

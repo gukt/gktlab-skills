@@ -6,7 +6,7 @@ description: 在真机或模拟器上玩原版，截图和录像。可以自由�
 # 试玩采集
 
 玩原版，把画面拍下来给重建做对照。它不是流程里的某个阶段，随时可以开。只拍和记：可以改 `original/`、`map/`、`GLOSSARY.md`，不改 `game/`。
-技能目录可能是软链接，跨技能的相对链接按本文件的真实路径（`realpath`）解析。
+技能目录可能是软链接，跨技能的相对链接按本文件的真实路径（`realpath`）解析。开工先读[通用规则](../main/references/common-rules.md)。
 
 ## 两种玩法
 
@@ -35,7 +35,7 @@ description: 在真机或模拟器上玩原版，截图和录像。可以自由�
 2. 开始试玩或补拍，做法见[怎么试玩](references/exploration.md)。
 3. 按[截图和录像](references/media-capture.md)的规定存进 `original/<version>/captures/<device>/`。
    每个状态留一张关键截图；引导、过渡、粒子效果要录像。用测试存档或调试开关拍到的单独注明。
-4. 结束后对应到页面清单：在媒体清单里写 `pageIds`、`linkIds`。清单里没有的页面补进 `map/`，再跑 `replica map check`。
+4. 结束后对应到页面清单：在媒体清单里写 `pageIds`、`linkIds`。清单里没有的页面按[清单规则](../extract/references/page-map.md#不能违反)和 [schema](../schema/README.md) 补进 `map/`，再跑 `replica map check`。
 5. 记下对玩法的观察，新术语补进 `GLOSSARY.md`。
 
 ## 结束时
@@ -44,7 +44,7 @@ description: 在真机或模拟器上玩原版，截图和录像。可以自由�
 - 已经拍到的，把 gap 列的“需补采：……”改成“已补采：文件路径”。通、对、像三列不要改。
 - 收尾：停止录制并确认文件已保存，退出游戏，按授权恢复网络，释放设备。
 
-作为子 agent 运行时，一台设备一个，`GAP.md` 由主 agent 汇总。
+作为子 agent 运行时，一台设备一个。`map/` 下的表和 `GAP.md` 不直接改，把要改的行和证据写进报告，由主 agent 写入（见[并行规则](../main/references/progress.md#多个-agent-并行时)）。
 
 ## 常见错误
 

@@ -5,10 +5,10 @@ description: 在 game/ 里重建原版：先做一条画质样板，再把全部
 
 # 重建
 
-照着页面清单在引擎里把游戏做出来，要做的页面全部达到通、对、像，并记在[进度](../main/references/progress.md)里。
+照着页面清单在引擎里把游戏做出来，要做的页面全部达到通、对、像，记在[进度](../main/references/progress.md)里；[机制清单](../main/references/mechanics-list.md)里的条目全部“已对齐”。
 
 **不碰真机和模拟器。** 缺原版画面时，在 `progress.tsv` 的 gap 列写“需补采：拍什么”。
-技能目录可能是软链接，跨技能的相对链接按本文件的真实路径（`realpath`）解析。
+技能目录可能是软链接，跨技能的相对链接按本文件的真实路径（`realpath`）解析。开工先读[通用规则](../main/references/common-rules.md)。
 
 ## 三步
 
@@ -30,9 +30,9 @@ flowchart LR
 
 - 用原版素材和原版布局。布局从 Prefab、场景和配置里读，不要凭眼睛手摆一个临时界面。
 - 先做哪个看 `replica map status` 的“下一批可开工”：公共组件最先；同一系统一个一个做，不同系统可以同时做。
-- 代码和配置里写得清楚的先实现。玩法的要求见[玩法与关卡](references/mechanics.md)。
+- 代码和配置里写得清楚的先实现。玩法的要求见[玩法与关卡](references/gameplay.md)。
 - 广告、内购、远程配置还没接真实服务时，页面和本地逻辑照做完整，广告用占位页。
-- 发现清单里没有的页面或入口，先补进 `map/`。
+- 发现清单里没有的页面或入口，先按[清单规则](../extract/references/page-map.md#不能违反)和 [schema](../schema/README.md) 补进 `map/`。
 
 ### 3. 精修
 

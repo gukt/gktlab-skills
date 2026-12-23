@@ -40,22 +40,12 @@
 
 清单里只记实测结果。还没解决的缺口统一写进根目录 `GAP.md`，不要靠猜补齐。
 
-复刻版和原版的差异，只有用户批准保留的才算“有意为之”：写进[对比报告](../../rebuild/references/compare.md)，并在[范围文件](../templates/scope.md)记下用户的决定。
+复刻版和原版的差异，只有用户批准保留的才算“有意为之”：写进[对比报告](../../rebuild/references/compare.md)，并在[范围文件](../templates/scope.md)的“保留的差异”记下用户的决定。
 
-## 一条证据记什么
+## 写结论时交代什么
 
-| 字段 | 内容 |
-|---|---|
-| `source` | `original`、`demo` 或 `derived` |
-| `app_version` | 版本号 |
-| `device_group` | 哪类设备 |
-| `capture_method` | 怎么拿到的 |
-| `state`、`action` | 当时的状态、做了什么操作 |
-| `file`、`source_time_s` | 文件，以及视频里的第几秒 |
-| `claim`、`grade` | 结论和等级 |
-| `limitations` | 这条证据的局限 |
-
-拿不到的字段写“不可得”，并在 `limitations` 里说明。
+版本、设备、怎么拿到的、当时的状态和操作、文件（视频注明第几秒）、这条证据的局限。拿不到的写“不可得”。
+截图录像的字段以[采集清单](../../capture/references/media-capture.md#采集清单)为准。
 
 - Mac 的宽屏画面不能当 iPhone 画面用。镜像画面的清晰度和录像帧率，也代替不了原生分辨率、引擎时钟和原始动效参数。
 - 只有来源为 `original-device` 的截图录像，才算“原版真机见过”，见[采集清单](../../capture/references/media-capture.md#采集清单)。

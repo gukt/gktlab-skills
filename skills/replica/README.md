@@ -112,7 +112,7 @@ flowchart LR
 - **对**：规则和原版核对过。
 - **像**：画面和动效跟原版对照过。
 
-不属于某个页面、但必须做对的规则（机关、道具、扣费、同步之类），另记在[机制清单](./extract/references/mechanics-list.md)。
+不属于某个页面、但必须做对的规则（机关、道具、扣费、同步之类），另记在[机制清单](./main/references/mechanics-list.md)。
 
 运行 `replica map status <项目> --write`，会生成 `docs/replica/STATUS.md`，按系统列出做完多少、一共多少。细节见[页面清单与进度](./main/references/progress.md)。
 
@@ -132,6 +132,10 @@ flowchart LR
 | `replica map check`、`replica map status` | 检查页面清单，生成进度页 `STATUS.md` |
 | `replica freeze` | 冻结基线 |
 | `replica variants` | 记变体状态，只有派生版本阶段能写 |
+| `replica map migrate` | 把旧格式的页面清单换成新格式 |
+| `replica capture check`、`replica capture trim` | 检查采集清单，辅助剪辑 |
+| `replica index check` | 检查对象索引 |
+| `replica paths inspect`、`replica paths update` | 旧项目的路径表 |
 
 ### 往技能里加规则的门槛
 
@@ -139,7 +143,7 @@ flowchart LR
 
 ### 代码
 
-代码都在 [scripts/](./scripts/)，只通过 `replica` 命令调用。`scripts/sync-skills.sh` 会把它链接到 `~/.local/bin/replica`。改完跑：
+代码都在 [scripts/](./scripts/)，只通过 `replica` 命令调用。仓库根目录的 `scripts/sync-skills.sh` 会把它链接到 `~/.local/bin/replica`。改完跑：
 
 ```sh
 python3 -B scripts/lint-skills.py

@@ -25,8 +25,8 @@
 | rule | 一句话说明规则 |
 | source | 原版代码或配置的位置 |
 | status | 未扫描、静态发现、分支已定位、已对齐 |
-| evidence | 凭什么说已对齐，多个用分号隔开。写法同[进度](../../main/references/progress.md) |
-| ignore | 用户决定不做的原因。同时在[范围文件](../../main/templates/scope.md)的忽略清单按 id 记一行 |
+| evidence | 凭什么说已对齐，多个用分号隔开。写法同[进度](progress.md) |
+| ignore | 用户决定不做的原因。同时在[范围文件](../templates/scope.md)的忽略清单按 id 记一行 |
 | gap | 还缺什么 |
 
 **已对齐**：重建方在编辑器、本地网页或自动化测试里跑过复刻版，结果和原版代码、配置一致。不要求用户验收，也不要求上真机。

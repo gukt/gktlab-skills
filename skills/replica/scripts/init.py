@@ -12,7 +12,8 @@ GENRES = sorted(p.stem.removeprefix("glossary-") for p in TEMPLATES.glob("glossa
 IGNORE = [
     "/original/*/raw/", "/original/*/extracted/*", "!/original/*/extracted/receipt.json",
     "!/original/*/extracted/README.md", "/original/*/captures/*/videos/", "/original/*/captures/*/archive/",
-    "/artifacts/", "/.cache/", "/.work/", "/.locks/", "node_modules/", "__pycache__/",
+    "/artifacts/*", "!/artifacts/comparison/", "/artifacts/comparison/*/*", "!/artifacts/comparison/*/report.md",
+    "/art/*/gen/", "/art/*/candidates/", "/.cache/", "/.work/", "/.locks/", "node_modules/", "__pycache__/",
     "/prototypes/*/output/", "/prototypes/*/.work/",
 ]
 ENGINE_IGNORE = {

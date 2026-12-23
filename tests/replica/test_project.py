@@ -134,6 +134,16 @@ class Project(unittest.TestCase):
         plan = self.freeze("--pending", "x")
         self.assertTrue(plan["scope_file"].endswith("0016-scope.md"))
 
+    def test_only_comparison_reports_are_tracked_under_artifacts(self):
+        self.project(self.DONE)
+        ignored = lambda p: subprocess.run(["git", "-C", str(self.root), "check-ignore", "-q", p]).returncode == 0
+        self.assertFalse(ignored("artifacts/comparison/b1/report.md"))
+        self.assertTrue(ignored("artifacts/comparison/b1/shot.png"))
+        self.assertTrue(ignored("artifacts/builds/web/index.html"))
+        self.assertFalse(ignored("levels/solved/1.json"))
+        self.assertFalse(ignored("art/default/approved/a.png"))
+        self.assertTrue(ignored("art/default/gen/a.png"))
+
     def test_status_says_where_we_are(self):
         self.project(self.DONE)
         text = subprocess.run([sys.executable, CLI, "map", "status", self.root], capture_output=True, text=True).stdout

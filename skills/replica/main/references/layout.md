@@ -14,13 +14,14 @@
 ├─ tools/                 用过两次以上的工具
 ├─ docs/
 │  ├─ adr/                决定记录
-│  └─ replica/            scope.md、map/、mechanics.tsv、STATUS.md、toolchain.md
+│  └─ replica/            scope.md、map/、mechanics.tsv、variants.tsv 等
 ├─ artifacts/             builds/<variant>/、checks/<batch>/、comparison/<batch>/
+│                         只有 comparison 里的 report.md 进 Git
 ├─ .work/                 一次性脚本和临时文件（默认放这，不进 Git）
 └─ .cache/                删了能重新生成的缓存
 ```
 
-用到时再建：`art/`（美术和图鉴）、`levels/`（关卡工具和成果）、`prototypes/<name>/`（带 README 的小试验）、`docs/research/`、`docs/product/`、`docs/platform/`。
+用到时再建：`art/`（美术、素材台账和图鉴，进 Git）、`levels/`（关卡工具和成果，进 Git）、`prototypes/<name>/`（带 README 的小试验）、`docs/research/`、`docs/product/`、`docs/platform/`。
 确实需要别的目录，在 `docs/README.md` 写一句它干什么用。
 
 ## 命名
