@@ -31,7 +31,7 @@ description: 从原版安装包里提取：认出引擎和版本，清点授权�
    按[引擎与工具](references/engines.md)选工具，先拿一个内容已知的对象试读，结果记进 `docs/replica/toolchain.md`。
 4. **清点**：只做索引、查引用、抽样试读，见[盘点](references/extraction.md#盘点)。
 5. **导出**：按类别[提取](references/extraction.md#提取)素材、关卡、配置和代码结构。
-   要做对象索引时按[对象索引规范](references/object-index.md)检查，缺口写进 `GAP.md`。
+   要做对象索引时按[对象索引规范](references/object-index.md)检查，缺口写进 `TODO.md`。
 
 ## 交给下一步
 

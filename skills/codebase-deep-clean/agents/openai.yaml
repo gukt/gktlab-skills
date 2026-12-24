@@ -1,0 +1,4 @@
+interface:
+  display_name: "代码库深度清理"
+  short_description: "删除历史包袱，并堵住反复生成它们的源头"
+  default_prompt: "用 $gktlab-codebase-deep-clean 深度清理当前仓库，先给我清单确认，再动手。"

@@ -3,11 +3,11 @@
 东西放哪，看下面这棵树。`replica init` 会补齐缺的部分。放得对不对靠 agent 自觉，没有脚本检查。
 旧项目已有稳定布局的照旧用，不为此搬家。
 
-`README.md` 写怎么玩、怎么出包、各平台线上是哪个版本。`GAP.md` 写这一批做什么和做到哪。
+`README.md` 写怎么玩、怎么出包、各平台线上是哪个版本。`TODO.md` 只列没做完的事。
 
 ```text
 <project>/
-├─ README.md  AGENTS.md  GLOSSARY.md  GAP.md
+├─ README.md  AGENTS.md  GLOSSARY.md  TODO.md
 ├─ game/                  唯一的引擎工程，各平台都从这里出包
 ├─ original/              原版资料，只增加，不改不删
 │  └─ <version>/

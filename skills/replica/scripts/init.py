@@ -59,10 +59,13 @@ def glossary(genre):
 def files(root, name, genre):
     wanted = {
         "README.md": (f"# {name}\n\n<一句话说明复刻对象；怎么玩、怎么出包>\n\n"
-                      "[现在做什么](GAP.md) · [术语](GLOSSARY.md) · [复刻约定](docs/replica/scope.md)\n\n"
+                      "[待办](TODO.md) · [术语](GLOSSARY.md) · [复刻约定](docs/replica/scope.md)\n\n"
                       "## 已发版本\n\n| 平台版本 | 版本号 | 提交 | 日期 | 存档格式 |\n|---|---|---|---|---|\n"),
-        "AGENTS.md": "# 项目规则\n\n复刻流程见 gktlab-replica。这里只写本项目特有、且 agent 不写就会做错的规则。\n",
-        "GAP.md": template("gap.md"),
+        "AGENTS.md": "# 项目规则\n\n复刻流程见 gktlab-replica。这里只写本项目特有、且 agent 不写就会做错的规则。\n\n"
+                      "- 各平台都从 `game/` 出包，不复制工程，导出目录不手改。\n"
+                      "- 公共代码不直接调平台接口；平台差异放适配层或配置清单。\n"
+                      "- 只做 `TODO.md` 这一批；范围外的发现提一句，不展开。\n",
+        "TODO.md": template("todo.md"),
         "GLOSSARY.md": glossary(genre).replace("<游戏名>", name),
         "docs/replica/scope.md": template("scope.md"),
         "docs/replica/toolchain.md": template("toolchain.md"),

@@ -1,4 +1,0 @@
-interface:
-  display_name: "代码库养护"
-  short_description: "审查过期内容、历史产物和上下文成本，找出反复堆积的原因"
-  default_prompt: "用 $gktlab-codebase-hygiene 全面体检当前仓库，按优先级给出清理建议，先不改文件。"

@@ -20,7 +20,7 @@ flowchart LR
 | [gktlab-replica-develop](./develop/SKILL.md) | 在 `game/` 里做出来，是各平台的工程基础 |
 | [gktlab-replica-adapt-platform](./adapt-platform/SKILL.md) | 某个平台的产品定义和发包 |
 
-项目里平时只看两个文件：`README.md`（怎么玩、线上是哪版）和 `GAP.md`（这批做什么、做到哪）。
+项目里平时只看两个文件：`README.md`（怎么玩、线上是哪版）和 `TODO.md`（还有什么没做）。
 
 参考：[目录](./main/references/layout.md) · [证据与授权](./main/references/evidence.md)
 

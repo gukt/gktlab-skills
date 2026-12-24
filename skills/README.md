@@ -3,7 +3,7 @@
 ## 开发与测试
 
 - **[parallel-orchestrator](./parallel-orchestrator/SKILL.md)** — 由总控拆分任务、并行派给多个 worker，持续跟进和集成验收。
-- **[gktlab-codebase-hygiene](./codebase-hygiene/SKILL.md)** — 审查过期代码、文档和堆积的产物，支持[反向引用和索引检查](./codebase-hygiene/references/audit.md#专项检查)。
+- **[gktlab-codebase-deep-clean](./codebase-deep-clean/SKILL.md)** — 删除死代码、旧兼容层、过期文档和历史产物，并堵住生成源头。
 - **[gktlab-shared-iphone](./shared-iphone/SKILL.md)** — 协调多个会话轮流使用同一台 iPhone，记录占用和交接情况。
 
 ## 阅读与写作
