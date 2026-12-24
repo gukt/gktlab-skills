@@ -14,6 +14,7 @@
 
 来源、对照表和许可见 [pstack 说明](./pstack/README.md)。
 
+- **[arena](./pstack/arena/SKILL.md)** — 多个 subagent 并行做同一任务，选一份基底，再合入其他几份的长处。用于 `/arena`。
 - **[correct](./pstack/correct/SKILL.md)** — 找出仓库里 Agent 反复犯的错误，按架构、类型、lint、测试、文档的顺序修到无法再发生。用于 `/correct`。
 - **[reframe](./pstack/reframe/SKILL.md)** — 讲解本领域和相邻领域的专业术语，用核实过的术语重写用户的描述。
 - **[restate](./pstack/restate/SKILL.md)** — 用自己的话复述用户的目标和想解决的问题，等用户确认后再继续。

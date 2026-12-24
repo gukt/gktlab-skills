@@ -1,0 +1,5 @@
+interface:
+  display_name: "Arena"
+  short_description: "多个 subagent 并行做同一任务，选基底并嫁接各家长处"
+policy:
+  allow_implicit_invocation: false
