@@ -28,6 +28,7 @@ flowchart LR
 | 从安装包拿素材、数据、代码线索 | [extract](../extract/SKILL.md) |
 | 玩原版，截图录像 | [capture](../capture/SKILL.md) |
 | 在 `game/` 里把玩法和页面做出来 | [develop](../develop/SKILL.md) |
+| 合并参数、功能开关和 A/B 实验 | [远程配置](references/remote-config.md)，由 develop 和 adapt-platform 共同执行 |
 | 规划分包、预加载与释放，优化启动和首次进入 | [plan-resources](../plan-resources/SKILL.md) |
 | 某个平台的产品定义、适配和发包 | [adapt-platform](../adapt-platform/SKILL.md) |
 

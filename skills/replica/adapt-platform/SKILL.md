@@ -54,3 +54,5 @@ description: 把 game/ 做成某个平台的可发布版本：定产品、换皮
 - 模拟奖励和真实奖励记在同一个账本，或同一凭证发两次奖。
 
 涉及包体、加载时机或内存时，按需调用[资源规划](../plan-resources/SKILL.md)。
+
+涉及运行参数、功能开关或 A/B 分组时，按[远程配置](../main/references/remote-config.md)核对生效时机与存档兼容。

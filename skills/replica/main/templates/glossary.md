@@ -15,6 +15,8 @@ _Avoid_: 参考版
 
 **开发（develop）** 在 `game/` 里把玩法和页面做出来。
 
+**远程配置（Remote Config，RC）** 管理运行参数、功能开关和 A/B 实验。玩家设置、进度存档和构建配置单独保存。
+
 **平台版本** 同一个 `game/` 出的某个平台的包，命名为 `<product>-<target>[-<skin>]`，例如 `iaa-wechat`。\
 _Avoid_: 用分支或复制工程指代平台版本
 

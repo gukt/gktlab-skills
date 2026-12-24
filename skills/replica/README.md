@@ -32,3 +32,5 @@ flowchart LR
 往技能里加规则：不写 agent 就会做错，并且真的错过一次，两条都满足才加。否则写进项目的 `AGENTS.md`。
 
 改完跑 `python3 -B scripts/lint-skills.py` 和 `python3 -B -m unittest discover -s tests/replica`。
+
+开发与平台适配共用[远程配置规范](main/references/remote-config.md)，统一参数、开关、实验分组与版本回滚。
