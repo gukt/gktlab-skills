@@ -1,0 +1,6 @@
+interface:
+  display_name: "[gktlab] Replica 资源规划"
+  short_description: "从玩家路线推断资源分包与加载时机，按需优化并验证真实构建"
+  default_prompt: "使用 $gktlab-replica-plan-resources，按本批目标只读分析分包与加载时机，给出优先级和验证办法。"
+policy:
+  allow_implicit_invocation: false

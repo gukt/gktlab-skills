@@ -18,6 +18,7 @@ flowchart LR
 | [gktlab-replica-extract](./extract/SKILL.md) | 从安装包拿素材和数据 |
 | [gktlab-replica-capture](./capture/SKILL.md) | 玩原版，截图录像 |
 | [gktlab-replica-develop](./develop/SKILL.md) | 在 `game/` 里做出来，是各平台的工程基础 |
+| [gktlab-replica-plan-resources](./plan-resources/SKILL.md) | 按玩家路线规划分包、预加载和释放，按需实施与验证 |
 | [gktlab-replica-adapt-platform](./adapt-platform/SKILL.md) | 某个平台的产品定义和发包 |
 
 项目里平时只看两个文件：`README.md`（怎么玩、线上是哪版）和 `TODO.md`（还有什么没做）。
